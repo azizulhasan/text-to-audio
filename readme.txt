@@ -3,9 +3,9 @@ Contributors: atlasaidev, hasanazizul
 Donate link: https://atlasaidev.com/
 Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.27
+Stable tag: 2.3.28
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -385,6 +385,9 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.3.28 ( 27 Nov 2026 ) =
+Changed : Tested with WordPress 7.2. Nothing changes in how the plugin works.
+
 = 2.3.27 ( 20 Nov 2026 ) =
 Changed : Clearer, more accurate plugin description and FAQ wording. Nothing changes in how the plugin works.
 
@@ -578,6 +581,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.3.28 =
+Tested with WordPress 7.2. No other changes, safe to update.
 
 = 2.3.27 =
 A small maintenance release that improves the plugin description and FAQ. Nothing changes in how the plugin works. Safe to update.
