@@ -667,28 +667,70 @@ class TTA_Admin
      * waiting for the account owner's approval), visitors get player 1 — its
      * own bundle, look and width — instead of an MP3 player that can only fall
      * back on the first play. Front-end page views only (template_redirect):
-     * wp-admin and REST keep player 3, so Listening still shows Connect.
+     * wp-admin and REST keep the chosen player, so Listening still shows Connect.
+     *
+     * TTS-385: the same for every player that makes audio with AtlasVoice Cloud
+     * (Pro adds its own through `atlasvoice_cloud_player_ids`), and also while
+     * the service cannot make new audio (allowance used up, voice not in the
+     * plan, service down). Which player stands in is `atlasvoice_cloud_fallback_player`
+     * (player 1 here; Pro lets Premium sites choose).
      */
     public function serve_player_1_until_ready()
     {
         if (!class_exists('\TTA\TTA_AtlasVoice_Service') || !function_exists('get_player_id')) {
             return;
         }
-        $player_id = get_player_id();
-        if (!self::renders_mp3_player($player_id) || \TTA\TTA_AtlasVoice_Service::can_serve_visitors()) {
+        $player_id = (int) get_player_id();
+
+        /**
+         * Players that make their audio with AtlasVoice Cloud.
+         *
+         * @param int[] $ids
+         */
+        $cloud_ids = array_map('intval', (array) apply_filters(
+            'atlasvoice_cloud_player_ids',
+            self::renders_mp3_player($player_id) ? array(\TTA\TTA_AtlasVoice_Service::PLAYER_ID) : array()
+        ));
+        if (!in_array($player_id, $cloud_ids, true)) {
             return;
         }
-        // Per post: a post that already has its MP3 keeps player 3 and plays
+
+        $service = \TTA\TTA_AtlasVoice_Service::class;
+        $reason  = !$service::can_serve_visitors()
+            ? 'not_connected'
+            : (method_exists($service, 'pause_reason') ? $service::pause_reason() : '');
+        if ('' === $reason) {
+            return;
+        }
+
+        // Per post: a post that already has its MP3 keeps its player and plays
         // it — the file is on this site and needs no service. Only posts
-        // without audio get player 1. (Archive pages list many posts: player 1.)
+        // without audio fall back. (Archive pages list many posts: they fall back.)
         if (is_singular()) {
             $urls = get_post_meta(get_queried_object_id(), 'tts_mp3_file_urls', true);
             if (!empty($urls)) {
                 return;
             }
         }
-        add_filter('tts_get_player_id', static function ($id) {
-            return \TTA\TTA_AtlasVoice_Service::PLAYER_ID === (int) $id ? 1 : $id;
+
+        /**
+         * The player visitors get while AtlasVoice Cloud cannot make audio. A
+         * player never stands in for itself; one that is not available on this
+         * site becomes player 1 (get_player_id()'s capability fallback). Another
+         * Cloud player is allowed (Pro: player 3 for player 7 when only player
+         * 7's voice is outside the plan).
+         *
+         * @param int    $fallback  Player id. Default 1.
+         * @param int    $player_id The chosen Cloud player.
+         * @param string $reason    Why: not_connected, approval_required, quota_exceeded, engine_not_in_plan, …
+         */
+        $fallback = (int) apply_filters('atlasvoice_cloud_fallback_player', 1, $player_id, $reason);
+        if ($fallback < 1 || $fallback === $player_id) {
+            $fallback = 1;
+        }
+
+        add_filter('tts_get_player_id', static function ($id) use ($player_id, $fallback) {
+            return $player_id === (int) $id ? $fallback : $id;
         }, 20);
     }
 
@@ -857,15 +899,14 @@ class TTA_Admin
 
         if ($player_id > 1) {
             $renders_mp3_player = self::renders_mp3_player($player_id);
-            if ($renders_mp3_player) {
-                // TTS-314: player 1's button bundle, loaded by the MP3 player only
-                // when a post's audio cannot be made (never enqueued up front).
-                $frontend_localize_data['fallback_button_script'] = add_query_arg(
-                    'ver',
-                    $this->asset_version('js/build/text-to-audio-button.min.js'),
-                    plugin_dir_url(__FILE__) . 'js/build/text-to-audio-button.min.js'
-                );
-            }
+            // TTS-314: player 1's button bundle, loaded by an MP3 player only when a
+            // post's audio cannot be made (never enqueued up front). TTS-385: for
+            // Pro's MP3 players too (TextToSpeech.BrowserVoiceFallback).
+            $frontend_localize_data['fallback_button_script'] = add_query_arg(
+                'ver',
+                $this->asset_version('js/build/text-to-audio-button.min.js'),
+                plugin_dir_url(__FILE__) . 'js/build/text-to-audio-button.min.js'
+            );
 
             wp_enqueue_script('TextToSpeech', plugin_dir_url(__FILE__) . 'js/build/TextToSpeech.min.js', $dependencies, $this->asset_version('js/build/TextToSpeech.min.js'), true);
             wp_localize_script('TextToSpeech', 'ttsObj', $frontend_localize_data);
