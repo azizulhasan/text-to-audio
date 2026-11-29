@@ -5,9 +5,14 @@ description: A calm, native wp-admin home for a site's voice. WordPress parts, o
 colors:
   brand: "#5646e5"
   brand-hover: "#4536c9"
+  brand-press: "#3a2db3"
   brand-ground: "#eeedfd"
+  brand-line: "#d6d3fb"
   brand-ink: "#3a2db3"
   on-brand: "#ffffff"
+  brand-on-dark: "#8481f8"
+  signal: "#ff7853"
+  on-signal: "#1e1e1e"
   canvas: "#f0f0f1"
   surface: "#ffffff"
   surface-sunken: "#f6f7f7"
@@ -117,7 +122,7 @@ Every screen answers those from one fixed frame that fits the window, the way a 
 
 **Product context:** the admin dashboard of the AtlasVoice free plugin (`text-to-audio`, wp.org
 title "Text To Speech TTS Accessibility") and its Pro add-on (`text-to-audio-pro`), inside
-wp-admin. Users are bloggers, publishers, schools, councils, ESL teachers and agencies; 4,000+
+wp-admin. Users are bloggers, publishers, schools, councils, ESL teachers and agencies; 5,000+
 active sites. AtlasVoice is also a SaaS client: the natural voice (player 3) and AtlasVoice Cloud
 (player 7) are made on atlasvoice.cloud with a monthly character allowance. Peers in the same
 family follow the same rules: AtlasMCP (`--atlasmcp-*`), Smart Local AI (`--atlasai-*`) and
@@ -177,8 +182,29 @@ Named rules:
 - `surface-selected` marks the selected row or item; it is the only tinted background a list uses.
 - Status never relies on color alone: every chip has a word ("Live", "Staging", "Ready",
   "Outdated", "Failed", "Connected").
-- No gradients anywhere. The aqua "signal" colour and the web fonts of the earlier TTS-347 draft
-  are dropped.
+- **Voice Indigo is the one brand colour (owner approved 2026-11-13).** White text on `brand`
+  is 6.17:1, on `brand-hover` 8.00:1 and on `brand-press` 9.52:1; `brand` on a white page is
+  6.17:1 and on the WordPress grey page 5.42:1. So one colour is the logo tile, the primary
+  button, the link and the focus ring. (AtlasMCP needs a separate darker ink for buttons because
+  its teal is light; AtlasVoice does not.)
+- Button states: rest `brand`, hover `brand-hover`, pressed `brand-press`. A secondary button is
+  white with a `brand` border and text; on hover it fills with `brand-ground` and its text and
+  border become `brand-ink`. Disabled is WordPress's own grey.
+- `brand-ground` with `brand-line` as its border is the only brand tint (selected item, quiet
+  upsell card). Text on it is `brand-ink` (8.23:1).
+- `signal` (#ff7853, the coral of the pre-redesign buttons) is the secondary colour, and a
+  **fill only**: the sound wave in the logo and marketing art, and the "New" badge. Text on it is
+  `on-signal` (6.40:1). It is never a button, a link or text: white on it is 2.60:1.
+- **The logo is the Voice A (owner approved 2026-11-13):** a white letter A on a `brand` tile
+  whose crossbar is three `signal` sound bars. A is for Atlas; the bars are the voice. Below
+  32 px the small form is used (the three bars merge into one). The WordPress admin menu uses
+  the one-colour small form. The bars may animate once where motion is allowed, never under
+  reduced motion. Files and rules: `docs/design/logo/`. The WordPress.org icon,
+  banner and screenshots are still to be made from it.
+- `brand-on-dark` (#8481f8, 5.95:1 on #0b0d1c) is the same brand on dark surfaces, as
+  atlasvoice.cloud uses it, with dark text on a filled button. wp-admin never uses it.
+- No gradients anywhere. The aqua colour and the web fonts of the earlier TTS-347 draft are
+  dropped.
 - The Pro badge is dark ink with a gold label, the same treatment every AtlasAiDev plugin uses.
 - `player-default` (#184c53, "Classic teal") is the front-end player colour existing sites already
   have; it is a preset, not a brand colour.
@@ -201,9 +227,9 @@ system stack too, so it never pulls a font into the visitor's page.
 │ left rail  │ sub-tabs (TabPanel)                          │ drawer 560px  │
 │ 232px      │ main pane (its own scroll) │ live preview    │ slides in over│
 │ grouped:   │ cards, tables, forms       │ 400px (Voice,   │ a dim page on │
-│ Voice ·    │                            │ Player, SEO)    │ row or Edit   │
-│ On your    ├────────────────────────────┴─────────────────┤               │
-│ site · …   │ sticky footer: Unsaved changes · Save        │               │
+│ Set up ·   │                            │ Player, SEO)    │ row or Edit   │
+│ Every day ·├────────────────────────────┴─────────────────┤               │
+│ Look after │ sticky footer: Unsaved changes · Save        │               │
 ├────────────┴─────────────────────────────────────────────┴───────────────┤
 │ status bar: ● Live · Emma · Natural voice · ▬ 23% of characters ·         │
 │             182 of 214 posts have audio · Pro licensed · Live for visitors│
@@ -212,10 +238,17 @@ system stack too, so it never pulls a font into the visitor's page.
 
 - The shell is `height: calc(100vh - var(--wp-admin--admin-bar--height, 32px))`, sticks under the
   admin bar and never makes the page scroll. Only the main pane, the preview and the drawer scroll.
-- **Rail groups:** (top) Overview, Setup (until finished) · **Voice**: Voice, Pronunciation,
-  Languages, Your own provider, AtlasVoice account · **On your site**: Player, What is read, Audio
-  library · **Results**: Insights, SEO & AI Search · **Site health**: Health, Versions, Advanced,
-  Privacy · **Help**: Licence & account (Pro only), Plans & pricing, Documentation, More plugins.
+- **Rail: ten destinations, in the order people work (v3).** (top) Home, Setup (until
+  finished) · **Set up**: Voice, Player, What is read · **Every day**: Audio library, Insights,
+  SEO & AI Search · **Look after**: Site health, Account & plans, Help. The nine screens that
+  left the rail are tabs of their group, and the search still lists each one by name:
+  - Voice: Voice · Pronunciation · Languages · Your own provider
+  - Site health: Health · Versions · Advanced · Privacy
+  - Account & plans: Usage · Licence (Pro) · Plans
+  - Help: Documentation · Where things moved · More plugins
+- **Home shows the journey.** Under the "who can hear it" line, a four-step strip (Voice →
+  Player → What is read → Live) shows the current value of each step and opens it. New
+  installs see the Setup progress card instead until setup is finished.
 - **One main action per screen** in the top bar: Overview → Go live (staging) or View as a visitor;
   Player → View as a visitor; What is read → Pick on a page; Audio library (Pro) → Make missing
   audio. Everything else lives in the pane.
@@ -239,6 +272,8 @@ system stack too, so it never pulls a font into the visitor's page.
 - **Live preview column** (Voice, Player, SEO): a real post in a browser frame with the player in
   every state, light/dark site and desktop/phone. It updates before Save, so the owner sees the
   result first. Below 1100px it moves under the form.
+- **Unsaved changes are never lost silently (v3).** Leaving a screen or a tab with unsaved
+  changes asks "Leave without saving?" with "Keep editing" as the safe choice.
 - **Save model:** forms keep a Save button, now in the sticky footer with "Unsaved changes / All
   changes saved". Instant actions (Go live, connect, delete) confirm and act at once. The save
   moment and the stored options are the same as today (see "Nothing stored changes").
@@ -384,6 +419,116 @@ player that visitors use.
   - Still to do in the build: a manual screen-reader pass (NVDA and VoiceOver) and a
     keyboard-only run of every flow, as part of the QA subtask.
 
+## Update day for existing sites (v3)
+
+The 5,000+ sites that update must not feel lost:
+
+- **A welcome, once.** "AtlasVoice has a new look. Nothing you saved has changed", with three
+  lines on what is different and three choices: Start using it, Show me what moved, Use the
+  classic screens for now.
+- **Where things moved** (Help tab): every old menu item and every old setting name, its new
+  home and an Open button, with a filter box. The top search finds old names too.
+- **Classic screens stay until 2.7** (Site health → Advanced → Use the classic screens). Both
+  read and write the same saved settings (`tta_admin_ui` only remembers which one is shown), so
+  switching back and forth is safe.
+- **One notice in the bell**, never a banner over the screen.
+
+## States added from the 2.4.0 beta (v3)
+
+- **Test on your phone** (TTS-351): a link in the staging note under the player and on Home
+  opens a QR code for the post, valid for 15 minutes.
+- **Licence not activated on this site** (TTS-353): Freemius alone decides Premium. The service
+  never counts sites, so there is no "licence full" state. The Voice screen says the licence
+  isn't activated here and offers "Activate the licence on this site"; local and common staging
+  addresses don't use up a site.
+- **Can't reach the site's API** (TTS-361): a full-screen state that says visitors are not
+  affected, lists the three likely causes with one action each (plain permalinks cache, http/https
+  address, REST blocked), and gives the error line for support.
+- **Google Cloud voices** (TTS-356): matched to the chosen language; Gemini voices hidden.
+- **The real reason for editors** (TTS-368): when a provider refuses, editors see the provider's
+  own message; visitors still only get the device voice.
+- **AtlasMCP** is offered once on the setup finish screen and in Help → More plugins, never as a
+  sidebar card on settings screens.
+
+## Upgrade to Pro in the free plugin (v3.1)
+
+One calm path to Pro, never a nag. WordPress.org guideline 5 holds everywhere: links and text
+only, never a Pro form and never a disabled Pro control. Guideline 11 holds too: nothing outside
+the AtlasVoice screens, no pop-up, no banner over the work.
+
+**Where it goes.** Every upgrade prompt inside the app opens **Account & plans → Plans**. That
+tab is the only place with the outgoing button, **Upgrade to Pro**, which opens the pricing page
+on atlasaidev.com in a new tab (`utm_source=text-to-audio&utm_medium=plugin_admin&utm_campaign=free_to_pro&utm_content=<place>`,
+the pattern the plugin uses today). The one exception is the "free characters used up" state,
+whose button goes straight to pricing because the user is blocked. No trial is promised; the
+Plans tab states the 14-day money-back guarantee.
+
+| Place | Component | Words | Shown |
+|---|---|---|---|
+| Rail, bottom | Secondary button, full width, with "You are on the Free plan" under it | **Upgrade to Pro** | Always in Free. Hidden when the rail is icons only |
+| Home | One tinted card (`brand-ground`, `brand-line`), Pro badge, three benefits | Title **Do more with Pro**; **See Pro plans** · Hear the Pro voices · Not now | After setup is finished. "Not now" hides it for 30 days for that user |
+| Where a Pro feature would sit | Dashed line: PRO · what it adds · link | **See Pro** | At most one per screen or tab |
+| Rail item with a Pro screen (SEO & AI Search) | Pro badge on the item; the screen is a description page | **See plans** · Hear a demo | Always in Free |
+| Account & plans → Plans | Side-by-side table and price cards | **Upgrade to Pro** (primary) | Always |
+| Setup, last step | One text line under the summary, never a button | "Want natural voices on every post? **See what Pro adds**" | Once, on the Done step |
+| Usage at 80% | Status bar meter turns amber; a line in Usage | "80% of this month's free characters used. **See plans**" | While at or above 80% |
+| Usage at 95% | One notice in the bell | "4% of your characters left this month." **See usage** | Once per month |
+| Usage at 100% | Voice screen state and bell notice | "This month's free characters are used. Visitors hear the device voice until 1 December." **Upgrade for unlimited** (primary) · Wait until it resets | Until the month resets |
+| Plugins list (WordPress) | Action link under the plugin name | **Upgrade to Pro** | Always in Free, as today |
+
+Rules:
+- **One per screen.** A screen shows at most one dashed Pro line, plus the rail button. Home is
+  the only screen with the card. Never two upgrade buttons side by side.
+- **Never primary**, except on the Plans tab and in the 100% state. The screen's own action
+  (Save changes, Go live) stays the one primary button.
+- **Never during setup.** No upgrade prompt before the Done step.
+- **Honest words.** Say what Pro adds in plain numbers; no countdowns, no fake discounts, no
+  "limited time" unless a real dated offer exists.
+- **Can be hidden.** The Home card and the bell notices can be dismissed; the choice is kept per
+  user (`atlasvoice_dismissed` user meta, a new key; nothing existing changes).
+- **Pro installed, licence not activated here:** no upgrade prompts at all. The rail foot shows
+  "Not activated" with **Licence**, the Voice screen offers **Activate the licence on this
+  site**, and the Plans tab says "You own Pro. Activate it on this site."
+- **Pro active:** no upgrade prompts. The Plans tab becomes "Upgrade or add sites".
+- Each place sends its own `utm_content`, so we can see which prompt earns its place and remove
+  the ones that do not.
+
+## Help on every screen (v3.1)
+
+Owner rule: every screen, tab, setup step and task shows how to finish it, and if that is not
+enough, one documentation page and one YouTube video are right there. **All documentation and
+videos are new, made for the new screens.** Every topic has exactly one guide, and every guide
+has exactly one video. The old documentation stays online for sites on the classic screens.
+
+- **"How to" button** in the header of every screen, before the bell. It opens the help for
+  exactly where the user is: the screen, the open tab, or the current setup step.
+- **Help drawer** (the standard right-side drawer, 420 px):
+  1. *Do it in N steps*: three to five short steps, written in the plugin and translatable, so
+     the help works with no internet and in the user's language.
+  2. *Read the guide*: opens the documentation page in a new tab.
+  3. *Watch the video · length*: opens YouTube in a new tab. **Never embedded**, so the admin
+     loads nothing from a third party and nothing needs disclosing.
+  4. Footer: **All guides** (Help → Documentation) and **Contact support**.
+- **"?" icon beside a section title** only where the section is a task of its own (cloud
+  storage, read-along highlighting, page areas, when audio is made). It opens the same drawer on
+  that section's topic. Ordinary sections use the screen's "How to".
+- **Setup wizard:** the same "How to" button follows the step (`setup:voice`, `setup:live`, …).
+- **Post editor panel:** a "How to" link at the bottom of the AtlasVoice panel (topic `editor`).
+- **When something is missing:** the steps are always there, because they ship in the plugin.
+  A topic with no video yet shows no video row; a topic with no guide yet links to the
+  documentation home. Never a dead link, never "coming soon".
+- **The header "?" menu stays** for things that are not about one screen: all documentation,
+  keyboard shortcuts, view as a visitor, the voice demo, contact support.
+- **Data:** one list keyed by route id (`screen`, `screen:tab`, `screen:tab#section`), each
+  entry `{ title, steps[], docUrl, videoUrl, videoLength, pro }`. The plugin ships it from PHP
+  and passes it through the `atlasvoice_help_topics` filter, so Pro adds its topics the same way
+  and a link can be corrected without touching the screens. Documentation addresses follow one
+  pattern, `https://atlasaidev.com/docs/atlasvoice/<slug>/`, so guides can be written before the
+  release. The full list of 39 topics, with the guide and video to make for each, is in
+  `docs/design/help-topics.md` (source: `mockup/atlasvoice-help-topics.js`).
+- **Accessibility:** the button has a visible text label; the drawer is a dialog that takes
+  focus and returns it; links say they open a new tab.
+
 ## Do's and Don'ts
 
 - Do use a WordPress component whenever one exists, and style it only through tokens.
@@ -408,7 +553,7 @@ player that visitors use.
 
 ## Nothing stored changes (existing users first)
 
-4,000+ sites keep working through the update:
+5,000+ sites keep working through the update:
 
 - Every option and meta key, field name and value format stays as it is today: `tta_settings_data`,
   `tta_customize_settings` (incl. `buttonSettings.id` 1–7), `tta_listening_settings`,
@@ -440,12 +585,12 @@ player that visitors use.
 | Customization: shortcode | Player → Shortcode & block (with every option, block, Elementor widget) | `#/customize` |
 | Customization: MP3 date range | Audio library (Pro setup step "Audio files") | `#/customize` |
 | Listening (`#/listening`): language, voice, speed, pitch, volume; AtlasVoice TTS connect | Voice | `#/listening`, `#/listening?setup=atlasvoice-tts` |
-| Listening: ChatGPT, ElevenLabs, Cloud voice settings | Voice (engine) + Your own provider (provider drawer) | `#/listening` |
-| Listening: multilingual mapping (Pro) | Languages | `#/listening` |
-| Integrations (`#/integrations`): Google key, GCS, OpenAI, ElevenLabs keys | Your own provider (free since 26 Oct) | `#/integrations` → Your own provider |
-| AtlasVoice service usage, plan, seats (SaaS) | AtlasVoice account (new) | — |
+| Listening: ChatGPT, ElevenLabs, Cloud voice settings | Voice (engine) + Voice → Your own provider (provider drawer) | `#/listening` |
+| Listening: multilingual mapping (Pro) | Voice → Languages | `#/listening` |
+| Integrations (`#/integrations`): Google key, GCS, OpenAI, ElevenLabs keys | Voice → Your own provider (free since 26 Oct) | `#/integrations` → Your own provider |
+| AtlasVoice service usage and plan (SaaS) | Account & plans → Usage (new) | — |
 | Highlight (`#/highlight`) | Player → Read-along | `#/highlight` |
-| Aliases (`#/aliases`) | Pronunciation (table + drawer + Try it) | `#/aliases` |
+| Aliases (`#/aliases`) | Voice → Pronunciation (table + drawer + Try it) | `#/aliases` |
 | Analytics (`#/analytics`): charts, range, export, schedule report, tracking switches | Insights: Overview · Posts · Listeners · Tracking; Email report drawer | `#/analytics` |
 | SEO & AI Search (`#/seo`) | SEO & AI Search (Pro); description page in free | `#/seo` |
 | Compatibility (`#/compatibility`) | Site health → Health (checks + plugins we work with); ACF → What is read → Text to read | `#/compatibility` |
@@ -454,8 +599,8 @@ player that visitors use.
 | Docs / FAQ (`#/faq`) | Help → Documentation | `#/faq` |
 | Our Plugins (`#/plugins`) | Help → More plugins | `#/plugins` |
 | Bulk MP3 Generate (`page=bulk-mp3-generate`) | Audio library → All posts (review drawer, queue) and Audio library → Settings, run by Audio Jobs (TTS-354) | old slug redirects |
-| Pricing (`page=tta-pricing` / `atlasvoice-pricing`) | Help → Plans & pricing | old slugs redirect |
-| Freemius Account / Contact / Affiliation (`page=text-to-audio-account` …) | Help → Licence & account (Pro) | Freemius pages stay reachable |
+| Pricing (`page=tta-pricing` / `atlasvoice-pricing`) | Account & plans → Plans | old slugs redirect |
+| Freemius Account / Contact / Affiliation (`page=text-to-audio-account` …) | Account & plans → Licence (Pro) | Freemius pages stay reachable |
 | Free setup wizard (6 steps) and Pro wizard (7 steps) | Setup: Hear it · Where · Voice · Look · (Pro: Audio files · Reports) · Check and go live · Done | `&reset_onboard=true` unchanged |
 | Post editor meta box + audio side panel | Editor sidebar tab "AtlasVoice" (Audio · On this post · Listening · Shortcode); Classic Editor side box | — |
 | Notices, toolbar node, Plugins row links, deactivation rescue, dashboard widget, Network Admin | Same places, WordPress components, one notice per screen | — |
@@ -463,7 +608,7 @@ player that visitors use.
 ## Decisions Log
 | Date | Decision | Rationale |
 |------|----------|-----------|
-| 2026-10-20 | TTS-347 redesign: free to change the UI, never the stored data | Owner rule; 4,000+ live sites |
+| 2026-10-20 | TTS-347 redesign: free to change the UI, never the stored data | Owner rule; 5,000+ live sites |
 | 2026-10-21 | WordPress 6.6 minimum from Free 2.5.0 / Pro 3.6.0 | 9 of 457 tracked sites (2.0%) run older |
 | 2026-10-21 | Ships from 2.5.0 / 3.6.0, after 2.4.0 is stable; nothing in 2.4.x | Owner |
 | 2026-10-21 | New player look opt-in for existing sites, default for new installs | Existing users first |
@@ -484,4 +629,16 @@ player that visitors use.
 | 2026-10-26 | Search matches old setting names | Existing users find moved settings without a map |
 | 2026-10-26 | Hash routes kept (`#/screen/sub`), every old route aliased | The current dashboard uses HashRouter; bookmarks and support links keep working |
 | 2026-10-26 | No Pro forms or disabled Pro controls in free; Pro renders through hooks | WordPress.org guideline 5 |
+| 2026-11-13 | **Owner approved v3** as the design to build on the beta | Review of v2 by request; v2 kept for reference |
+| 2026-11-13 | v3: rail cut from 19 items to 10, grouped Set up · Every day · Look after; nine screens become tabs | Users say the plugin is complicated; 19 destinations repeated that. The order now teaches the product |
+| 2026-11-13 | v3: Home shows the four-step journey with current values | One glance answers "what is set, and is it live?" |
+| 2026-11-13 | v3: welcome on update day, "Where things moved", classic screens until 2.7 | 5,000+ existing sites must never feel lost or forced |
+| 2026-11-13 | v3: leaving with unsaved changes asks first | v2 dropped changes silently |
+| 2026-11-13 | v3: colours are compact rows that open a palette | The block editor's own pattern; the Look tab is half as long |
+| 2026-11-13 | v3: "licence full" removed; "licence not activated on this site" added | Owner rule 27 Oct: Freemius decides Premium (TTS-353) |
+| 2026-11-13 | v3 is designed against 2.4.0-beta.11 / 3.5.0-beta.11 (`feature/TTS-266`) | The new UI is built on the beta with develop merged in |
+| 2026-11-13 | Colours decided: Voice Indigo #5646e5 (hover #4536c9, pressed #3a2db3, ground #eeedfd), coral #ff7853 as a fill-only secondary, Pro badge #1d2327 / #f3d27a, logo white on indigo | Owner approved. Indigo matches atlasvoice.cloud and is clearly different from AtlasMCP's teal in the WordPress menu; coral keeps a link to the old screens but fails as a button (white on it is 2.60:1). Replaces "no second accent" of 2026-10-26 |
+| 2026-11-13 | Logo: the Voice A (white A, coral sound bars as the crossbar, indigo tile), with a small form below 32 px | Owner approved. One idea (Atlas + voice), still an A at 16 px, round line ends like the AtlasMCP mark; plain sound bars and a speech bubble were rejected as generic |
+| 2026-11-13 | v3.1: one upgrade path in Free: rail button, one Home card, one dashed line per screen, all leading to the Plans tab; never primary, never during setup, none when Pro is installed | Owner approved 2026-11-13. Owner asked for a proper upgrade prompt; it must stay inside WordPress.org guidelines 5 and 11 and not make the calm new UI feel like an advert |
+| 2026-11-13 | v3.1: "How to" on every screen, tab and setup step: steps in the plugin, one new guide and one new video per topic, both opened in a new tab | Owner approved 2026-11-13. Owner rule: every step has documentation and every documentation page has a video; all new for the new UI. Not embedded, so the admin loads nothing from YouTube |
 | 2026-10-27 | MP3 generation for players 3–7 becomes server-side **Audio Jobs** (TTS-354): one job per post + language + voice + text fingerprint; screens are the editor's AtlasVoice → Audio tab, Audio library (All posts · Clean up · Settings) with a bulk queue, status-bar usage and the posts-list Audio column | Fixes duplicate paid generation, partial or overwritten MP3s, stuck "Generating…", stale audio and bulk/page differences. The engine has its own branch and the screens use it only through REST. Design: canvas TVKNutmwFhhTs4b9Xqt7JC, `docs/design/audio-jobs-prototype.html` |
