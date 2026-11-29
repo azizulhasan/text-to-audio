@@ -401,6 +401,11 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](http://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.0-beta.13 ( 29 Nov 2026 ) =
+Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.13.
+Improved : When AtlasVoice Cloud cannot make audio for a while (this month's allowance is used up, the voice is not in your plan, or the service does not answer), visitors hear the browser voice instead of an error. Posts that already have audio keep playing it.
+Improved : When that happens, site admins see a notice in WordPress that says why and when audio is tried again.
+
 = 2.4.0-beta.12 ( 17 Nov 2026 ) =
 Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.12.
 Improved : Includes the released 2.3.26: the browser voice reads the whole article on iPhone and iPad, Resume continues from the right place, and word highlighting keeps up with MP3 players.
