@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.28
+Stable tag: 2.3.29
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -385,6 +385,9 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.3.29 ( 3 Dec 2026 ) =
+Fixed : The optional usage data you agreed to share is now sent at most once a week, as intended. Nothing else changes.
+
 = 2.3.28 ( 27 Nov 2026 ) =
 Changed : Tested with WordPress 7.2. Nothing changes in how the plugin works.
 
@@ -581,6 +584,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.3.29 =
+Fixes how often optional usage data is sent (at most once a week). Safe to update.
 
 = 2.3.28 =
 Tested with WordPress 7.2. No other changes, safe to update.
