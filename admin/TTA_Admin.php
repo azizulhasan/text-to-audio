@@ -612,9 +612,11 @@ class TTA_Admin
         wp_enqueue_style('dashicons');
         wp_enqueue_style(
             'atlasvoice-audio-panel',
-            plugin_dir_url(__FILE__) . 'css/atlasvoice-audio-panel.css',
+            // TTS-266: the release ZIP ships only admin/css/minify/*.min.css
+            // (gulpfile.js), so the unminified file is not on users' sites.
+            plugin_dir_url(__FILE__) . 'css/minify/atlasvoice-audio-panel.min.css',
             array('wp-components'),
-            $this->asset_version('css/atlasvoice-audio-panel.css')
+            $this->asset_version('css/minify/atlasvoice-audio-panel.min.css')
         );
 
         wp_localize_script('atlasvoice-audio-panel', 'atlasVoiceMetabox', array(
