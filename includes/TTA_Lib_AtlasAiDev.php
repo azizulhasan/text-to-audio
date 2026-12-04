@@ -88,22 +88,43 @@ final class TTA_Lib_AtlasAiDev {
             return $version;
         }, 10, 2 );
 
-        // Insights/telemetry stay FREE-ONLY: suppressed when Pro is active (Pro
-        // ships its own tracker) to avoid double-counting.
-        if ( ! defined( 'TTA_PRO_PLUGIN_PATH' ) ) {
-            $this->insights = $this->client->insights();
-            $this->insightInit();
+        // TTS-389: one usage tracker per site, and it is always this free one.
+        // Pro no longer starts its own; Free reports whether Pro is active instead.
+        $this->carry_over_pro_consent();
+        $this->insights = $this->client->insights();
+        $this->insightInit();
 
-            // Filter updater api data
-            add_filter(
-                'AtlasAiDev_' . $this->client->getSlug() . '_plugin_api_info',
-                array(
-                    $this,
-                    '__plugin_api_info',
-                ),
-                10,
-                1
-            );
+        // Filter updater api data
+        add_filter(
+            'AtlasAiDev_' . $this->client->getSlug() . '_plugin_api_info',
+            array(
+                $this,
+                '__plugin_api_info',
+            ),
+            10,
+            1
+        );
+    }
+
+    /**
+     * Use the yes a site already gave to AtlasVoice Pro's tracker (before TTS-389),
+     * so moving tracking to the free plugin never asks the same person twice.
+     * Only a 'yes' is carried; a missing or 'no' answer is left alone.
+     *
+     * @return void
+     */
+    private function carry_over_pro_consent() {
+        if ( ! defined( 'TTA_PRO_ROOT_FILE' ) ) {
+            return;
+        }
+        $free_slug = $this->client->getSlug();
+        if ( false !== get_option( $free_slug . '_allow_tracking', false ) ) {
+            return;
+        }
+        $pro_slug = basename( dirname( TTA_PRO_ROOT_FILE ) );
+        if ( 'yes' === get_option( $pro_slug . '_allow_tracking', 'no' ) ) {
+            update_option( $free_slug . '_allow_tracking', 'yes', false );
+            update_option( $free_slug . '_tracking_notice', 'hide', false );
         }
     }
 
@@ -366,6 +387,10 @@ final class TTA_Lib_AtlasAiDev {
         // Whether the onboarding setup wizard was completed. Low completion
         // rate signals the wizard is too long or confusing.
         $data['av_onboarding_completed'] = (bool) get_option( 'tta_onboarding_completed', false );
+
+        // TTS-389: Free is the only tracker, so it says whether Pro runs beside it.
+        $data['av_is_pro']   = defined( 'TTA_PRO_PLUGIN_PATH' );
+        $data['av_pro_version'] = defined( 'TTA_PRO_VERSION' ) ? TTA_PRO_VERSION : '';
 
         return $data;
     }
