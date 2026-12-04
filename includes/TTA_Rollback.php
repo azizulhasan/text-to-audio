@@ -583,7 +583,8 @@ class TTA_Rollback {
 			return $result;
 		}
 
-		if ( $pause_auto ) {
+		// TTS-266: only on the admin's explicit tick, and only when it changes something.
+		if ( $pause_auto && self::auto_update_on( $source->plugin_file() ) ) {
 			self::set_auto_update( $source->plugin_file(), false );
 		}
 
