@@ -1,11 +1,11 @@
 ﻿=== Text To Speech TTS Accessibility ===
 Contributors: atlasaidev, hasanazizul
-Donate link: http://atlasaidev.com/
+Donate link: https://atlasaidev.com/
 Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.26
+Stable tag: 2.3.29
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -34,7 +34,7 @@ Whether you run a blog, news site, online store, or educational platform, AtlasV
 > * [Documentation](https://atlasaidev.com/docs/)
 
 ### SUPPORT AND HAVE QUESTIONS?
-> * [Contact Us](http://atlasaidev.com/contact-us/) — We usually reply within 1 hour.
+> * [Contact Us](https://atlasaidev.com/contact-us/) — We usually reply within 1 hour.
 
 
 ### Who Is This For?
@@ -50,9 +50,7 @@ Whether you run a blog, news site, online store, or educational platform, AtlasV
 
 2. **Boost SEO & Engagement:** Audio increases dwell time and reduces bounce rate. Pro generates **Audio Schema markup** (JSON-LD) for rich results in Google Search.
 
-3. **Multiple AI Providers:** AtlasVoice's own AI engine (included with Pro), Google Cloud Neural2 voices, ElevenLabs ultra-realistic voices, and OpenAI ChatGPT voices.
-
-4. **Works Everywhere:** Compatible with all major browsers, mobile devices, page builders (Elementor, WPBakery, Divi), caching plugins, and multilingual plugins (WPML, GTranslate, TranslatePress, Polylang).
+3. **Works Everywhere:** All major browsers and mobile devices, plus the page builders, caching and multilingual plugins listed under Compatibility below.
 
 
 ### Text To Speech Plugin Free Version Features
@@ -63,11 +61,11 @@ Whether you run a blog, news site, online store, or educational platform, AtlasV
 
 * **20–300+ Browser Voices:** Depending on the browser and operating system, access a wide range of voices. Microsoft Edge supports all available system voices; Chrome offers 20+ voices; Firefox supports core languages.
 
-* **Analytics Dashboard:** Track how visitors interact with your audio content — play counts, pause events, engagement metrics, and more with the built-in [analytics dashboard](https://www.youtube.com/watch?v=amkrAtVQGBY).
+* **Analytics Dashboard:** See play counts, pauses and engagement in the built-in [analytics dashboard](https://www.youtube.com/watch?v=amkrAtVQGBY).
 
 * **Text Alias:** Replace abbreviations, acronyms, or complex words with their spoken equivalents using the [Text Alias](https://www.youtube.com/watch?v=oeW652YKmG0&t=3s) feature.
 
-* **Unlimited Text-to-Speech:** Convert unlimited text to speech at no cost — no character limits, no monthly quotas.
+* **Unlimited Text-to-Speech:** No character limits and no monthly quotas.
 
 * **Full Customization:** Customize button color, width, border radius, hover effects, and text labels. Preview all changes in real-time from the dashboard.
 
@@ -76,8 +74,6 @@ Whether you run a blog, news site, online store, or educational platform, AtlasV
 * **Language & Voice Selection:** Choose the default language and voice from the **Listening** menu. Adjust speed, pitch, and volume for browser-native players.
 
 * **Read-Along Highlighting & Listen to Selection:** The player highlights text as it is read — sentence by sentence, and word by word with supported voices — in your own colors, with optional focus-dimming and auto-scroll. Visitors can also select any passage to hear just that part, or click a word to start from there. Off by default; enable it in the **Highlight** tab.
-
-* **Cross-Device Compatibility:** Works across desktops, tablets and mobile via the browser's built-in [speechSynthesis API](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis).
 
 * **Custom CSS Support:** Apply custom styles to the audio player using your own CSS for pixel-perfect integration with your theme.
 
@@ -90,15 +86,13 @@ Whether you run a blog, news site, online store, or educational platform, AtlasV
 
 ### Upgrade to AtlasVoice Pro for Advanced Features:
 
-Unlock premium AI voices, bulk operations, cloud backup, advanced analytics, and more by upgrading to [AtlasVoice Pro](https://atlasaidev.com/plugins/text-to-speech-pro/). This premium add-on extends the free plugin with enterprise-grade capabilities.
-
-**Text To Speech TTS Accessibility Pro Features:**
+[AtlasVoice Pro](https://atlasaidev.com/plugins/text-to-speech-pro/) is an add-on that extends the free plugin:
 
 **AI Voice Providers (Pro):**
 
 *For each provider: select its player from the **Customization** menu, then choose voice and language from the **Listening** menu.*
 
-* **AtlasVoice TTS Pro (Included with Pro):** AtlasVoice's own AI voice engine — **included with your Pro license at no extra API cost**. Access **81 languages** with natural-sounding voices, smart sentence splitting, and seamless audio without mid-sentence pauses. No third-party account needed — just activate Pro and start generating MP3 files.
+* **AtlasVoice TTS Pro (Included with Pro):** AtlasVoice's own AI voice engine — **included with your Pro license at no extra API cost**. **81 languages**, natural-sounding voices and no third-party account needed.
 
 * **Google Cloud Text To Speech:** Integrate with [Google Cloud Text To Speech](https://cloud.google.com/text-to-speech) for enterprise-grade voices. 300+ voices across 90+ languages including **Neural2**, **WaveNet**, and **Standard** voice types. Paid service — billed by Google based on usage. [Learn more](https://www.youtube.com/watch?v=h4VJxM-mh74&t=200s)
 
@@ -108,7 +102,7 @@ Unlock premium AI voices, bulk operations, cloud backup, advanced analytics, and
 
 **Cloud Storage & Backup (Pro):**
 
-* **Google Cloud Storage Backup:** Back up generated MP3 files to [Google Cloud Storage](https://cloud.google.com/storage). Available for **all TTS providers** — Google Cloud TTS, ChatGPT TTS, AtlasVoice TTS Pro, and ElevenLabs TTS. Configure a Google Cloud service account JSON file from the **Integration** menu, even if using a non-Google TTS provider.
+* **Google Cloud Storage Backup:** Back up generated MP3 files to [Google Cloud Storage](https://cloud.google.com/storage), whichever TTS provider created them. Set it up from the **Integration** menu.
 
 **Content & Playback Control (Pro):**
 
@@ -142,7 +136,7 @@ Unlock premium AI voices, bulk operations, cloud backup, advanced analytics, and
 
 * **Advanced Analytics Dashboard:** Comprehensive analytics with engagement funnels, browser breakdown, device type analysis, OS distribution, location tracking, popular posts ranking, peak hours heatmap, listening trends, and listener segments. [Watch demo](https://www.youtube.com/watch?v=amkrAtVQGBY).
 
-* **Usage Tracking:** Monitor your AI provider usage directly from the WordPress dashboard — track ElevenLabs character usage with real-time subscription data, or access Google Cloud and OpenAI usage dashboards with one click.
+* **Usage Tracking:** See ElevenLabs character usage in your dashboard, and open the Google Cloud and OpenAI usage pages with one click.
 
 * **Search by Post ID & Date Range:** Filter analytics data by specific posts or custom date ranges to measure content performance.
 
@@ -150,7 +144,7 @@ Unlock premium AI voices, bulk operations, cloud backup, advanced analytics, and
 
 * **6 Player Styles:** Default (free browser voices), Default Pro, AtlasVoice TTS Pro (own AI engine), Google Cloud TTS, ChatGPT TTS, and ElevenLabs TTS. Pro players use a modern, responsive HTML5 audio player with progress bar, volume, speed, and download button.
 
-* **Display Controls:** Display the player by date range, control margins, and apply full CSS customization. (Floating player positions are now included in the free version.)
+* **Display Controls:** Display the player by date range, control margins, and apply full CSS customization.
 
 **Translation & Multilingual (Pro):**
 
@@ -185,7 +179,7 @@ Afrikaans, Albanian, Arabic, Armenian, Bengali, Bulgarian, Catalan, Chinese (Man
 
 ### Text To Speech TTS Free Supported Languages:
 
-The free version uses the browser's [speechSynthesis API](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis), so available voices and languages depend on the user's browser and operating system:
+Free voices come from the visitor's browser and operating system:
 
 * **Chrome Desktop:** **18+ languages** — English (UK/US), Spanish (Spain/US), French, German, Italian, Russian, Dutch, Japanese, Korean, Chinese, Hindi, Indonesian, Polish, Brazilian Portuguese.
 
@@ -195,7 +189,7 @@ The free version uses the browser's [speechSynthesis API](https://developer.mozi
 
 * **Firefox Desktop:** English (US/UK) — additional voices with OS speech packs installed.
 
-*Tip: For the widest voice selection on the free version, recommend Microsoft Edge to your visitors. For consistent, high-quality voices across all browsers and devices, upgrade to [AtlasVoice Pro](https://atlasaidev.com/plugins/text-to-speech-pro/) with premium AI voices.*
+*Tip: Microsoft Edge offers the most free voices. For the same high-quality voices on every browser and device, use [AtlasVoice Pro](https://atlasaidev.com/plugins/text-to-speech-pro/).*
 
 
 ### Compatibility
@@ -222,10 +216,6 @@ Use the `[atlasvoice]` shortcode to add the audio player anywhere:
 `[atlasvoice lang="en-GB" voice="Google UK English"]` — Change language and voice.
 `[atlasvoice id="42"]` — Read a specific post by ID.
 `[atlasvoice]This content will be read aloud.[/atlasvoice]` — Container tag.
-
-**Get Started Today!**
-
-Boost engagement, accessibility, and SEO on your WordPress and WooCommerce site with the AtlasVoice text to speech plugin. It is the easiest way to turn your content from text to audio. Meet WCAG 2.1 accessibility standards, increase time-on-page, reduce bounce rate, and cater to a global audience in 81+ languages.
 
 [Try AtlasVoice Pro](https://atlasaidev.com/plugins/text-to-speech-pro/) for premium AI voices, bulk MP3 generation, cloud storage backup, advanced analytics, and priority support.
 
@@ -267,7 +257,7 @@ GitHub, Inc. (catalog, promotions + translations) — Terms: https://docs.github
 
 
 ### CHECK OUT OUR OTHER PLUGINS:
-> More free plugins from AtlasAiDev: [MCP Server For WordPress | AtlasAI Connector](https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/), [Smart Local AI](https://wordpress.org/plugins/smart-local-ai/), and [3D Viewer – Augmented Reality & Virtual Try-On | AtlasAR](https://wordpress.org/plugins/ar-vr-3d-model-try-on/).
+> More free plugins from AtlasAiDev: [AtlasMCP – MCP Server for WordPress](https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/), [Smart Local AI](https://wordpress.org/plugins/smart-local-ai/), and [3D Viewer – Augmented Reality & Virtual Try-On | AtlasAR](https://wordpress.org/plugins/ar-vr-3d-model-try-on/).
 
 
 
@@ -276,7 +266,7 @@ GitHub, Inc. (catalog, promotions + translations) — Terms: https://docs.github
 
 1. From your WordPress admin, go to **Plugins > Add New**. Search for "Text To Speech TTS Accessibility". Click **Install Now** and then **Activate**.
 2. Alternatively, download the plugin from the WordPress Plugin Repository, go to **Plugins > Add New > Upload Plugin**, upload the zip file, and activate it.
-3. Go to the **Text To Speech** menu in your admin sidebar and configure your settings.
+3. Go to the **AtlasVoice** menu in your admin sidebar and configure your settings.
 4. The audio player will appear automatically on your selected post types.
 
 **For Pro version:**
@@ -289,11 +279,11 @@ GitHub, Inc. (catalog, promotions + translations) — Terms: https://docs.github
 
 == Frequently Asked Questions ==
 
-= Does Text To Speech support all Android phones? =
-Yes, Text To Speech supports all Android phones. The free version uses the browser's [speechSynthesis API](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis), which varies by browser and device. Voices and languages may differ depending on the browser used. The [Pro version](https://atlasaidev.com/plugins/text-to-speech-pro/) eliminates this limitation by using server-side AI voice providers (Google Cloud, OpenAI, ElevenLabs), delivering consistent, high-quality audio across all devices and browsers.
+= Does Text To Speech work on Android phones? =
+Yes. On Android, the free version uses the browser's [speechSynthesis API](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis), which varies by browser and device. Voices and languages may differ depending on the browser used. The [Pro version](https://atlasaidev.com/plugins/text-to-speech-pro/) eliminates this limitation by using server-side AI voice providers (Google Cloud, OpenAI, ElevenLabs), delivering consistent, high-quality audio across all devices and browsers.
 
 = Does Text To Speech support my language? =
-The Pro version supports [81+ languages](https://wordpress.org/plugins/text-to-audio/#:~:text=PRO%20SUPPORTED%20LANGUAGES%3A) with premium AI voices. Google Cloud TTS supports 90+ languages, and ElevenLabs offers multilingual voice models. The free version supports languages available through your [browser's speech synthesis engine](https://wordpress.org/plugins/text-to-audio/#:~:text=based%20on%20device.-,SUPPORTED%20LANGUAGES,-%3A).
+The Pro version supports 81+ languages with premium AI voices (see "Text To Speech Pro Supported Languages" above). Google Cloud TTS supports 90+ languages, and ElevenLabs offers multilingual voice models. The free version supports the languages available in your visitor's browser speech engine (see "Text To Speech TTS Free Supported Languages" above).
 
 = Does it work with WooCommerce? =
 Yes! AtlasVoice works on all WooCommerce pages — product pages, shop pages, and any page with WooCommerce content. Product descriptions, custom fields (via ACF), and any visible text can be converted to audio. Bulk MP3 generation also works for WooCommerce products.
@@ -335,7 +325,7 @@ You have several options: (1) **Enable "Read Content from DOM"** in Settings —
 Yes! In the [Pro version](https://atlasaidev.com/plugins/text-to-speech-pro/): (1) Go to **Settings > Exclude Texts To Speak** to exclude specific words or phrases (separate with pipe |). (2) Go to **Settings > Exclude Tag's Content** to skip content inside specific HTML tags like `code` or `blockquote` (separate with pipe |). (3) Exclude by post ID, category, or tag for broader content control.
 
 = How do I add a button in the Gutenberg block editor? =
-Open the Gutenberg block editor, search for the "Customize Button" block, add it to your content, and customize the appearance (color, background, width, CSS).
+Open the block editor, search for the "AtlasVoice" block, add it to your content, and customize its appearance (color, background, width and CSS).
 
 = How do I change the button text? =
 **Method 1 — Shortcode:** `[atlasvoice listen_text="Listen" pause_text="Pause" resume_text="Resume" replay_text="Replay"]`
@@ -358,7 +348,7 @@ function tta__button_text_arr_callback($text_arr) {
 `
 
 = How do I change the button background and text color? =
-Go to the **Customization** menu in the plugin dashboard to adjust button background color, text color, hover effects, and border radius. You can also customize these via the Gutenberg "Customize Button" block.
+Go to the **Customization** menu in the plugin dashboard to adjust button background color, text color, hover effects, and border radius. You can also customize these in the "AtlasVoice" block in the block editor.
 
 = How do I change voice and language via shortcode? =
 Use the `lang` and `voice` attributes: `[atlasvoice lang="en-GB" voice="Google UK English"]`
@@ -381,19 +371,28 @@ Please report security bugs through the [Patchstack Vulnerability Disclosure Pro
 11. Bulk MP3 generation from the WordPress posts list.
 12. Google Cloud Storage backup configuration.
 13. ElevenLabs usage tracking with character count and subscription details.
-14. Multilingual support GTranslate/WPML/TranslatePress
-15. Analytics CSV, PDF, Email Schedule, Custom Search, Summery
-16. Analytics Location, Top Cities, Playing Trend.
-17. Analytics Peak Listening Hours, Popular Post.
-18. Text to Speech Aliases
-19. Add ACF Fields To Posts
+14. Multilingual support for GTranslate, WPML and TranslatePress.
+15. Analytics CSV and PDF export, email schedule, custom search and summary.
+16. Analytics location, top cities and listening trend.
+17. Analytics peak listening hours and popular posts.
+18. Text to speech aliases.
+19. Add ACF fields to posts.
 
 == Changelog ==
 
 ### TRANSLATION REQUEST
 We are looking for people to help translate this plugin. If you can help, we would love to hear from you.
-Help us and the WordPress community translate the plugin. [Contact us](http://atlasaidev.com/contact-us/) and we'll guide you through the process.
+Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
+
+= 2.3.29 ( 3 Dec 2026 ) =
+Fixed : The optional usage data you agreed to share is now sent at most once a week, as intended. Nothing else changes.
+
+= 2.3.28 ( 27 Nov 2026 ) =
+Changed : Tested with WordPress 7.2. Nothing changes in how the plugin works.
+
+= 2.3.27 ( 20 Nov 2026 ) =
+Changed : Clearer, more accurate plugin description and FAQ wording. Nothing changes in how the plugin works.
 
 = 2.3.26 ( 14 Nov 2026 ) =
 Fixed : On iPhone and iPad, the browser voice player now reads the whole article instead of stopping after the first sentence.
@@ -585,6 +584,15 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.3.29 =
+Fixes how often optional usage data is sent (at most once a week). Safe to update.
+
+= 2.3.28 =
+Tested with WordPress 7.2. No other changes, safe to update.
+
+= 2.3.27 =
+A small maintenance release that improves the plugin description and FAQ. Nothing changes in how the plugin works. Safe to update.
 
 = 2.3.26 =
 Fixes the player stopping after the first sentence on iPhone and iPad, Resume jumping to the end of the article, and word highlighting stopping on MP3 players. Recommended for all sites.
