@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Button } from "react-bootstrap";
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 
 import AtlasVoiceTTSSettings from "../listening/tts-providers/AtlasVoiceTTSSettings";
 import { pickAtlasVoiceLanguage } from "../listening/gttsLanguages";
 import { postWithoutImage } from "../../context/utilities";
+import { freeMonthlyCharsText } from "./freeAllowance";
 
 import "./atlasvoice.css";
 
@@ -80,7 +81,13 @@ export default function AtlasVoiceTtsOffer({ customizationSettings, listeningSet
       <span className="tta-launch-chip">{__("NEW · FREE", "text-to-audio")}</span>
       <h3 className="tta_voice_card_title mt-2">{__("AtlasVoice TTS", "text-to-audio")}</h3>
       <p className="small mb-3">
-        {__("Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free for 100,000 characters a month.", "text-to-audio")}
+        {freeMonthlyCharsText()
+          ? sprintf(
+              /* translators: %s: number of characters (the free monthly allowance). */
+              __("Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free for %s characters a month per account.", "text-to-audio"),
+              freeMonthlyCharsText()
+            )
+          : __("Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free every month.", "text-to-audio")}
       </p>
       <div className="d-flex flex-wrap gap-2">
         <Button className="tta-launch-btn" type="button" onClick={() => setOpen(true)}>

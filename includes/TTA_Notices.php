@@ -285,7 +285,11 @@ class TTA_Notices {
 		$this->register_notice( array(
 			'id'                => 'atlasvoice_tts_intro',
 			'title'             => '<h3>' . esc_html__( 'AtlasVoice: A natural voice for your posts, now free', 'text-to-audio' ) . '</h3>',
-			'message'           => '<p>' . esc_html__( 'Your visitors hear their own device’s voice, so it sounds different in Chrome, Safari and on Android, and some languages have none. AtlasVoice TTS reads every post in one natural voice, saves it as an MP3, and includes 100,000 characters a month at no cost.', 'text-to-audio' ) . '</p>',
+			'message'           => '<p>' . esc_html( sprintf(
+				/* translators: %s: number of characters (the free monthly allowance). */
+				__( 'Your visitors hear their own device’s voice, so it sounds different in Chrome, Safari and on Android, and some languages have none. AtlasVoice TTS reads every post in one natural voice, saves it as an MP3, and includes %s characters a month at no cost, shared by all sites connected with the same email.', 'text-to-audio' ),
+				number_format_i18n( TTA_AtlasVoice_Service::free_monthly_chars() )
+			) ) . '</p>',
 			'type'              => 'info',
 			'dismissible'       => true,
 			'reshow_after_days' => 30,

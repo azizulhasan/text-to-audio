@@ -453,7 +453,7 @@ Fixed : The invitation to join the beta no longer appears on sites that already 
 
 = 2.4.0-beta.1 ( 27 Sep 2026 ) =
 Beta: for testing before the 2.4.0 release.
-Added : AtlasVoice TTS, a natural voice for your posts. Every visitor hears the same voice on every browser and device, and the audio is saved as an MP3. Free for 100,000 characters a month; connecting asks for your email and your consent.
+Added : AtlasVoice TTS, a natural voice for your posts. Every visitor hears the same voice on every browser and device, and the audio is saved as an MP3. Free for 50,000 characters a month per AtlasVoice account (shared by all sites connected with the same email); connecting asks for your email and your consent.
 Added : The first time a post is played, the audio starts within a few seconds while the rest is prepared.
 Added : An audio box in the post editor to listen to, replace or delete a post's audio.
 Added : A Versions screen to go back to an earlier version if an update causes trouble. Settings, audio and statistics are kept.

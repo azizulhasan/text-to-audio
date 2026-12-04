@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { getDemoText } from '../demoTexts';
 import { proUrl } from '../../proUrl';
 import { GTTS_LANGUAGES, pickAtlasVoiceLanguage } from '../../components/dashboard/listening/gttsLanguages';
+import { freeMonthlyCharsText, freeMonthlyPosts } from '../../components/dashboard/atlasvoice/freeAllowance';
 
 const wizardData = window.ttsWizardData || {};
 
@@ -287,7 +288,14 @@ const StepVoice = ({ data, onChange, ttsState }) => {
                     'tts',
                     tagFor('tts', tts.connected ? __('Connected', 'text-to-audio') : __('Recommended', 'text-to-audio')),
                     __('AtlasVoice TTS — Natural voice', 'text-to-audio'),
-                    __('The same natural voice for every visitor, saved as an MP3. Free for 100,000 characters a month (about 15 posts). Needs your email.', 'text-to-audio')
+                    freeMonthlyCharsText(tts)
+                        ? sprintf(
+                            /* translators: 1: number of characters (the free monthly allowance); 2: about how many posts that is. */
+                            __('The same natural voice for every visitor, saved as an MP3. Free for %1$s characters a month (about %2$d posts), shared by all sites connected with the same email. Needs your email.', 'text-to-audio'),
+                            freeMonthlyCharsText(tts),
+                            freeMonthlyPosts(tts)
+                          )
+                        : __('The same natural voice for every visitor, saved as an MP3. Free every month. Needs your email.', 'text-to-audio')
                 )}
                 {renderCard(
                     'browser',

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 
 import AtlasVoiceUsage from "./AtlasVoiceUsage";
+import { freeMonthlyCharsText } from "./freeAllowance";
 import { proUrl } from "../../../proUrl";
 
 import "./atlasvoice.css";
@@ -104,7 +105,15 @@ export default function AtlasVoiceSettingsCard() {
       <h3 className="tta_voice_card_title mt-2">{__("A natural voice for your posts, free", "text-to-audio")}</h3>
       <ul className="small">
         <li>{__("One voice for every visitor, instead of whatever their device has", "text-to-audio")}</li>
-        <li>{__("100,000 characters a month free; audio is saved, so replays cost nothing", "text-to-audio")}</li>
+        <li>
+          {freeMonthlyCharsText(data)
+            ? sprintf(
+                /* translators: %s: number of characters (the free monthly allowance). */
+                __("%s characters a month free per account, shared by all sites connected with the same email; audio is saved, so replays cost nothing", "text-to-audio"),
+                freeMonthlyCharsText(data)
+              )
+            : __("Free every month; audio is saved, so replays cost nothing", "text-to-audio")}
+        </li>
         <li>{__("Works in every browser, even where the device has no voice for your language", "text-to-audio")}</li>
       </ul>
       <div className="d-flex flex-wrap gap-2">

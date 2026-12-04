@@ -27,6 +27,13 @@ class TTA_AtlasVoice_Service {
 	const MAX_BATCH_CHARS = 5000;
 
 	/**
+	 * Characters a month on the free plan, per AtlasVoice account (one email),
+	 * shared by every site connected with it. Owner decision 2026-12-04. Shown
+	 * only until the service has answered; then its own chars_limit is used.
+	 */
+	const FREE_MONTHLY_CHARS = 50000;
+
+	/**
 	 * TTS-385: answers after which the service cannot make new audio for a
 	 * while, and for how long (seconds) visitors get the fallback player before
 	 * the next try. Plan answers wait longer than a busy or unreachable service.
@@ -343,6 +350,27 @@ class TTA_AtlasVoice_Service {
 	}
 
 	/**
+	 * The free plan's monthly characters, the one number every screen, notice
+	 * and wizard step shows: the service's own limit once it has answered
+	 * (saved usage, no remote call), otherwise FREE_MONTHLY_CHARS.
+	 *
+	 * @return int
+	 */
+	public static function free_monthly_chars() {
+		$usage = self::get()['usage'];
+		if ( self::is_connected() && is_array( $usage ) && isset( $usage['chars_limit'] ) && (int) $usage['chars_limit'] > 0 ) {
+			return (int) $usage['chars_limit'];
+		}
+
+		/**
+		 * Characters a month on AtlasVoice TTS's free plan, per account.
+		 *
+		 * @param int $chars
+		 */
+		return max( 1, (int) apply_filters( 'atlasvoice_free_monthly_chars', self::FREE_MONTHLY_CHARS ) );
+	}
+
+	/**
 	 * TTS-320: the saved usage as the screens and notices show it.
 	 *
 	 * @return array{band:string, used:int, limit:int|null, left:int|null, resets_at:int, cycle:string, run_out:int}
@@ -442,6 +470,7 @@ class TTA_AtlasVoice_Service {
 			'pending'      => self::is_pending_approval(),
 			'playerId'     => (int) get_player_id(),
 			'usage'        => self::usage_summary(),
+			'freeChars'    => self::free_monthly_chars(),
 			'cta'          => self::upgrade_cta(),
 			'seatsFull'    => (bool) self::get()['license_seats_full'],
 			'licenseNotOnSite' => self::license_not_on_site(),
