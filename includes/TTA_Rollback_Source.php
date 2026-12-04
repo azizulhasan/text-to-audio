@@ -104,13 +104,46 @@ abstract class TTA_Rollback_Source {
 	public function min_partner( $version ) {
 		$releases = $this->releases();
 
-		// A listed release that declares no minimum has none; only a version
-		// with no entry of its own (the installed one) uses the default.
-		if ( isset( $releases[ $version ] ) ) {
-			return isset( $releases[ $version ]['min_partner'] ) ? (string) $releases[ $version ]['min_partner'] : '';
+		// A listed release that declares no minimum has none. An older version
+		// missing from the table pairs like the release before it; only the
+		// installed version (or a newer one) uses this build's own default.
+		$entry = $this->pairing_entry( $version );
+		if ( null !== $entry ) {
+			return isset( $entry['min_partner'] ) ? (string) $entry['min_partner'] : '';
 		}
 
 		return $this->default_min_partner( $version );
+	}
+
+	/**
+	 * The release-table line that decides how $version pairs with the other
+	 * plugin: its own line, or else, for a version older than the installed
+	 * one, the nearest older listed release. Pairings only change when the
+	 * other plugin ships, so a release that forgot its line still pairs
+	 * correctly instead of blocking "Both" or taking this build's rules.
+	 * Security and PHP facts are never carried over (see release_facts()).
+	 *
+	 * @param string $version
+	 * @return array|null Null when nothing in the table applies.
+	 */
+	protected function pairing_entry( $version ) {
+		$releases = $this->releases();
+		if ( isset( $releases[ $version ] ) ) {
+			return $releases[ $version ];
+		}
+		if ( version_compare( $version, $this->installed_version(), '>=' ) ) {
+			return null;
+		}
+
+		$nearest = '';
+		foreach ( array_keys( $releases ) as $listed ) {
+			$listed = (string) $listed;
+			if ( version_compare( $listed, $version, '<' ) && ( '' === $nearest || version_compare( $listed, $nearest, '>' ) ) ) {
+				$nearest = $listed;
+			}
+		}
+
+		return '' === $nearest ? null : $releases[ $nearest ];
 	}
 
 	/**
@@ -131,9 +164,9 @@ abstract class TTA_Rollback_Source {
 	 * @return string
 	 */
 	public function partner_of( $version ) {
-		$releases = $this->releases();
+		$entry = $this->pairing_entry( $version );
 
-		return isset( $releases[ $version ]['partner'] ) ? (string) $releases[ $version ]['partner'] : '';
+		return isset( $entry['partner'] ) ? (string) $entry['partner'] : '';
 	}
 
 	/**
