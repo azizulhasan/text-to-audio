@@ -391,6 +391,11 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.0-beta.16 ( 4 Dec 2026 ) =
+Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.15.
+Fixed : The AtlasVoice TTS Connect button stays in its card on phones, keeps its colour until you tick the consent box, and shows a clear outline when you reach it with the keyboard.
+Fixed : The AtlasVoice audio panel in the post editor shows with its styles again.
+
 = 2.4.0-beta.15 ( 4 Dec 2026 ) =
 Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.15.
 Improved : AtlasVoice TTS includes 50,000 characters a month on the free plan, per AtlasVoice account: all sites connected with the same email share it. Every screen now shows the number your account really has.
