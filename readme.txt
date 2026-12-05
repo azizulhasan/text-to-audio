@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.29
+Stable tag: 2.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -391,89 +391,21 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
-= 2.4.0-beta.17 ( 5 Dec 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.16.
-Fixed : A Pro site without a licence that uses the AtlasVoice Cloud player shows the fallback player from the very first page view, instead of no player.
-
-= 2.4.0-beta.16 ( 4 Dec 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.15.
-Fixed : The AtlasVoice TTS Connect button stays in its card on phones, keeps its colour until you tick the consent box, and shows a clear outline when you reach it with the keyboard.
-Fixed : The AtlasVoice audio panel in the post editor shows with its styles again.
-
-= 2.4.0-beta.15 ( 4 Dec 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.15.
-Improved : AtlasVoice TTS includes 50,000 characters a month on the free plan, per AtlasVoice account: all sites connected with the same email share it. Every screen now shows the number your account really has.
-Fixed : Versions can again roll back AtlasVoice and Pro together to any 2.3.x release.
-Improved : Rolling back turns off WordPress auto-updates only when you tick the box for it.
-
-= 2.4.0-beta.14 ( 4 Dec 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.14.
-Improved : Includes the released 2.3.27, 2.3.28 and 2.3.29: tested with WordPress 7.2, clearer plugin description, and the optional usage data is sent at most once a week.
-Improved : On sites with AtlasVoice Pro, the optional usage data is now sent by this plugin alone, so a site is counted once. A yes you gave to Pro earlier is kept, so you are not asked again.
-
-= 2.4.0-beta.13 ( 29 Nov 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.13.
-Improved : When AtlasVoice Cloud cannot make audio for a while (this month's allowance is used up, the voice is not in your plan, or the service does not answer), visitors hear the browser voice instead of an error. Posts that already have audio keep playing it.
-Improved : When that happens, site admins see a notice in WordPress that says why and when audio is tried again.
-
-= 2.4.0-beta.12 ( 17 Nov 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.12.
-Improved : Includes the released 2.3.26: the browser voice reads the whole article on iPhone and iPad, Resume continues from the right place, and word highlighting keeps up with MP3 players.
-Security : The natural voice (AtlasVoice TTS) now checks every audio request on the server, so audio is only made for the post it belongs to, never saved with missing parts, and never made twice at the same time.
-
-= 2.4.0-beta.11 ( 9 Nov 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.11.
-Improved : Includes the released 2.3.25: a behind-the-scenes tidy-up of the code. Nothing changes in how the plugin works.
-
-= 2.4.0-beta.10 ( 2 Nov 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.10.
-Fixed : Includes the fixes from the released 2.3.24: the dashboard now works on sites with plain permalinks and on https sites whose address was saved as http, so Settings no longer stays on "Loading...".
-Improved : Settings shows a message when it cannot load, instead of a spinner that never stops.
-Improved : Polylang Pro is now recognised, so its languages can be matched to voices.
-
-= 2.4.0-beta.9 ( 30 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.9.
-Improved : Includes every fix from the released 2.3.23: on a page with audio players for more than one post, each player now tells AtlasVoice Pro which post it belongs to.
-
-= 2.4.0-beta.8 ( 27 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.8.
-Improved : When your AtlasVoice Pro licence is not activated on this site, the Listening screen now says so and shows how to activate it, instead of offering to buy Pro again.
-
-= 2.4.0-beta.7 ( 23 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.7.
-Improved : Includes every fix from the released 2.3.21 and 2.3.22: the player keeps reading on iPhone, uses the phone's own voice when yours is missing, and no longer stays empty in app browsers.
-Improved : While AtlasVoice is in Staging, admins see a note under the player with Go live and a "Test on your phone" QR code, and the dashboard top bar shows Staging or Live with a Go live button.
-
-= 2.4.0-beta.6 ( 19 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.6.
-Fixed : On sites with a page cache, audio could stop being made after a day, because the cached page carried an expired security code. The player now gets a fresh code and carries on.
-
-= 2.4.0-beta.5 ( 18 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.5.
-Improved : Includes every fix from the released 2.3.20: read-along highlighting skips text the voice does not read, highlights sentences that repeat the title, and follows pages a translation plugin has translated.
-Improved : AI assistants connected to your site now also get a clear description of the new beta actions: the post audio panel and the AtlasVoice TTS connection.
-
-= 2.4.0-beta.4 ( 12 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release. Use it with AtlasVoice Pro 3.5.0-beta.4.
-Improved : Includes every fix from the released 2.3.18 and 2.3.19.
-
-= 2.4.0-beta.3 ( 7 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release.
-Fixed : Saving the Listening settings or finishing the setup wizard no longer clears the AtlasVoice Pro voice and language choices.
-Fixed : Saving Listening without changing the language or voice no longer makes the plugin check every post's audio files again.
-
-= 2.4.0-beta.2 ( 7 Oct 2026 ) =
-Beta: for testing before the 2.4.0 release.
-Fixed : The invitation to join the beta no longer appears on sites that already run it.
-
-= 2.4.0-beta.1 ( 27 Sep 2026 ) =
-Beta: for testing before the 2.4.0 release.
-Added : AtlasVoice TTS, a natural voice for your posts. Every visitor hears the same voice on every browser and device, and the audio is saved as an MP3. Free for 50,000 characters a month per AtlasVoice account (shared by all sites connected with the same email); connecting asks for your email and your consent.
+= 2.4.0 ( 5 Dec 2026 ) =
+Added : AtlasVoice TTS, a natural voice for your posts. Every visitor hears the same voice on every browser and device, and the audio is saved as an MP3. New AtlasVoice accounts get 50,000 free characters a month; accounts created before this release keep 100,000. All sites connected with the same email share the allowance. Connecting asks for your email and your consent.
 Added : The first time a post is played, the audio starts within a few seconds while the rest is prepared.
 Added : An audio box in the post editor to listen to, replace or delete a post's audio.
-Added : A Versions screen to go back to an earlier version if an update causes trouble. Settings, audio and statistics are kept.
+Added : A Versions screen to go back to an earlier version if an update causes trouble. Settings, audio and statistics are kept, and WordPress auto-updates are turned off only when you tick the box for it.
 Added : A voice step in the setup wizard, a "What's New" panel, and your AtlasVoice TTS usage in Listening and on the Dashboard, with a warning before the monthly allowance runs out.
-Changed : When AtlasVoice TTS cannot make audio (for example, the allowance is used up), the post is read by the browser voice with your usual player button and settings.
+Added : While AtlasVoice is in Staging, admins see a note under the player with Go live and a "Test on your phone" QR code, and the dashboard top bar shows Staging or Live.
+Improved : When AtlasVoice cannot make audio for a while (the monthly allowance is used up, the voice is not in your plan, or the service does not answer), visitors hear the browser voice with your usual player instead of an error, and admins see a notice that says why and when audio is tried again. Posts that already have audio keep playing it.
+Improved : When your AtlasVoice Pro licence is not activated on this site, the Listening screen says so and shows how to activate it.
+Improved : On sites with AtlasVoice Pro, the optional usage data is sent by this plugin alone, so a site is counted once. A yes you gave to Pro earlier is kept.
+Improved : AI assistants connected to your site get a clear description of the post audio panel and the AtlasVoice TTS connection.
+Fixed : On sites with a page cache, audio could stop being made after a day. The player now gets a fresh security code and carries on.
+Fixed : Saving Listening or finishing the setup wizard no longer clears your AtlasVoice Pro voice and language choices.
+Security : AtlasVoice TTS checks every audio request on the server, so audio is only made for the post it belongs to, never saved with missing parts, and never made twice at the same time.
+Changed : Includes every fix from 2.3.18 to 2.3.29. If you use AtlasVoice Pro, update it to 3.5.0 as well.
 
 = 2.3.29 ( 3 Dec 2026 ) =
 Fixed : The optional usage data you agreed to share is now sent at most once a week, as intended. Nothing else changes.
@@ -674,6 +606,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Adds AtlasVoice TTS, a free natural voice saved as MP3, a Versions screen to roll back, and the browser voice as a stand-in when audio cannot be made. If you use AtlasVoice Pro, update it to 3.5.0 as well.
 
 = 2.3.29 =
 Fixes how often optional usage data is sent (at most once a week). Safe to update.
