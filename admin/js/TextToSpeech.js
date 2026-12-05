@@ -12,6 +12,7 @@ import AliasEngine from "./AliasEngine";
 import "./tts/highlighter.js";
 // TTS-344: Pro's MP3 players renew an expired nonce from a cached page with this.
 import RestNonce from './tts/RestNonce.js';
+import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
 
 export default class TextToSpeech {
     /**
@@ -741,6 +742,9 @@ if (typeof window !== 'undefined' && window.wp && window.wp.hooks && !window.__t
 // TTS-344: one shared surface for Pro. window.TextToSpeech is sometimes this
 // class and sometimes an instance (getData), so Pro also reads .constructor.
 TextToSpeech.RestNonce = RestNonce;
+// TTS-385: Pro's MP3 players read the post with the browser voice through
+// this when their audio cannot be made (no error for the visitor).
+TextToSpeech.BrowserVoiceFallback = BrowserVoiceFallback;
 
 /**
  * Load text to speech after DOMContentLoaded in free version.

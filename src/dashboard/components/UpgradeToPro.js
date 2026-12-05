@@ -5,7 +5,6 @@ import { Accordion, Table } from "react-bootstrap";
 import toast from "./context/Notify";
 import { copyToClipBoard } from "./context/utilities";
 import DemoLink from "./DemoLink";
-import BetaInviteCard from "./BetaInviteCard";
 import AtlasMcpCard from "./AtlasMcpCard";
 
 export default function UpgradeToPro({ promotionType = "general", showDemoCard = false, extraDocs = [] }) {
@@ -245,9 +244,8 @@ export default function UpgradeToPro({ promotionType = "general", showDemoCard =
 
   return (
     <div style={{ position: "sticky", top: "20px" }}>
-      {/* TTS-352 — 2.4 beta invitation, top of the sidebar on every tab (Free and Pro). */}
-      <BetaInviteCard />
-      {/* TTS-352 — AtlasMCP promotion, right below the beta card. */}
+      {/* TTS-266: the 2.4 beta invitation (TTS-352) is gone with the 2.4.0 release. */}
+      {/* TTS-352 — AtlasMCP promotion, top of the sidebar. */}
       <AtlasMcpCard />
 
       {/* TTS-264 — dedicated live-demo card. UpgradeToPro sits in the right
