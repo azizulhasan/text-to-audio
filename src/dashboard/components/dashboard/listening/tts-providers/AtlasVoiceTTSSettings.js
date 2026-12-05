@@ -14,7 +14,7 @@ import AtlasVoiceUsage from "../../atlasvoice/AtlasVoiceUsage";
  */
 const endpoint = () => String(window.tta_obj?.api_url || window.ttsObj?.api_url || "/wp-json/") + "tta/v1/atlasvoice_service";
 
-async function call(method, body) {
+export async function call(method, body) {
   const res = await fetch(endpoint(), {
     method,
     credentials: "same-origin",
