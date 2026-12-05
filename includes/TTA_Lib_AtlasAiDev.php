@@ -93,6 +93,7 @@ final class TTA_Lib_AtlasAiDev {
         $this->carry_over_pro_consent();
         $this->insights = $this->client->insights();
         $this->insightInit();
+        $this->keep_weekly_report_scheduled();
 
         // Filter updater api data
         add_filter(
@@ -113,6 +114,30 @@ final class TTA_Lib_AtlasAiDev {
      *
      * @return void
      */
+    /**
+     * Make sure a site that said yes has its weekly report scheduled.
+     *
+     * TTS-266: the library schedules it only on the opt-in click or on
+     * activation, and an update is neither. A yes carried over from Pro (whose
+     * 3.5.0 removes its own schedule) therefore sent no report at all.
+     * While Pro before 3.5.0 still has its own report scheduled, that one is
+     * the site's report: one per week, not two.
+     *
+     * @return void
+     */
+    private function keep_weekly_report_scheduled() {
+        if ( ! $this->insights->is_tracking_allowed() ) {
+            return;
+        }
+        if ( defined( 'TTA_PRO_ROOT_FILE' ) && wp_next_scheduled( basename( dirname( TTA_PRO_ROOT_FILE ) ) . '_tracker_send_event' ) ) {
+            return;
+        }
+        $hook = $this->client->getSlug() . '_tracker_send_event';
+        if ( ! wp_next_scheduled( $hook ) ) {
+            wp_schedule_event( time(), 'weekly', $hook );
+        }
+    }
+
     private function carry_over_pro_consent() {
         if ( ! defined( 'TTA_PRO_ROOT_FILE' ) ) {
             return;
