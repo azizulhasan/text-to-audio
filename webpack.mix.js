@@ -12,13 +12,19 @@ mix.js('src/dashboard/bulk-mp3-file-ui.js', 'admin/js/build/tts-bulk-mp3-file-ui
 
 
 
-mix.js('admin/js/TextToSpeech.js', 'admin/js/build/TextToSpeech.min.js');
+// TTS-321: the entry adds the MP3 players' progressive-play base to TextToSpeech.
+mix.js('admin/js/TextToSpeech.bundle.js', 'admin/js/build/TextToSpeech.min.js');
 // TTS-319: pronunciation rules alone, for pages without a player (Pro Bulk MP3).
 mix.js('admin/js/tts-alias-engine.js', 'admin/js/build/tts-alias-engine.min.js');
 
 mix.js('admin/js/text-to-audio-button.js', 'admin/js/build/text-to-audio-button.min.js');
 // TTS-351: QR code for "Test on your phone" in the front-end staging note (admins, staging only).
 mix.js('admin/js/tts-staging-phone-preview.js', 'admin/js/build/tts-staging-phone-preview.min.js');
+
+// TTS-314: player 3 (AtlasVoice TTS), Free's MP3 player. Plyr (MIT) is bundled
+// from npm and its stylesheet copied locally: no CDN (wp.org Guideline 8).
+mix.js('admin/js/AtlasVoiceMp3Player.js', 'admin/js/build/atlasvoice-mp3-player.min.js');
+mix.copy('node_modules/plyr/dist/plyr.css', 'admin/css/vendor/plyr.css');
 
 mix.js('admin/js/AtlasVoiceAnalytics.js', 'admin/js/build/AtlasVoiceAnalytics.min.js');
 mix.js('admin/js/AtlasVoicePlayerInsights.js', 'admin/js/build/AtlasVoicePlayerInsights.min.js');
@@ -27,12 +33,26 @@ mix.js('admin/js/AtlasVoicePlayerInsights.js', 'admin/js/build/AtlasVoicePlayerI
 mix.js('src/extractor/tts-extractor-engine.js', 'admin/js/build/tts-extractor-engine.min.js');
 mix.js('src/picker/tts-picker.js', 'admin/js/build/tts-picker.min.js');
 
+// TTS-266: the post edit screen's audio panel (list / play / delete / replace).
+// Built without JSX and with wp.element + wp.components as externals -- see the
+// note in the externals block below.
+mix.js('src/metabox/index.js', 'admin/js/build/atlasvoice-audio-panel.min.js');
+
 
 
 const path = require('path');
 const fs = require('fs');
 
 mix.webpackConfig({
+    // TTS-266: the audio panel imports @wordpress/element and @wordpress/components.
+    // Neither is installed here, and neither should be -- both are core-registered
+    // scripts declared as enqueue dependencies. Mapping them to the wp globals keeps
+    // ONE React on the page; bundling a second copy from node_modules is what
+    // produces "invalid hook call". No other bundle imports these two.
+    externals: {
+        '@wordpress/element': ['wp', 'element'],
+        '@wordpress/components': ['wp', 'components'],
+    },
     output: {
         // TTS-249: content-hashed chunk filenames so each build produces uniquely
         // named lazy chunks. Without this, the static `tab-*.chunk.js` names never

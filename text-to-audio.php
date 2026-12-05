@@ -15,7 +15,7 @@
  * Plugin Name:       Text To Speech TTS Accessibility
  * Plugin URI:        https://atlasaidev.com/
  * Description:       The most user-friendly Text-to-Speech Accessibility plugin. Just install and automatically add a Text to Audio player to your WordPress site!
- * Version:           2.3.29
+ * Version:           2.4.0-beta.17
  * Author:            AtlasAiDev
  * Author URI:        http://atlasaidev.com/
  * License:           GPL-3.0+
@@ -172,7 +172,7 @@ class TTA_Init
     public function __construct()
     {
         if (!defined('TEXT_TO_AUDIO_VERSION')) {
-            define('TEXT_TO_AUDIO_VERSION', apply_filters('tts_version', '2.3.29'));
+            define('TEXT_TO_AUDIO_VERSION', apply_filters('tts_version', '2.4.0-beta.17'));
         }
 
         if (!defined('TEXT_TO_AUDIO_PLUGIN_NAME')) {
@@ -205,8 +205,8 @@ class TTA_Init
 
         add_action('init', function () {
             // TTS-262: init() now runs in BOTH states. Audience-targeted
-            // promotions run always (so 'pro'/'all' promos can reach Pro users);
-            // telemetry/Insights stays free-only, gated inside init().
+            // promotions run always (so 'pro'/'all' promos can reach Pro users).
+            // TTS-389: the usage tracker runs here too, also when Pro is active.
             TTA_Lib_AtlasAiDev::instance()->init();
             // TTS-308: resolve through TTA_Cache so the value cached here can
             // never carry the language prefix that rest_url() picks up on a

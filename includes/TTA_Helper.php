@@ -777,7 +777,10 @@ class TTA_Helper
     public static function tts_get_voice($plugin_all_settings)
     {
         $default_voice = '';
-        if (isset($plugin_all_settings['listening']['tta__listening_voice']) && (get_player_id() == 4 || get_player_id() == 5 || get_player_id() == 6)) {
+        // TTS-266: player 7 stores one file per language+voice like players 4-6.
+        // Leaving it out made the server key its files on language alone while the
+        // player writes language+voice, so nothing server-side found its audio.
+        if (isset($plugin_all_settings['listening']['tta__listening_voice']) && (get_player_id() == 4 || get_player_id() == 5 || get_player_id() == 6 || get_player_id() == 7)) {
             $default_voice = $plugin_all_settings['listening']['tta__listening_voice'];
         }
 
@@ -836,14 +839,16 @@ class TTA_Helper
             $title = $md5_hash . '__lang__' . $selectedLang;
         }
 
-        // Player 3 (gTTS): truncate long filenames to avoid ENAMETOOLONG error on Linux (255 byte limit).
-        // Keep first 100 chars + md5 hash for uniqueness.
-        if (get_player_id() == 3 && strlen($title) > 200) {
+        // Player 3 (gTTS) and 7 (AtlasVoice Cloud): truncate long filenames to avoid
+        // ENAMETOOLONG on Linux (255 byte limit). Keep first 100 chars + md5 hash.
+        if ((get_player_id() == 3 || get_player_id() == 7) && strlen($title) > 200) {
             $hash = md5($title);
             $title = substr($title, 0, 100) . '_' . $hash;
         }
 
-        if ((get_player_id() == 4 || get_player_id() == 5 || get_player_id() == 6) && $voice) {
+        // TTS-266: player 7 added — one post can hold one audio per language+voice,
+        // so the voice must be part of the file name exactly as for players 4-6.
+        if ((get_player_id() == 4 || get_player_id() == 5 || get_player_id() == 6 || get_player_id() == 7) && $voice) {
             // For ElevenLabs (player 6), voice is "voice_id::FirstName" — use only FirstName.
             $voice_for_name = $voice;
             if (get_player_id() == 6 && strpos($voice, '::') !== false) {
@@ -1085,7 +1090,17 @@ class TTA_Helper
         if (!$post) {
             global $post;
         }
-        return (array) apply_filters('tts_mp3_file_urls', array(), $post, $file_url_key, $date, $file_name);
+
+        // TTS-314: Free stores player 3's files itself, so it reads them itself.
+        // Pro's filter replaces this with its own list (signed Cloud Storage URLs).
+        $urls = array();
+        if ($post && self::player_makes_mp3(self::get_player_id())) {
+            $urls = self::append_cache_buster_to_urls(
+                self::atlasvoice_normalise_urls(get_post_meta($post->ID, 'tts_mp3_file_urls', true))
+            );
+        }
+
+        return (array) apply_filters('tts_mp3_file_urls', $urls, $post, $file_url_key, $date, $file_name);
     }
 
     /**
@@ -1144,11 +1159,30 @@ class TTA_Helper
      */
     public static function get_path_from_url($url)
     {
-        $audio_dir = TTA_PRO_GTTS_DIR;
-        $audio_dir_url = TTA_PRO_GTTS_DIR_URL;
+        // TTS-314: player 3 files made by Free live in uploads/TTA/gtts/, whatever
+        // player is active now. Older ones stay under Pro's folder, handled below.
+        $gtts_url = TTA_AtlasVoice_Service::audio_dir_url();
+        $plain    = strtok((string) $url, '?');
+        if (0 === strpos(set_url_scheme($plain), $gtts_url)) {
+            return TTA_AtlasVoice_Service::audio_dir() . substr(set_url_scheme($plain), strlen($gtts_url));
+        }
+
         $player_id = self::get_player_id();
 
-        if ($player_id == 4) {
+        /**
+         * TTS-266: every folder below is defined by Pro. Read each through
+         * defined(): an undefined constant is a fatal on PHP 8, and this helper can
+         * be reached while Pro is inactive (a stored URL from an earlier player).
+         */
+        $audio_dir     = defined('TTA_PRO_GTTS_DIR') ? TTA_PRO_GTTS_DIR : '';
+        $audio_dir_url = defined('TTA_PRO_GTTS_DIR_URL') ? TTA_PRO_GTTS_DIR_URL : '';
+
+        if ($player_id == 7 && defined('TTA_PRO_ATLASVOICE_DIR')) {
+            $audio_dir     = TTA_PRO_ATLASVOICE_DIR;
+            $audio_dir_url = TTA_PRO_ATLASVOICE_DIR_URL;
+        }
+
+        if ($player_id == 4 && defined('TTA_PRO_AUDIO_DIR')) {
 
             if (strpos($url, 'gtts') !== false) {
                 $url = str_replace('gtts/', '', $url);
@@ -1162,7 +1196,7 @@ class TTA_Helper
             $audio_dir_url = TTA_PRO_AUDIO_DIR_URL;
         }
 
-        if ($player_id == 5) {
+        if ($player_id == 5 && defined('TTA_PRO_CHAT_GPT_TTS_DIR')) {
             $audio_dir = TTA_PRO_CHAT_GPT_TTS_DIR;
             $audio_dir_url = TTA_PRO_CHAT_GPT_TTS_DIR_URL;
         }
@@ -1294,10 +1328,696 @@ class TTA_Helper
                 'name'   => __( 'Default', 'text-to-audio' ),
                 'object' => 'TextToSpeech',
                 'pro'    => false,
+                // TTS-312: reads in the browser, so it stores no audio files.
+                'mp3'    => false,
+            ),
+            // TTS-314: the Google Translate voice through the AtlasVoice service,
+            // saved once per post as an MP3 so every device plays the same audio.
+            // Pro before TTS-314 re-registers id 3 with 'pro' => true; Free then
+            // leaves rendering and generation to that Pro (version handshake).
+            3 => array(
+                'id'     => 3,
+                'name'   => __( 'AtlasVoice TTS', 'text-to-audio' ),
+                'object' => 'AtlasVoiceMp3Player',
+                'pro'    => false,
+                'mp3'    => true,
             ),
         );
 
         return (array) apply_filters( 'tts_available_players', $players );
+    }
+
+    /**
+     * TTS-312: does this player store its audio as MP3 files?
+     *
+     * Declared once, on the player's registry entry (`'mp3' => true`), by the
+     * plugin that registers the player. Screens ask this instead of testing
+     * player numbers.
+     *
+     * @param int $player_id
+     * @return bool
+     */
+    public static function player_makes_mp3($player_id)
+    {
+        $players = self::get_available_players();
+
+        return !empty($players[(int) $player_id]['mp3']);
+    }
+
+    /**
+     * TTS-312: should the post editor show the audio panel?
+     *
+     * Wherever AtlasVoice runs, plus any post of a type allowed for listening
+     * whatever its status, so a draft explains that audio comes from the
+     * published page. Pro's legacy markup (`tts_pro_regenerate_mp3_old_ui`)
+     * switches it off through `atlasvoice_render_audio_panel`.
+     *
+     * @return bool
+     */
+    public static function atlasvoice_show_audio_panel()
+    {
+        if (!apply_filters('atlasvoice_render_audio_panel', true)) {
+            return false;
+        }
+
+        if (self::should_load_button() || apply_filters('atlas_voice_display_metabox', false)) {
+            return true;
+        }
+
+        $screen   = function_exists('get_current_screen') ? get_current_screen() : null;
+        $settings = (array) self::tts_get_settings('settings');
+        $types    = isset($settings['tta__settings_allow_listening_for_post_types'])
+            ? (array) $settings['tta__settings_allow_listening_for_post_types']
+            : array();
+
+        return $screen && !empty($screen->post_type) && in_array($screen->post_type, $types, true);
+    }
+
+    /**
+     * TTS-312: `tts_mp3_file_urls` as a flat key => URL map. Legacy rows stored
+     * the map wrapped in a numeric array.
+     *
+     * @param mixed $urls
+     * @return array<string,string>
+     */
+    public static function atlasvoice_normalise_urls($urls)
+    {
+        if (!is_array($urls)) {
+            return array();
+        }
+
+        if (isset($urls[0]) && is_array($urls[0])) {
+            $urls = $urls[0];
+        }
+
+        $clean = array();
+        foreach ($urls as $key => $url) {
+            if (is_string($url) && '' !== $url) {
+                $clean[(string) $key] = $url;
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * TTS-312: fingerprint of what a post says, used to tell whether stored audio
+     * was made before the last content change.
+     *
+     * @param \WP_Post $post
+     * @return string
+     */
+    public static function atlasvoice_content_hash($post)
+    {
+        return md5((string) $post->post_title . "\n" . (string) $post->post_content);
+    }
+
+    /**
+     * TTS-312: remember the content fingerprint each audio file was made from.
+     *
+     * Hooked to the post-meta write of `tts_mp3_file_urls`, which every
+     * generation route (Free and Pro) and the upload route already perform, so
+     * no player has to call anything. A file keeps its fingerprint while its
+     * name is unchanged, which also survives the Cloud Storage move and signed
+     * URL refreshes; a regenerated local file (newer on disk) takes the current
+     * fingerprint.
+     *
+     * @param int    $meta_id
+     * @param int    $post_id
+     * @param string $meta_key
+     * @param mixed  $meta_value
+     * @return void
+     */
+    public static function atlasvoice_track_audio_hash($meta_id, $post_id, $meta_key, $meta_value)
+    {
+        if ('tts_mp3_file_urls' !== $meta_key) {
+            return;
+        }
+
+        $post = get_post($post_id);
+        if (!$post) {
+            return;
+        }
+
+        $urls    = self::atlasvoice_normalise_urls(maybe_unserialize($meta_value));
+        $records = get_post_meta($post_id, '_atlasvoice_audio_hashes', true);
+        $records = is_array($records) ? $records : array();
+        $hash    = self::atlasvoice_content_hash($post);
+        $next    = array();
+
+        foreach ($urls as $key => $url) {
+            $key  = strtolower($key);
+            $file = basename((string) strtok($url, '?'));
+            $path = self::atlasvoice_path_from_url((string) strtok($url, '?'));
+            $old  = isset($records[$key]) ? $records[$key] : null;
+
+            $same_file   = $old && isset($old['file']) && $old['file'] === $file;
+            $regenerated = $same_file && $path && file_exists($path)
+                && (int) filemtime($path) > (int) (isset($old['time']) ? $old['time'] : 0);
+
+            $next[$key] = ($same_file && !$regenerated)
+                ? $old
+                : array('file' => $file, 'hash' => $hash, 'time' => time());
+        }
+
+        if ($next === $records) {
+            return;
+        }
+
+        if (empty($next)) {
+            delete_post_meta($post_id, '_atlasvoice_audio_hashes');
+        } else {
+            update_post_meta($post_id, '_atlasvoice_audio_hashes', $next);
+        }
+    }
+
+    /**
+     * TTS-312: the stored URLs are gone, so the fingerprints go with them.
+     *
+     * @param array  $meta_ids
+     * @param int    $post_id
+     * @param string $meta_key
+     * @return void
+     */
+    public static function atlasvoice_forget_audio_hashes($meta_ids, $post_id, $meta_key)
+    {
+        if ('tts_mp3_file_urls' === $meta_key) {
+            delete_post_meta($post_id, '_atlasvoice_audio_hashes');
+        }
+    }
+
+    /**
+     * TTS-312: a hand-uploaded file replaces the audio, so it matches the current
+     * content by definition, even when it kept the previous file name.
+     *
+     * @param int    $post_id
+     * @param string $key
+     * @param string $file_name
+     * @return void
+     */
+    /**
+     * TTS-314: record a finished MP3 for a post under its file URL key.
+     *
+     * The same `tts_mp3_file_urls` meta every MP3 player uses; the audio panel
+     * fingerprints it through the meta hooks, so no extra bookkeeping is needed.
+     *
+     * @param int    $post_id
+     * @param string $key  File URL key (language, or language--voice--name).
+     * @param string $url
+     */
+    public static function atlasvoice_store_audio_url($post_id, $key, $url)
+    {
+        $urls = self::atlasvoice_normalise_urls(get_post_meta($post_id, 'tts_mp3_file_urls', true));
+        $urls[(string) $key] = (string) $url;
+
+        update_post_meta($post_id, 'tts_mp3_file_urls', $urls);
+        update_post_meta($post_id, 'tts_is_mp3_file_url_exists', true);
+    }
+
+    /**
+     * The stored audio URL for one language/voice key, exactly as a freshly
+     * rendered page would get it (so Pro's filter still signs Cloud Storage
+     * URLs). Empty when there is none.
+     *
+     * Generation routes ask this before making audio: with Cloud Storage backup
+     * the local file is deleted after upload, so a "does the file exist?" check
+     * alone missed finished audio and a visitor whose page was rendered earlier
+     * (or served from a page cache) generated — and paid for — it again.
+     *
+     * @param int    $post_id
+     * @param string $file_url_key
+     * @return string
+     */
+    public static function atlasvoice_stored_audio_url($post_id, $file_url_key)
+    {
+        $post = get_post($post_id);
+        if (!$post || '' === (string) $file_url_key) {
+            return '';
+        }
+
+        foreach ((array) self::get_mp3_file_urls($file_url_key, $post) as $key => $url) {
+            if ($url && strtolower((string) $key) === strtolower((string) $file_url_key)) {
+                return (string) $url;
+            }
+        }
+
+        return '';
+    }
+
+    public static function atlasvoice_mark_audio_current($post_id, $key, $file_name)
+    {
+        $post = get_post($post_id);
+        if (!$post) {
+            return;
+        }
+
+        $records = get_post_meta($post_id, '_atlasvoice_audio_hashes', true);
+        $records = is_array($records) ? $records : array();
+
+        $records[strtolower($key)] = array(
+            'file' => $file_name,
+            'hash' => self::atlasvoice_content_hash($post),
+            'time' => time(),
+        );
+
+        update_post_meta($post_id, '_atlasvoice_audio_hashes', $records);
+    }
+
+    /**
+     * TTS-312: everything the post editor audio panel shows, built in one place.
+     *
+     * Free produces the whole panel: one row per language the active player
+     * would use, plus any other stored file so it can still be removed. Pro
+     * extends it only through `atlasvoice_audio_panel_languages` (mapped
+     * languages and voices) and `atlasvoice_audio_panel_state` (Bulk MP3 link,
+     * provider notices, storage labels). The REST routes return the same state
+     * after a change, so the panel never rebuilds it in the browser.
+     *
+     * @param \WP_Post $post
+     * @return array<string,mixed>
+     */
+    public static function atlasvoice_panel_state($post)
+    {
+        $player_id = (int) get_player_id();
+        $players   = self::get_available_players();
+        $player    = isset($players[$player_id]) ? (array) $players[$player_id] : array();
+        $makes_mp3 = self::player_makes_mp3($player_id);
+        $pro       = is_atlasvoice_addon_functional();
+
+        $stored   = self::atlasvoice_normalise_urls(get_post_meta($post->ID, 'tts_mp3_file_urls', true));
+        $by_lower = array();
+        foreach (array_keys($stored) as $stored_key) {
+            $by_lower[strtolower($stored_key)] = $stored_key;
+        }
+
+        $records = get_post_meta($post->ID, '_atlasvoice_audio_hashes', true);
+        $records = is_array($records) ? $records : array();
+        $hash    = self::atlasvoice_content_hash($post);
+
+        $languages = array();
+        if ($makes_mp3) {
+            $settings = self::tts_get_settings();
+            $resolved = self::get_player_language_and_player_voice(
+                self::tts_site_language($settings),
+                self::tts_get_voice($settings),
+                $settings,
+                $post
+            );
+
+            $languages[] = array(
+                'language' => (string) $resolved['language'],
+                'voice'    => (string) $resolved['voice'],
+                'thisPost' => false,
+            );
+
+            /**
+             * The languages the active player produces audio in for this post.
+             *
+             * Free lists the site language. Pro replaces it with the languages
+             * mapped in Listening when a multilingual plugin is active.
+             *
+             * @param array    $languages List of array( 'language', 'voice', 'thisPost' ).
+             * @param \WP_Post $post
+             * @param int      $player_id
+             */
+            $languages = (array) apply_filters('atlasvoice_audio_panel_languages', $languages, $post, $player_id);
+        }
+
+        $rows = array();
+        $seen = array();
+
+        foreach ($languages as $language) {
+            $lang  = isset($language['language']) ? (string) $language['language'] : '';
+            $voice = isset($language['voice']) ? (string) $language['voice'] : '';
+            if ('' === $lang) {
+                continue;
+            }
+
+            $key = self::tts_get_file_url_key($lang, $voice);
+            if (isset($seen[strtolower($key)])) {
+                continue;
+            }
+            $seen[strtolower($key)] = true;
+
+            $stored_key = isset($by_lower[strtolower($key)]) ? $by_lower[strtolower($key)] : '';
+            $title      = self::sazitize_content($post->post_title, true, 'title');
+
+            $rows[] = self::atlasvoice_panel_row(array(
+                'key'        => $key,
+                'storedKey'  => $stored_key,
+                'url'        => $stored_key ? $stored[$stored_key] : '',
+                'language'   => $lang,
+                'voice'      => $voice,
+                'thisPost'   => !empty($language['thisPost']),
+                'expected'   => true,
+                'fileName'   => (string) self::tts_file_name($title, $lang, $voice, $post->ID, $post),
+            ), $records, $hash);
+        }
+
+        // Files made by another player or language setting stay visible, so they
+        // can still be heard and removed.
+        foreach ($stored as $stored_key => $url) {
+            if (isset($seen[strtolower($stored_key)])) {
+                continue;
+            }
+
+            $parts = explode('--voice--', $stored_key, 2);
+
+            $rows[] = self::atlasvoice_panel_row(array(
+                'key'       => $stored_key,
+                'storedKey' => $stored_key,
+                'url'       => $url,
+                'language'  => $parts[0],
+                'voice'     => isset($parts[1]) ? $parts[1] : '',
+                'thisPost'  => false,
+                'expected'  => false,
+                'fileName'  => '',
+            ), $records, $hash);
+        }
+
+        $notes = array();
+
+        if ($makes_mp3 && !$pro) {
+            $post_locale = self::atlasvoice_post_locale($post);
+            $site_locale = get_locale();
+
+            if ($post_locale && strtolower(str_replace('_', '-', $post_locale)) !== strtolower(str_replace('_', '-', $site_locale))) {
+                $notes[] = sprintf(
+                    /* translators: 1: language of this post, 2: language of the site. */
+                    __('This post is in %1$s. AtlasVoice reads every post in the site language (%2$s).', 'text-to-audio'),
+                    self::atlasvoice_language_name($post_locale),
+                    self::atlasvoice_language_name($site_locale)
+                );
+            }
+
+            $notes[] = __('Bulk generation and audio per language are available in AtlasVoice Pro.', 'text-to-audio');
+        }
+
+        $state = array(
+            'postId'      => (int) $post->ID,
+            'path'        => self::get_post_date($post),
+            'playerId'    => $player_id,
+            'playerName'  => isset($player['name']) ? (string) $player['name'] : '',
+            'makesMp3'    => $makes_mp3,
+            'isPublished' => 'publish' === $post->post_status,
+            'rows'        => $rows,
+            'notices'     => self::atlasvoice_tts_panel_notices($post, $player_id, $makes_mp3, $rows),
+            'notes'       => $notes,
+            'canGenerate' => false,
+            'generateUrl' => '',
+        );
+
+        /**
+         * The audio panel state, after Free built it.
+         *
+         * Pro adds the Bulk MP3 link, provider notices and storage labels here.
+         *
+         * @param array    $state
+         * @param \WP_Post $post
+         */
+        return (array) apply_filters('atlasvoice_audio_panel_state', $state, $post);
+    }
+
+    /**
+     * TTS-320: what the site's voice means for this post, in the editor's
+     * AtlasVoice audio box. Status and a link to Listening only — upgrade
+     * buttons stay on AtlasVoice's own screens (wp.org Guideline 11).
+     *
+     * @param \WP_Post $post
+     * @param int      $player_id
+     * @param bool     $makes_mp3
+     * @param array    $rows
+     * @return array[] {type, text, link?}
+     */
+    private static function atlasvoice_tts_panel_notices($post, $player_id, $makes_mp3, $rows)
+    {
+        $service  = TTA_AtlasVoice_Service::class;
+        $listening = admin_url('admin.php?page=text-to-audio#/listening');
+
+        if (1 === $player_id && !$service::is_connected() && !is_atlasvoice_addon_functional()) {
+            return array(array(
+                'type' => 'info',
+                'text' => __('Want one natural voice for every visitor? Make an MP3 of this post for free with AtlasVoice TTS.', 'text-to-audio'),
+                'link' => array('url' => $listening . '?setup=atlasvoice-tts', 'label' => __('Set it up', 'text-to-audio')),
+            ));
+        }
+
+        if ($service::PLAYER_ID !== $player_id || !$makes_mp3) {
+            return array();
+        }
+
+        if ($service::is_pending_approval()) {
+            return array(array(
+                'type' => 'muted',
+                'text' => __('Waiting for your email confirmation. Audio is made once you click the link we sent.', 'text-to-audio'),
+            ));
+        }
+
+        $missing = false;
+        foreach ($rows as $row) {
+            if (!empty($row['expected']) && empty($row['url'])) {
+                $missing = true;
+                break;
+            }
+        }
+
+        $usage = $service::usage_summary();
+        if (!$missing || !in_array($usage['band'], array('low', 'out'), true)) {
+            return array();
+        }
+
+        $reset = date_i18n(get_option('date_format'), $usage['resets_at']);
+        $link  = array('url' => $listening, 'label' => __('See usage and options', 'text-to-audio'));
+
+        if ('out' === $usage['band']) {
+            return array(array(
+                'type' => 'warning',
+                /* translators: %s: date the monthly allowance resets. */
+                'text' => sprintf(__('This month’s AtlasVoice TTS allowance is used up. Visitors hear the browser voice on this post until %s; then it gets natural audio automatically.', 'text-to-audio'), $reset),
+                'link' => $link,
+            ));
+        }
+
+        // A rough size: what the post will cost once its audio is made.
+        $chars = (int) mb_strlen(trim(wp_strip_all_tags((string) $post->post_title . ' ' . strip_shortcodes((string) $post->post_content))));
+        if ($chars <= (int) $usage['left']) {
+            return array();
+        }
+
+        return array(array(
+            'type' => 'warning',
+            /* translators: 1: characters in this post, 2: characters left this month, 3: date the allowance resets. */
+            'text' => sprintf(__('This post needs about %1$s characters and %2$s are left this month. Visitors hear the browser voice on this post until %3$s.', 'text-to-audio'), number_format_i18n($chars), number_format_i18n((int) $usage['left']), $reset),
+            'link' => $link,
+        ));
+    }
+
+    /**
+     * TTS-312: one panel row, resolved against the file on disk.
+     *
+     * @param array  $row
+     * @param array  $records Content fingerprints per lower-cased key.
+     * @param string $hash    Current content fingerprint.
+     * @return array<string,mixed>
+     */
+    private static function atlasvoice_panel_row($row, $records, $hash)
+    {
+        $url       = (string) $row['url'];
+        $clean_url = $url ? (string) strtok($url, '?') : '';
+        $path      = $clean_url ? self::atlasvoice_path_from_url($clean_url) : '';
+        $remote    = $clean_url && '' === $path;
+        $exists    = $remote || ($path && file_exists($path));
+        $record    = $row['storedKey'] && isset($records[strtolower($row['storedKey'])]) ? $records[strtolower($row['storedKey'])] : null;
+
+        if (!$url) {
+            $status = 'missing';
+        } elseif (!$exists) {
+            $status = 'gone';
+        } elseif (!empty($row['expected']) && $record && isset($record['hash']) && $record['hash'] !== $hash) {
+            $status = 'outdated';
+        } else {
+            $status = 'ready';
+        }
+
+        $local = $exists && !$remote;
+        $size  = $local ? (int) filesize($path) : 0;
+        $lang  = str_replace('_', '-', (string) $row['language']);
+
+        return array_merge($row, array(
+            'code'         => strtoupper((string) strtok($lang, '-')),
+            'name'         => self::atlasvoice_language_name($lang),
+            'voiceLabel'   => '' !== $row['voice'] ? self::atlasvoice_voice_label($row['voice']) : '',
+            'status'       => $status,
+            'remote'       => $remote,
+            'storageLabel' => $remote ? __('Stored off-site', 'text-to-audio') : '',
+            'sizeText'     => $size ? size_format($size, 1) : '',
+            'dateText'     => $local ? date_i18n(get_option('date_format'), (int) filemtime($path)) : '',
+            'duration'     => $local ? self::atlasvoice_duration($path) : 0,
+            'canReplace'   => (bool) $row['expected'],
+        ));
+    }
+
+    /**
+     * TTS-312: the language a multilingual plugin assigned to this post, as a
+     * locale, or '' when no plugin says.
+     *
+     * @param \WP_Post $post
+     * @return string
+     */
+    public static function atlasvoice_post_locale($post)
+    {
+        if (function_exists('pll_get_post_language')) {
+            $locale = pll_get_post_language($post->ID, 'locale');
+            if ($locale) {
+                return (string) $locale;
+            }
+        }
+
+        $details = apply_filters('wpml_post_language_details', null, $post->ID);
+        if (is_array($details) && !empty($details['locale'])) {
+            return (string) $details['locale'];
+        }
+
+        return '';
+    }
+
+    /**
+     * TTS-312: "es-ES" becomes "Spanish (Spain)", in the admin's own language when
+     * the intl extension is available, otherwise the language's native name.
+     *
+     * @param string $language
+     * @return string
+     */
+    public static function atlasvoice_language_name($language)
+    {
+        $language = str_replace('_', '-', (string) $language);
+
+        if (class_exists('Locale')) {
+            $name = \Locale::getDisplayName($language, get_user_locale());
+            if ($name && strtolower($name) !== strtolower($language)) {
+                return function_exists('mb_convert_case')
+                    ? mb_strtoupper(mb_substr($name, 0, 1)) . mb_substr($name, 1)
+                    : ucfirst($name);
+            }
+        }
+
+        if (function_exists('tta_get_default_languages')) {
+            $names   = tta_get_default_languages();
+            $as_wp   = str_replace('-', '_', $language);
+            $primary = strtolower((string) strtok($language, '-'));
+
+            foreach (array($as_wp, $primary) as $candidate) {
+                if (isset($names[$candidate])) {
+                    return $names[$candidate];
+                }
+            }
+        }
+
+        return $language;
+    }
+
+    /**
+     * Local filesystem path for an uploads URL, or '' when the URL is not ours
+     * (a signed cloud link, for instance — those are remote and always "present").
+     *
+     * Also the guard the delete and upload routes rely on: a path this returns is
+     * always inside the uploads directory.
+     *
+     * @param string $url
+     * @return string
+     */
+    public static function atlasvoice_path_from_url($url)
+    {
+        $uploads = wp_upload_dir();
+
+        if (empty($uploads['baseurl']) || empty($uploads['basedir'])) {
+            return '';
+        }
+
+        if (0 !== strpos($url, $uploads['baseurl'])) {
+            return '';
+        }
+
+        $path = $uploads['basedir'] . substr($url, strlen($uploads['baseurl']));
+
+        // Never let ".." in a stored URL walk out of uploads.
+        if (false !== strpos($path, '..')) {
+            return '';
+        }
+
+        return $path;
+    }
+
+    /**
+     * Duration in seconds, cached against the file's own mtime and size.
+     *
+     * getID3 has to read the file to answer this, and the edit screen would
+     * otherwise pay that cost for every file on every load. The cache key changes
+     * whenever the file does, so a replaced MP3 is re-measured automatically.
+     *
+     * @param string $path
+     * @return int Seconds, or 0 when the duration could not be read.
+     */
+    private static function atlasvoice_duration($path)
+    {
+        $key   = 'atlasvoice_dur_' . md5($path . '|' . filemtime($path) . '|' . filesize($path));
+        $known = get_transient($key);
+
+        if (false !== $known) {
+            return (int) $known;
+        }
+
+        if (!function_exists('wp_read_audio_metadata')) {
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+        }
+
+        $seconds = 0;
+        if (function_exists('wp_read_audio_metadata')) {
+            $meta = wp_read_audio_metadata($path);
+            if (is_array($meta) && !empty($meta['length'])) {
+                $seconds = (int) round($meta['length']);
+            }
+        }
+
+        set_transient($key, $seconds, WEEK_IN_SECONDS);
+
+        return $seconds;
+    }
+
+    /**
+     * Voice ids are engine-shaped ("en_US-amy-medium", "af_heart", "voice_id::Bianca",
+     * "en-US-Chirp3-HD-Achernar-FEMALE"). Pull out the part a human recognises.
+     *
+     * @param string $voice
+     * @return string
+     */
+    private static function atlasvoice_voice_label($voice)
+    {
+        if (false !== strpos($voice, '::')) {
+            $parts = explode('::', $voice);
+            $voice = end($parts);
+        }
+
+        // Piper: "en_US-amy-medium" -> "Amy".
+        if (preg_match('/^[a-z]{2}_[A-Z]{2}-([a-z0-9]+)-/', $voice, $m)) {
+            return ucfirst($m[1]);
+        }
+
+        // Kokoro: "af_heart" -> "Heart".
+        if (preg_match('/^[a-z]{2}_([a-z]+)$/', $voice, $m)) {
+            return ucfirst($m[1]);
+        }
+
+        // Google: "en-US-Chirp3-HD-Achernar-FEMALE" -> "Achernar", but
+        // "es-ES-Neural2-F-MALE" -> "Neural2 F": a one-letter name needs its family.
+        if (preg_match('/^[a-z]{2,3}-[A-Z]{2}-(.+?)(?:-(?:FEMALE|MALE|NEUTRAL))?$/', $voice, $m)) {
+            $parts = explode('-', $m[1]);
+            $last  = end($parts);
+
+            return strlen($last) > 1 ? $last : implode(' ', $parts);
+        }
+
+        return ucfirst(str_replace(array('_', '-'), ' ', $voice));
     }
 
     /**
@@ -1358,14 +2078,43 @@ class TTA_Helper
             }
         }
 
+        // TTS-314: a file in this site's uploads is answered by the disk, not by an
+        // HTTP request to ourselves (loopback requests fail on many hosts). Mapped
+        // from the uploads root, so files in another player's folder count too.
+        $uploads  = wp_get_upload_dir();
+        $plain    = set_url_scheme(strtok((string) $url, '?'));
+        $base_url = untrailingslashit(set_url_scheme($uploads['baseurl']));
+        if (0 === strpos($plain, $base_url . '/')) {
+            $local = $uploads['basedir'] . rawurldecode(substr($plain, strlen($base_url)));
+
+            return !(file_exists($local) && filesize($local) > 0);
+        }
+
         // TTS-247: prefer wp_remote_head() over raw get_headers/curl (Plugin
         // Check guideline -- core HTTP API handles timeouts, SSL, redirects).
         $response = wp_remote_head( $url, array( 'timeout' => 5, 'redirection' => 3 ) );
         if ( is_wp_error( $response ) ) {
-            return true; // treat as missing
+            // TTS-314: a Cloud Storage copy that did not answer (timeout, network) is
+            // not gone: dropping its link made the next visitor pay to generate it
+            // again. Only a "not found" removes it. Other hosts keep the old rule, so
+            // a site moved to a new domain still replaces links to the old one.
+            return !self::is_cloud_storage_url($url);
         }
         $code = (int) wp_remote_retrieve_response_code( $response );
-        return ( 404 === $code || $code === 0 );
+        return ( 404 === $code || 410 === $code || ( $code === 0 && !self::is_cloud_storage_url($url) ) );
+    }
+
+    /**
+     * Is this a Google Cloud Storage URL (Pro's MP3 backup)?
+     *
+     * @param string $url
+     * @return bool
+     */
+    private static function is_cloud_storage_url($url)
+    {
+        $host = (string) wp_parse_url((string) $url, PHP_URL_HOST);
+
+        return 'storage.googleapis.com' === $host || '.storage.googleapis.com' === substr($host, -23);
     }
 
     /**

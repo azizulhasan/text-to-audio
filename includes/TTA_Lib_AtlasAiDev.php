@@ -78,6 +78,16 @@ final class TTA_Lib_AtlasAiDev {
             return defined( 'TTA_PRO_PLUGIN_PATH' ) ? 'pro' : 'free';
         } );
 
+        // TTS-266: a promo's `below_version` is about the product it advertises,
+        // so a Pro-audience promo compares the Pro version ("join the Pro 3.5 beta"
+        // must disappear once Pro 3.5 is installed).
+        add_filter( $this->client->getSlug() . '_promo_version', function ( $version, $promo ) {
+            if ( isset( $promo->audience ) && 'pro' === $promo->audience && defined( 'TTA_PRO_VERSION' ) ) {
+                return TTA_PRO_VERSION;
+            }
+            return $version;
+        }, 10, 2 );
+
         // TTS-389: one usage tracker per site, and it is always this free one.
         // Pro no longer starts its own; Free reports whether Pro is active instead.
         $this->carry_over_pro_consent();
@@ -454,6 +464,25 @@ final class TTA_Lib_AtlasAiDev {
      */
     public function is_tracking_allowed() {
         return $this->insights->is_tracking_allowed();
+    }
+
+    /**
+     * TTS-314: may the AtlasVoice TTS connect form offer the tracking opt-in?
+     * Same rules as the admin notice: Free-only installs (Pro ships its own
+     * tracker), not on a local server, and only while the owner has not yet
+     * answered (Allow or No thanks), so an earlier "No thanks" is never re-asked.
+     *
+     * @return bool
+     */
+    public function can_offer_tracking() {
+        if ( null === $this->insights || null === $this->client ) {
+            return false;
+        }
+        if ( 'hide' === get_option( $this->client->getSlug() . '_tracking_notice', 'no' ) ) {
+            return false;
+        }
+
+        return ! $this->insights->__is_local_server();
     }
 
 }

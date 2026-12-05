@@ -306,6 +306,15 @@ class TTA_Admin
         // dashboard's data-driven gates see Pro's capabilities when Pro is active.
         $this->localize_data['capabilities'] = (array) apply_filters( 'tts_capabilities', array() );
 
+        // TTS-320: AtlasVoice TTS status and the Versions tab, read from saved
+        // options only (no remote call while an admin page renders).
+        $this->localize_data['atlasvoiceTts'] = \TTA\TTA_AtlasVoice_Service::dashboard_summary();
+        $this->localize_data['canRollback']   = \TTA\TTA_Rollback::is_available();
+        $this->localize_data['rollback']      = array(
+            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'nonce'   => wp_create_nonce( \TTA\TTA_Rollback::NONCE ),
+        );
+
         do_action('tta_enqueue_pro_dashboard_scripts');
 
         // Welcome wizard (separate bundle, only on first activation).
@@ -401,6 +410,16 @@ class TTA_Admin
                 'site_locale'       => get_locale(),
                 // TTS-247: use plugin_dir_url so renamed/symlinked installs work.
                 'plugin_url'        => untrailingslashit( plugin_dir_url( TEXT_TO_AUDIO_ROOT_FILE ) ),
+                // TTS-320: the voice step offers AtlasVoice TTS (connect in place).
+                'atlasvoice_tts'    => \TTA\TTA_AtlasVoice_Service::dashboard_summary(),
+                'admin_email'       => (string) get_option( 'admin_email' ),
+                /**
+                 * Extra voices the setup wizard's voice step can offer, as data:
+                 * each {id, player_id, tag, title, text, detail}. Pro adds its own.
+                 *
+                 * @param array[] $options
+                 */
+                'voice_options'     => array_values( (array) apply_filters( 'atlasvoice_wizard_voice_options', array() ) ),
             ) );
 
             wp_enqueue_script( 'tts-welcome-wizard' );
@@ -431,6 +450,14 @@ class TTA_Admin
                 'text-to-audio-dashboard-ui',
                 plugin_dir_url(__FILE__) . 'js/build/text-to-audio-dashboard-ui.min.js',
                 array('TextToSpeech', 'wp-element', 'wp-i18n'),
+                // The dashboard is code-split into content-hashed chunks, and this
+                // bundle holds the map from chunk id to file name. Versioning it on
+                // the plugin version alone lets a browser keep a cached bundle whose
+                // map points at chunk files that no longer exist -- "ChunkLoadError:
+                // Loading chunk N failed" and a blank tab. asset_version() keys on
+                // the file's mtime (falling back to the plugin version), so a rebuilt
+                // bundle always busts the cache. Every other handle here already
+                // uses it.
                 $this->asset_version('js/build/text-to-audio-dashboard-ui.min.js'),
                 true
             );
@@ -540,6 +567,264 @@ class TTA_Admin
         return $mtime ? (string) $mtime : $this->version;
     }
 
+
+    /**
+     * TTS-266: assets for the post edit screen's audio panel.
+     *
+     * `wp-element` and `wp-components` are core-registered scripts, not
+     * block-editor-only, so the same panel runs in the block editor, the classic
+     * editor and the WooCommerce product screen. The one thing the classic editor
+     * does NOT load is the components stylesheet — enqueue it explicitly or every
+     * control renders unstyled on exactly those screens.
+     *
+     * @param string $hook_suffix
+     * @return void
+     */
+    public function enqueue_audio_panel_assets( $hook_suffix )
+    {
+        if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+            return;
+        }
+
+        if (!TTA_Helper::atlasvoice_show_audio_panel()) {
+            return;
+        }
+
+        global $post;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading the edited post id, no state change.
+        if (empty($post) && isset($_GET['post'])) {
+            $post = get_post(absint($_GET['post']));
+        }
+
+        if (empty($post->ID) || !current_user_can('edit_post', $post->ID)) {
+            return;
+        }
+
+        wp_enqueue_script(
+            'atlasvoice-audio-panel',
+            plugin_dir_url(__FILE__) . 'js/build/atlasvoice-audio-panel.min.js',
+            array('wp-element', 'wp-components', 'wp-i18n', 'wp-hooks'),
+            $this->asset_version('js/build/atlasvoice-audio-panel.min.js'),
+            true
+        );
+
+        wp_enqueue_style('wp-components');
+        wp_enqueue_style('dashicons');
+        wp_enqueue_style(
+            'atlasvoice-audio-panel',
+            // TTS-266: the release ZIP ships only admin/css/minify/*.min.css
+            // (gulpfile.js), so the unminified file is not on users' sites.
+            plugin_dir_url(__FILE__) . 'css/minify/atlasvoice-audio-panel.min.css',
+            array('wp-components'),
+            $this->asset_version('css/minify/atlasvoice-audio-panel.min.css')
+        );
+
+        wp_localize_script('atlasvoice-audio-panel', 'atlasVoiceMetabox', array(
+            // TTS-312: the whole panel comes from one server-side builder; the
+            // delete and replace routes return the same shape after a change.
+            'state'     => TTA_Helper::atlasvoice_panel_state($post),
+            'apiURL'    => esc_url_raw(rest_url()) . 'tta/v1/',
+            'restNonce' => wp_create_nonce('wp_rest'),
+        ));
+
+        wp_set_script_translations(
+            'atlasvoice-audio-panel',
+            'text-to-audio',
+            plugin_dir_path(dirname(__FILE__)) . 'languages'
+        );
+    }
+
+    /**
+     * TTS-314: does Free render this player itself?
+     *
+     * Only player 3 (AtlasVoice TTS), only while Free is the one registering it
+     * (a Pro older than TTS-314 re-registers it as its own), and only when no
+     * extension takes it over (Pro renders player 3 with its own player).
+     *
+     * @param int $player_id
+     * @return bool
+     */
+    public static function renders_mp3_player($player_id)
+    {
+        if (\TTA\TTA_AtlasVoice_Service::PLAYER_ID !== (int) $player_id) {
+            return false;
+        }
+
+        $players = TTA_Helper::get_available_players();
+        if (!empty($players[$player_id]['pro'])) {
+            return false;
+        }
+
+        /**
+         * Whether Free's MP3 player renders player 3. Pro returns false.
+         *
+         * @param bool $render
+         * @param int  $player_id
+         */
+        return (bool) apply_filters('atlasvoice_free_mp3_player', true, (int) $player_id);
+    }
+
+    /**
+     * TTS-314: until Free's player 3 can make audio (not connected yet, or
+     * waiting for the account owner's approval), visitors get player 1 — its
+     * own bundle, look and width — instead of an MP3 player that can only fall
+     * back on the first play. Front-end page views only (template_redirect):
+     * wp-admin and REST keep the chosen player, so Listening still shows Connect.
+     *
+     * TTS-385: the same for every player that makes audio with AtlasVoice Cloud
+     * (Pro adds its own through `atlasvoice_cloud_player_ids`), and also while
+     * the service cannot make new audio (allowance used up, voice not in the
+     * plan, service down). Which player stands in is `atlasvoice_cloud_fallback_player`
+     * (player 1 here; Pro lets Premium sites choose).
+     */
+    public function serve_player_1_until_ready()
+    {
+        if (!class_exists('\TTA\TTA_AtlasVoice_Service') || !function_exists('get_player_id')) {
+            return;
+        }
+        $player_id = (int) get_player_id();
+
+        /**
+         * Players that make their audio with AtlasVoice Cloud.
+         *
+         * @param int[] $ids
+         */
+        $cloud_ids = array_map('intval', (array) apply_filters(
+            'atlasvoice_cloud_player_ids',
+            self::renders_mp3_player($player_id) ? array(\TTA\TTA_AtlasVoice_Service::PLAYER_ID) : array()
+        ));
+        if (!in_array($player_id, $cloud_ids, true)) {
+            return;
+        }
+
+        $service = \TTA\TTA_AtlasVoice_Service::class;
+        $reason  = !$service::can_serve_visitors()
+            ? 'not_connected'
+            : (method_exists($service, 'pause_reason') ? $service::pause_reason() : '');
+        // TTS-266: a player whose plan the service has not confirmed falls back
+        // on the first view too, instead of rendering until its first refusal.
+        if ('' === $reason) {
+            $reason = $service::plan_reason($player_id);
+        }
+        if ('' === $reason) {
+            return;
+        }
+
+        // Per post: a post that already has its MP3 keeps its player and plays
+        // it — the file is on this site and needs no service. Only posts
+        // without audio fall back. (Archive pages list many posts: they fall back.)
+        if (is_singular()) {
+            $urls = get_post_meta(get_queried_object_id(), 'tts_mp3_file_urls', true);
+            if (!empty($urls)) {
+                return;
+            }
+        }
+
+        /**
+         * The player visitors get while AtlasVoice Cloud cannot make audio. A
+         * player never stands in for itself; one that is not available on this
+         * site becomes player 1 (get_player_id()'s capability fallback). Another
+         * Cloud player is allowed (Pro: player 3 for player 7 when only player
+         * 7's voice is outside the plan).
+         *
+         * @param int    $fallback  Player id. Default 1.
+         * @param int    $player_id The chosen Cloud player.
+         * @param string $reason    Why: not_connected, approval_required, quota_exceeded, engine_not_in_plan, plan_unconfirmed, …
+         */
+        $fallback = (int) apply_filters('atlasvoice_cloud_fallback_player', 1, $player_id, $reason);
+        if ($fallback < 1 || $fallback === $player_id) {
+            $fallback = 1;
+        }
+
+        add_filter('tts_get_player_id', static function ($id) use ($player_id, $fallback) {
+            return $player_id === (int) $id ? $fallback : $id;
+        }, 20);
+    }
+
+    /**
+     * TTS-314: Free's player 3 bundle, Plyr's stylesheet and the colours chosen
+     * in Customize (as an inline style on the enqueued handle, not a JS-injected
+     * <style>, like player 1).
+     */
+    private function enqueue_mp3_player()
+    {
+        wp_enqueue_style('atlasvoice-plyr', plugin_dir_url(__FILE__) . 'css/vendor/plyr.css', array(), '3.8.4');
+        wp_add_inline_style('atlasvoice-plyr', $this->mp3_player_inline_css());
+
+        // Player 1's stylesheet too: it makes the <tts-play-button> host a block,
+        // so the theme's content width applies (without it the host is inline and
+        // the bar stretches across the page), and it styles the browser-voice
+        // button player 3 falls back to exactly like player 1's.
+        wp_enqueue_style('text-to-audio-button', plugin_dir_url(__FILE__) . 'css/minify/text-to-audio-button.min.css', [], $this->asset_version('css/minify/text-to-audio-button.min.css'), 'all');
+        if (function_exists('tta_get_player_button_inline_css')) {
+            wp_add_inline_style('text-to-audio-button', tta_get_player_button_inline_css());
+        }
+
+        wp_enqueue_script(
+            'atlasvoice-mp3-player',
+            plugin_dir_url(__FILE__) . 'js/build/atlasvoice-mp3-player.min.js',
+            array('TextToSpeech', 'wp-hooks', 'wp-i18n'),
+            $this->asset_version('js/build/atlasvoice-mp3-player.min.js'),
+            true
+        );
+        wp_set_script_translations('atlasvoice-mp3-player', 'text-to-audio', plugin_dir_path(dirname(__FILE__)) . 'languages');
+
+        // The player 1 button a fallback loads on demand is not enqueued, so
+        // WordPress never prints its translations. Registering it lets core
+        // build them, and they ride along with this bundle instead.
+        wp_register_script('text-to-audio-button', plugin_dir_url(__FILE__) . 'js/build/text-to-audio-button.min.js', array('wp-hooks', 'wp-i18n'), $this->asset_version('js/build/text-to-audio-button.min.js'), true);
+        wp_set_script_translations('text-to-audio-button', 'text-to-audio', plugin_dir_path(dirname(__FILE__)) . 'languages');
+        $button_translations = wp_scripts()->print_translations('text-to-audio-button', false);
+        if ($button_translations) {
+            wp_add_inline_script('atlasvoice-mp3-player', $button_translations, 'before');
+        }
+
+        // The per-post payload hydrator (TTS-270) builds window.TTS; attach it to
+        // this bundle too, since player 1's bundle is not loaded for player 3.
+        add_filter('tts_button_inline_handles', static function ($handles) {
+            $handles[] = 'atlasvoice-mp3-player';
+            return $handles;
+        });
+    }
+
+    /**
+     * Colours, width and margins from Customize, applied to the Plyr controls the
+     * same way Pro's player 3 applies them.
+     *
+     * @return string
+     */
+    private function mp3_player_inline_css()
+    {
+        $c = get_option('tta_customize_settings', array());
+        $c = is_array($c) ? $c : array();
+
+        $color = static function ($value, $fallback) {
+            $value = sanitize_hex_color((string) $value);
+            return $value ? $value : $fallback;
+        };
+        $num = static function ($value, $fallback) {
+            return is_numeric($value) ? (float) $value : $fallback;
+        };
+
+        $bg     = $color($c['backgroundColor'] ?? '', '#184c53');
+        $fg     = $color($c['color'] ?? '', '#ffffff');
+        $width  = max(10, min(100, $num($c['width'] ?? 100, 100)));
+        $top    = $num($c['marginTop'] ?? 0, 0);
+        $bottom = $num($c['marginBottom'] ?? 0, 0);
+        $left   = $num($c['marginLeft'] ?? 0, 0);
+        $right  = $num($c['marginRight'] ?? 0, 0);
+
+        return ".atlasvoice-mp3-player .plyr--audio .plyr__controls{background-color:{$bg};color:{$fg};width:{$width}%;margin:{$top}px {$right}px {$bottom}px {$left}px;}"
+            . ".atlasvoice-mp3-player .plyr--audio .plyr__control,.atlasvoice-mp3-player .plyr--audio .plyr__control:hover{background-color:{$bg};color:{$fg};}"
+            . ".atlasvoice-mp3-player .plyr--full-ui input[type=range]{color:{$fg};}"
+            . ".atlasvoice-mp3-player__status{margin-top:6px;font-size:13px;opacity:.85;}"
+            // TTS-321: while parts play the post's length is unknown: no seek bar,
+            // no per-part time, no download of a part.
+            . ".atlasvoice-progressive .plyr__progress__container,.atlasvoice-progressive .plyr__time,.atlasvoice-progressive [data-plyr=\"download\"]{display:none!important;}"
+            . ".atlasvoice-progressive-status{display:flex;gap:8px;margin-top:6px;font-size:13px;opacity:.85;}"
+            . ".atlasvoice-progressive-status__time{font-variant-numeric:tabular-nums;}";
+    }
+
     public function enqueue_TTA()
     {
 
@@ -620,10 +905,24 @@ class TTA_Admin
         );
 
         if ($player_id > 1) {
+            $renders_mp3_player = self::renders_mp3_player($player_id);
+            // TTS-314: player 1's button bundle, loaded by an MP3 player only when a
+            // post's audio cannot be made (never enqueued up front). TTS-385: for
+            // Pro's MP3 players too (TextToSpeech.BrowserVoiceFallback).
+            $frontend_localize_data['fallback_button_script'] = add_query_arg(
+                'ver',
+                $this->asset_version('js/build/text-to-audio-button.min.js'),
+                plugin_dir_url(__FILE__) . 'js/build/text-to-audio-button.min.js'
+            );
+
             wp_enqueue_script('TextToSpeech', plugin_dir_url(__FILE__) . 'js/build/TextToSpeech.min.js', $dependencies, $this->asset_version('js/build/TextToSpeech.min.js'), true);
             wp_localize_script('TextToSpeech', 'ttsObj', $frontend_localize_data);
             // TTS-264: load JS translations for the bundled selection-control strings.
             wp_set_script_translations('TextToSpeech', 'text-to-audio', plugin_dir_path(dirname(__FILE__)) . 'languages');
+
+            if ($renders_mp3_player) {
+                $this->enqueue_mp3_player();
+            }
         } else if ($player_id == 1) {
             wp_enqueue_script('text-to-audio-button', plugin_dir_url(__FILE__) . 'js/build/text-to-audio-button.min.js', $dependencies, $this->asset_version('js/build/text-to-audio-button.min.js'), true);
             wp_localize_script('text-to-audio-button', 'ttsObj', $frontend_localize_data);
@@ -1495,6 +1794,38 @@ class TTA_Admin
      *
      * @since 2.2.0
      */
+    /**
+     * TTS-320: a "Roll back" link on AtlasVoice's row on the Plugins screen.
+     *
+     * @param string[] $links
+     * @return string[]
+     */
+    public function add_rollback_action_link( $links ) {
+        if ( ! \TTA\TTA_Rollback::is_available() ) {
+            return $links;
+        }
+
+        $link = sprintf(
+            '<a href="%s">%s</a>',
+            esc_url( \TTA\TTA_Rollback::screen_url() ),
+            esc_html__( 'Roll back', 'text-to-audio' )
+        );
+
+        // Just before Deactivate, where people look when an update breaks something.
+        if ( isset( $links['deactivate'] ) ) {
+            $deactivate = $links['deactivate'];
+            unset( $links['deactivate'] );
+            $links['atlasvoice_rollback'] = $link;
+            $links['deactivate']          = $deactivate;
+
+            return $links;
+        }
+
+        $links['atlasvoice_rollback'] = $link;
+
+        return $links;
+    }
+
     public function render_deactivation_rescue_modal() {
         global $pagenow;
         if ( 'plugins.php' !== $pagenow ) {
@@ -1516,6 +1847,15 @@ class TTA_Admin
                     <?php echo esc_html__( 'Many issues can be fixed in under 2 minutes:', 'text-to-audio' ); ?>
                 </p>
                 <ul style="margin:0 0 20px;padding:0;list-style:none;">
+                    <?php if ( \TTA\TTA_Rollback::is_available() ) : ?>
+                    <li style="margin-bottom:10px;font-size:14px;color:#1d2327;">
+                        <?php // TTS-320: an update broke something — going back is often faster than deactivating. ?>
+                        <?php echo esc_html__( 'Started after an update', 'text-to-audio' ); ?> &rarr;
+                        <a href="<?php echo esc_url( \TTA\TTA_Rollback::screen_url() ); ?>" style="color:#2271b1;text-decoration:none;font-weight:500;">
+                            <?php echo esc_html__( 'Roll back to an earlier version', 'text-to-audio' ); ?>
+                        </a>
+                    </li>
+                    <?php endif; ?>
                     <li style="margin-bottom:10px;font-size:14px;color:#1d2327;">
                         <?php echo esc_html__( 'Voice not working', 'text-to-audio' ); ?> &rarr;
                         <a href="<?php echo esc_url( $docs_url ); ?>" style="color:#2271b1;text-decoration:none;font-weight:500;">

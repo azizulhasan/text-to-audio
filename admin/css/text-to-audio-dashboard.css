@@ -1891,6 +1891,27 @@ a:hover {
   height: 100%;
 }
 
+/* TTS-266: Connect / Move-site sit inside the card; .tta_btn is sticky for the
+   Save bar, so it floated over the card text on phones. Scoped here on purpose:
+   the dashboard-wide focus ring belongs to the TTS-347 redesign. */
+.tta_voice_card .atlasvoice-connect-btn {
+  position: static;
+}
+
+.tta_voice_card .atlasvoice-connect-btn:disabled {
+  background-color: #ff7853;
+  border-color: #ff7853;
+  color: #fff;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
+.tta_voice_card .atlasvoice-connect-btn:focus-visible {
+  outline: 3px solid #1a4548;
+  outline-offset: 2px;
+}
+
 .tta_voice_card_title {
   font-size: 1rem;
   font-weight: 600;
