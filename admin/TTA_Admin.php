@@ -701,6 +701,11 @@ class TTA_Admin
         $reason  = !$service::can_serve_visitors()
             ? 'not_connected'
             : (method_exists($service, 'pause_reason') ? $service::pause_reason() : '');
+        // TTS-266: a player whose plan the service has not confirmed falls back
+        // on the first view too, instead of rendering until its first refusal.
+        if ('' === $reason) {
+            $reason = $service::plan_reason($player_id);
+        }
         if ('' === $reason) {
             return;
         }
@@ -724,7 +729,7 @@ class TTA_Admin
          *
          * @param int    $fallback  Player id. Default 1.
          * @param int    $player_id The chosen Cloud player.
-         * @param string $reason    Why: not_connected, approval_required, quota_exceeded, engine_not_in_plan, …
+         * @param string $reason    Why: not_connected, approval_required, quota_exceeded, engine_not_in_plan, plan_unconfirmed, …
          */
         $fallback = (int) apply_filters('atlasvoice_cloud_fallback_player', 1, $player_id, $reason);
         if ($fallback < 1 || $fallback === $player_id) {

@@ -268,6 +268,36 @@ class TTA_AtlasVoice_Service {
 	}
 
 	/**
+	 * TTS-266: can this Cloud player make audio on the plan the service last
+	 * reported? Read from saved options only (never a remote call), so visitors
+	 * get the fallback player on the first page view, not after a refusal.
+	 *
+	 * @param int $player_id
+	 * @return string '' (allowed, or the player works on every plan), engine_not_in_plan
+	 *                (the reported plan lacks it) or plan_unconfirmed (no plan reported yet).
+	 */
+	public static function plan_reason( $player_id ) {
+		/**
+		 * The plan a Cloud player needs: '' for every plan (player 3), e.g.
+		 * 'premium' for Pro's player 7.
+		 *
+		 * @param string $plan      Default ''.
+		 * @param int    $player_id
+		 */
+		$needed = (string) apply_filters( 'atlasvoice_cloud_player_plan', '', (int) $player_id );
+		if ( '' === $needed ) {
+			return '';
+		}
+
+		$plan = self::is_connected() ? (string) self::get()['plan'] : '';
+		if ( '' === $plan ) {
+			return 'plan_unconfirmed';
+		}
+
+		return $needed === $plan ? '' : 'engine_not_in_plan';
+	}
+
+	/**
 	 * When the current pause ends (a timestamp), 0 when there is none.
 	 *
 	 * @return int
