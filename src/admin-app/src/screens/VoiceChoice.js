@@ -22,6 +22,7 @@ import { useRef } from '@wordpress/element';
 import { useApp } from '../app-context';
 import Slot, { getSlotFills } from '../extend/Slot';
 import { classicHashFor } from '../routes';
+import { freeMonthlyCharsText } from '../util/free-allowance';
 import { Chip, Facts, Section } from '../shell/parts';
 import {
 	BROWSER_PLAYER,
@@ -54,12 +55,22 @@ function engineWords( player, natural, voicesHere ) {
 	}
 
 	if ( player.id === natural ) {
+		const chars = freeMonthlyCharsText();
 		return {
 			title: __( 'Natural voice', 'text-to-audio' ),
-			text: __(
-				'Saved as an MP3 on your site, so it sounds the same on every device. 100,000 characters a month are free.',
-				'text-to-audio'
-			),
+			text: chars
+				? sprintf(
+						/* translators: %s: characters a month on the free plan, for example 5,000. */
+						__(
+							'Saved as an MP3 on your site, so it sounds the same on every device. %s characters a month are free.',
+							'text-to-audio'
+						),
+						chars
+				  )
+				: __(
+						'Saved as an MP3 on your site, so it sounds the same on every device.',
+						'text-to-audio'
+				  ),
 		};
 	}
 

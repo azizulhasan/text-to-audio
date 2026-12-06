@@ -26,8 +26,11 @@ const files = ( path, ext ) => {
 };
 
 // What ships (gulpfile.js productionSrc) plus the React sources it is built from.
+// Jest files are never built or shipped; their usage fixtures are not claims.
+const notTest = ( file ) => ! /.test.js$/.test( file );
+
 const shipped = [
-    ...files( 'src', [ '.js' ] ),
+    ...files( 'src', [ '.js' ] ).filter( notTest ),
     ...files( 'includes', [ '.php' ] ),
     ...files( 'api', [ '.php' ] ),
     ...files( 'admin', [ '.php', '.js' ] ),
@@ -51,7 +54,7 @@ test( 'no shipped file says the free plan is 100,000 characters', () => {
 
 test( 'the free allowance is written down once, in TTA_AtlasVoice_Service', () => {
     const owners = [];
-    for ( const file of [ ...files( 'src', [ '.js' ] ), ...files( 'includes', [ '.php' ] ), ...files( 'api', [ '.php' ] ) ] ) {
+    for ( const file of [ ...files( 'src', [ '.js' ] ).filter( notTest ), ...files( 'includes', [ '.php' ] ), ...files( 'api', [ '.php' ] ) ] ) {
         if ( /\b50[,.]?000\b/.test( readFileSync( file, 'utf8' ) ) ) {
             owners.push( file.slice( root.length ).replace( /\\/g, '/' ) );
         }
@@ -72,4 +75,12 @@ test( 'the screens read the allowance the page was given, and say it is per acco
         assert.match( source, /per account/, file );
     }
     assert.match( readFileSync( join( root, 'includes/TTA_Notices.php' ), 'utf8' ), /free_monthly_chars\(\)/ );
+} );
+
+test( 'the new admin app gets the allowance from the page, not a string (TTS-347)', () => {
+    const app = readFileSync( join( root, 'admin/Admin_App.php' ), 'utf8' );
+    const line = app.split( '\n' ).find( ( l ) => l.includes( "'freeChars'" ) ) || '';
+    assert.ok( line.includes( 'TTA_AtlasVoice_Service::free_monthly_chars()' ), line );
+    const helper = readFileSync( join( root, 'src/admin-app/src/util/free-allowance.js' ), 'utf8' );
+    assert.ok( helper.includes( 'atlasvoiceBoot?.freeChars' ) );
 } );

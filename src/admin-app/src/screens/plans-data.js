@@ -7,6 +7,8 @@
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 
+import { freeMonthlyCharsText } from '../util/free-allowance';
+
 /**
  * What Pro adds, as short cards.
  *
@@ -90,7 +92,13 @@ export function getComparison() {
 		],
 		[
 			__( 'Natural voice (MP3)', 'text-to-audio' ),
-			__( '100,000 characters a month', 'text-to-audio' ),
+			freeMonthlyCharsText()
+				? sprintf(
+						/* translators: %s: characters a month on the free plan, for example 5,000. */
+						__( '%s characters a month', 'text-to-audio' ),
+						freeMonthlyCharsText()
+				  )
+				: __( 'Limited each month', 'text-to-audio' ),
 			__( 'Unlimited', 'text-to-audio' ),
 		],
 		[ __( 'Studio voices (AtlasVoice Cloud)', 'text-to-audio' ), no, yes ],

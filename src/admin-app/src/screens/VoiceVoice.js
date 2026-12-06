@@ -32,6 +32,7 @@ import { Chip, Facts, Pane, Scroll, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import { safeWebLink } from './home-words';
 import VoiceChoice from './VoiceChoice';
+import { freeMonthlyCharsText } from '../util/free-allowance';
 
 const CONNECTION = 'tta/v1/cloud/connection';
 const CHOICE = 'tta/v1/voice';
@@ -81,10 +82,19 @@ function ConnectCard( { state, busy, onConnect } ) {
 			</CardHeader>
 			<CardBody>
 				<p className="atlasvoice-connect-lead">
-					{ __(
-						'The same voice on every phone and browser, saved as an MP3 on your site. 100,000 characters a month are free.',
-						'text-to-audio'
-					) }
+					{ freeMonthlyCharsText()
+						? sprintf(
+								/* translators: %s: characters a month on the free plan, for example 5,000. */
+								__(
+									'The same voice on every phone and browser, saved as an MP3 on your site. %s characters a month are free.',
+									'text-to-audio'
+								),
+								freeMonthlyCharsText()
+						  )
+						: __(
+								'The same voice on every phone and browser, saved as an MP3 on your site.',
+								'text-to-audio'
+						  ) }
 				</p>
 				<form
 					className="atlasvoice-form atlasvoice-connect"

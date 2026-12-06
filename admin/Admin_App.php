@@ -378,6 +378,8 @@ class Admin_App {
 			'docsUrl'       => \TTA\Help\Help_Topics::DOCS_BASE,
 			'supportUrl'    => 'https://atlasaidev.com/contact-us/',
 			'showWelcome'   => self::welcome_pending(),
+			// TTS-347: the free natural-voice allowance; one source, never written into a string.
+			'freeChars'     => \TTA\TTA_AtlasVoice_Service::free_monthly_chars(),
 		);
 
 		/**

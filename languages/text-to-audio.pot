@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T00:53:37+00:00\n"
+"POT-Creation-Date: 2026-12-06T01:10:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: text-to-audio\n"
@@ -138,8 +138,8 @@ msgstr ""
 #: build/admin-app/screen-home.js:1
 #: build/admin-app/screen-setup.js:3
 #: build/admin-app/screen-setup.js:6
-#: build/admin-app/screen-voice-voice.js:2
 #: build/admin-app/screen-voice-voice.js:3
+#: build/admin-app/screen-voice-voice.js:4
 #: src/admin-app/src/routes.js:20
 #: src/admin-app/src/routes.js:23
 #: src/admin-app/src/screens/Home.js:125
@@ -147,8 +147,8 @@ msgstr ""
 #: src/admin-app/src/screens/moved.js:46
 #: src/admin-app/src/screens/Setup.js:57
 #: src/admin-app/src/screens/Setup.js:513
-#: src/admin-app/src/screens/VoiceChoice.js:342
-#: src/admin-app/src/screens/VoiceChoice.js:540
+#: src/admin-app/src/screens/VoiceChoice.js:353
+#: src/admin-app/src/screens/VoiceChoice.js:551
 #: src/dashboard/welcome/steps/StepVoice.js:286
 #: src/dashboard/welcome/steps/StepVoice.js:423
 msgid "Voice"
@@ -217,8 +217,8 @@ msgstr ""
 #: build/admin-app/screen-account-plans.js:1
 #: build/admin-app/screen-voice-languages.js:5
 #: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/plans-data.js:87
-#: src/admin-app/src/screens/VoiceChoice.js:48
+#: src/admin-app/src/screens/plans-data.js:89
+#: src/admin-app/src/screens/VoiceChoice.js:49
 #: src/admin-app/src/screens/VoiceLanguages.js:286
 msgid "Browser voice"
 msgstr ""
@@ -227,22 +227,22 @@ msgstr ""
 #: build/admin-app/screen-account-usage.js:7
 #: build/admin-app/screen-home.js:5
 #: build/admin-app/screen-voice-voice.js:2
-#: build/admin-app/screen-voice-voice.js:7
+#: build/admin-app/screen-voice-voice.js:9
 #: src/admin-app/src/screens/account-format.js:79
-#: src/admin-app/src/screens/VoiceChoice.js:58
-#: src/admin-app/src/screens/VoiceVoice.js:528
+#: src/admin-app/src/screens/VoiceChoice.js:60
+#: src/admin-app/src/screens/VoiceVoice.js:538
 msgid "Natural voice"
 msgstr ""
 
 #: admin/TTA_Admin.php:1692
 #: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:82
+#: src/admin-app/src/screens/plans-data.js:84
 msgid "Yes"
 msgstr ""
 
 #: admin/TTA_Admin.php:1692
 #: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:83
+#: src/admin-app/src/screens/plans-data.js:85
 msgid "No"
 msgstr ""
 
@@ -2151,7 +2151,7 @@ msgstr ""
 #: includes/atlasvoice/StepRail.php:257
 #: build/admin-app/editor.js:2
 #: build/admin-app/index.js:12
-#: build/admin-app/screen-account-plans.js:3
+#: build/admin-app/screen-account-plans.js:4
 #: build/admin-app/screen-account-usage.js:5
 #: build/admin-app/screen-content-areas.js:3
 #: build/admin-app/screen-content-text.js:3
@@ -2176,8 +2176,8 @@ msgstr ""
 #: build/admin-app/screen-voice-languages.js:1
 #: build/admin-app/screen-voice-pronunciation.js:3
 #: build/admin-app/screen-voice-providers.js:2
-#: build/admin-app/screen-voice-voice.js:7
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:9
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/App.js:205
 #: src/admin-app/src/editor/PostPanel.js:256
 #: src/admin-app/src/screens/AccountPlans.js:162
@@ -2204,8 +2204,8 @@ msgstr ""
 #: src/admin-app/src/screens/VoiceLanguages.js:99
 #: src/admin-app/src/screens/VoicePronunciation.js:300
 #: src/admin-app/src/screens/VoiceProviders.js:119
-#: src/admin-app/src/screens/VoiceVoice.js:438
-#: src/admin-app/src/screens/VoiceVoice.js:521
+#: src/admin-app/src/screens/VoiceVoice.js:448
+#: src/admin-app/src/screens/VoiceVoice.js:531
 #: src/dashboard/bulk-mp3-file/generate-bulk-mp3-file.js:428
 msgid "Loading…"
 msgstr ""
@@ -3484,7 +3484,7 @@ msgstr ""
 #: admin/js/build/chunks/tab-versions.864c4a6ef6cce9ad.chunk.js:2
 #: build/admin-app/editor.js:2
 #: build/admin-app/editor.js:3
-#: build/admin-app/screen-account-plans.js:3
+#: build/admin-app/screen-account-plans.js:4
 #: build/admin-app/screen-account-usage.js:5
 #: build/admin-app/screen-content-areas.js:2
 #: build/admin-app/screen-content-text.js:2
@@ -3513,8 +3513,8 @@ msgstr ""
 #: build/admin-app/screen-voice-languages.js:1
 #: build/admin-app/screen-voice-pronunciation.js:2
 #: build/admin-app/screen-voice-providers.js:2
-#: build/admin-app/screen-voice-voice.js:6
-#: build/admin-app/screen-voice-voice.js:11
+#: build/admin-app/screen-voice-voice.js:8
+#: build/admin-app/screen-voice-voice.js:13
 #: src/admin-app/src/editor/PostPanel.js:270
 #: src/admin-app/src/editor/PostPanel.js:294
 #: src/admin-app/src/screens/AccountPlans.js:184
@@ -3545,8 +3545,8 @@ msgstr ""
 #: src/admin-app/src/screens/VoiceLanguages.js:114
 #: src/admin-app/src/screens/VoicePronunciation.js:276
 #: src/admin-app/src/screens/VoiceProviders.js:134
-#: src/admin-app/src/screens/VoiceVoice.js:453
-#: src/admin-app/src/screens/VoiceVoice.js:501
+#: src/admin-app/src/screens/VoiceVoice.js:463
+#: src/admin-app/src/screens/VoiceVoice.js:511
 #: src/dashboard/components/dashboard/versions/Versions.js:152
 #: src/dashboard/components/dashboard/versions/Versions.js:198
 msgid "Try again"
@@ -5128,12 +5128,12 @@ msgid "Name"
 msgstr ""
 
 #: libs/AtlasAiDev/Insights.php:959
-#: build/admin-app/screen-account-plans.js:1
+#: build/admin-app/screen-account-plans.js:2
 #: build/admin-app/screen-account-usage.js:4
-#: build/admin-app/screen-voice-voice.js:4
+#: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/AccountUsage.js:160
-#: src/admin-app/src/screens/plans-data.js:127
-#: src/admin-app/src/screens/VoiceVoice.js:211
+#: src/admin-app/src/screens/plans-data.js:135
+#: src/admin-app/src/screens/VoiceVoice.js:221
 msgid "Email"
 msgstr ""
 
@@ -5201,8 +5201,8 @@ msgid "Settings"
 msgstr ""
 
 #: text-to-audio.php:252
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:125
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:133
 #: src/dashboard/components/dashboard/dasboardcontent/DashboardTopNav.js:376
 msgid "Support"
 msgstr ""
@@ -5229,7 +5229,7 @@ msgstr ""
 #: admin/js/atlas-plugins.js:291
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
 #: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:274
 #: src/dashboard/components/dashboard/analitics/ExportSection.js:263
 #: src/dashboard/components/dashboard/analitics/ProFeatureOverlay.js:54
@@ -7768,8 +7768,8 @@ msgid "Could not move the site. Please try again."
 msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:7
-#: src/admin-app/src/screens/VoiceVoice.js:538
+#: build/admin-app/screen-voice-voice.js:9
+#: src/admin-app/src/screens/VoiceVoice.js:548
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:143
 msgid "This site was disconnected."
 msgstr ""
@@ -7825,8 +7825,8 @@ msgid "I agree to send post text to the AtlasVoice service to create audio."
 msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:173
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:183
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:180
 #: src/dashboard/welcome/steps/StepVoice.js:373
 msgid "Terms"
@@ -7862,8 +7862,8 @@ msgid "Connecting…"
 msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:159
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:169
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:210
 msgid "Connect"
 msgstr ""
@@ -7909,9 +7909,9 @@ msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
 #: build/admin-app/screen-account-usage.js:4
-#: build/admin-app/screen-voice-voice.js:4
+#: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/AccountUsage.js:152
-#: src/admin-app/src/screens/VoiceVoice.js:204
+#: src/admin-app/src/screens/VoiceVoice.js:214
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:250
 msgid "Waiting for approval"
 msgstr ""
@@ -7919,12 +7919,12 @@ msgstr ""
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
 #: build/admin-app/screen-account-usage.js:4
 #: build/admin-app/screen-voice-providers.js:2
-#: build/admin-app/screen-voice-voice.js:2
-#: build/admin-app/screen-voice-voice.js:4
+#: build/admin-app/screen-voice-voice.js:3
+#: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/AccountUsage.js:153
-#: src/admin-app/src/screens/VoiceChoice.js:257
+#: src/admin-app/src/screens/VoiceChoice.js:268
 #: src/admin-app/src/screens/VoiceProviders.js:83
-#: src/admin-app/src/screens/VoiceVoice.js:205
+#: src/admin-app/src/screens/VoiceVoice.js:215
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:251
 #: src/dashboard/welcome/steps/StepVoice.js:289
 msgid "Connected"
@@ -7983,10 +7983,10 @@ msgid "Activate the licence on this site"
 msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:4
-#: build/admin-app/screen-voice-voice.js:11
-#: src/admin-app/src/screens/VoiceVoice.js:254
-#: src/admin-app/src/screens/VoiceVoice.js:413
+#: build/admin-app/screen-voice-voice.js:6
+#: build/admin-app/screen-voice-voice.js:13
+#: src/admin-app/src/screens/VoiceVoice.js:264
+#: src/admin-app/src/screens/VoiceVoice.js:423
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:279
 msgid "Disconnect"
 msgstr ""
@@ -8016,25 +8016,25 @@ msgid "Checking the site…"
 msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:8
-#: src/admin-app/src/screens/VoiceVoice.js:620
+#: build/admin-app/screen-voice-voice.js:10
+#: src/admin-app/src/screens/VoiceVoice.js:630
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:303
 msgid "Move this site to my email"
 msgstr ""
 
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:2
 #: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceChoice.js:324
-#: src/admin-app/src/screens/VoiceChoice.js:489
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceChoice.js:335
+#: src/admin-app/src/screens/VoiceChoice.js:500
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:322
 msgid "Choose a language"
 msgstr ""
 
 #. translators: %s: a language code.
 #: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceChoice.js:483
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceChoice.js:494
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:328
 #, js-format
 msgid "%s (not offered any more)"
@@ -9344,14 +9344,14 @@ msgid "Refunds cover an unresolved bug that leaves the plugin inoperable, reques
 msgstr ""
 
 #: admin/js/pricing/index.js:78
-#: build/admin-app/screen-account-plans.js:1
+#: build/admin-app/screen-account-plans.js:2
 #: build/pricing/index.js:1
 #: src/admin-app/src/screens/AccountPlans.js:48
 msgid "Yearly"
 msgstr ""
 
 #: admin/js/pricing/index.js:79
-#: build/admin-app/screen-account-plans.js:1
+#: build/admin-app/screen-account-plans.js:2
 #: build/pricing/index.js:1
 #: src/admin-app/src/screens/AccountPlans.js:49
 msgid "Lifetime"
@@ -9363,14 +9363,14 @@ msgid "one-time"
 msgstr ""
 
 #: admin/js/pricing/index.js:86
-#: build/admin-app/screen-account-plans.js:2
+#: build/admin-app/screen-account-plans.js:3
 #: build/pricing/index.js:1
 #: src/admin-app/src/screens/AccountPlans.js:101
 msgid "/ year"
 msgstr ""
 
 #: admin/js/pricing/index.js:104
-#: build/admin-app/screen-account-plans.js:2
+#: build/admin-app/screen-account-plans.js:3
 #: build/pricing/index.js:1
 #: src/admin-app/src/screens/AccountPlans.js:92
 msgid "Most popular"
@@ -9465,20 +9465,20 @@ msgid "Close settings"
 msgstr ""
 
 #: admin/js/text-to-audio-button.js:652
-#: build/admin-app/screen-voice-voice.js:2
 #: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceChoice.js:313
-#: src/admin-app/src/screens/VoiceChoice.js:456
-#: src/admin-app/src/screens/VoiceChoice.js:468
-#: src/admin-app/src/screens/VoiceChoice.js:536
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceChoice.js:324
+#: src/admin-app/src/screens/VoiceChoice.js:467
+#: src/admin-app/src/screens/VoiceChoice.js:479
+#: src/admin-app/src/screens/VoiceChoice.js:547
 #: src/dashboard/welcome/steps/StepVoice.js:330
 #: src/dashboard/welcome/steps/StepVoice.js:401
 msgid "Language"
 msgstr ""
 
 #: admin/js/text-to-audio-button.js:695
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:370
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:381
 msgid "Speed"
 msgstr ""
 
@@ -9487,8 +9487,8 @@ msgid "Playback speed"
 msgstr ""
 
 #: admin/js/text-to-audio-button.js:704
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:402
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:413
 msgid "Pitch"
 msgstr ""
 
@@ -9498,8 +9498,8 @@ msgstr ""
 
 #: admin/js/text-to-audio-button.js:713
 #: admin/js/text-to-audio-button.js:732
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:387
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:398
 msgid "Volume"
 msgstr ""
 
@@ -9827,9 +9827,9 @@ msgid "Setup"
 msgstr ""
 
 #: build/admin-app/index.js:1
-#: build/admin-app/screen-account-plans.js:1
+#: build/admin-app/screen-account-plans.js:2
 #: src/admin-app/src/routes.js:28
-#: src/admin-app/src/screens/plans-data.js:108
+#: src/admin-app/src/screens/plans-data.js:116
 msgid "Languages"
 msgstr ""
 
@@ -9979,7 +9979,7 @@ msgid "Licence"
 msgstr ""
 
 #: build/admin-app/index.js:1
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/routes.js:117
 #: src/admin-app/src/screens/AccountPlans.js:303
 msgid "Plans"
@@ -10479,291 +10479,299 @@ msgid "Leave without saving"
 msgstr ""
 
 #: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:88
-#: src/admin-app/src/screens/plans-data.js:89
-#: src/admin-app/src/screens/plans-data.js:94
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:90
+#: src/admin-app/src/screens/plans-data.js:91
+#: src/admin-app/src/screens/plans-data.js:102
 msgid "Unlimited"
 msgstr ""
 
 #: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:92
+#: src/admin-app/src/screens/plans-data.js:94
 msgid "Natural voice (MP3)"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:93
-msgid "100,000 characters a month"
+#. translators: %s: characters a month on the free plan, for example 5,000.
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:98
+#, js-format
+msgid "%s characters a month"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:96
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:101
+msgid "Limited each month"
+msgstr ""
+
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:104
 msgid "Studio voices (AtlasVoice Cloud)"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:98
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:106
 msgid "Your own Google, OpenAI or ElevenLabs key"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:103
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:111
 msgid "Where the player is added"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:104
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:112
 msgid "One content type"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:32
-#: src/admin-app/src/screens/plans-data.js:105
+#: build/admin-app/screen-account-plans.js:2
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:34
+#: src/admin-app/src/screens/plans-data.js:113
 msgid "Every content type"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:109
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:117
 msgid "The site language"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:110
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:118
 msgid "A voice for each language"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:113
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:121
 msgid "Making audio ahead of time"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:114
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:122
 msgid "One post at a time"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:115
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:123
 msgid "Many posts at once"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:118
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:126
 msgid "Pronunciation words"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:120
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:128
 msgid "As many as you need"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:53
-#: src/admin-app/src/screens/plans-data.js:122
+#: build/admin-app/screen-account-plans.js:2
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:55
+#: src/admin-app/src/screens/plans-data.js:130
 msgid "Skip parts of the page"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:123
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:131
 msgid "Audio in search and AI answers"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
-#: src/admin-app/src/screens/plans-data.js:126
+#: build/admin-app/screen-account-plans.js:2
+#: src/admin-app/src/screens/plans-data.js:134
 msgid "WordPress.org forum"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:1
+#: build/admin-app/screen-account-plans.js:2
 #: src/admin-app/src/screens/AccountPlans.js:56
 msgid "Billing"
 msgstr ""
 
 #. translators: %d: a number of websites.
-#: build/admin-app/screen-account-plans.js:2
-#: src/admin-app/src/screens/plans-data.js:141
+#: build/admin-app/screen-account-plans.js:3
+#: src/admin-app/src/screens/plans-data.js:149
 #, js-format
 msgid "%d site"
 msgid_plural "%d sites"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin-app/screen-account-plans.js:2
+#: build/admin-app/screen-account-plans.js:3
 #: src/admin-app/src/screens/AccountPlans.js:102
 msgid "once"
 msgstr ""
 
 #. translators: %s: a plan such as "5 sites".
-#: build/admin-app/screen-account-plans.js:3
+#: build/admin-app/screen-account-plans.js:4
 #: src/admin-app/src/screens/AccountPlans.js:116
 #, js-format
 msgid "Choose %s"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:3
+#: build/admin-app/screen-account-plans.js:4
 #: src/admin-app/src/screens/AccountPlans.js:120
 msgid "(opens the checkout in a new tab)"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:3
+#: build/admin-app/screen-account-plans.js:4
 #: src/admin-app/src/screens/AccountPlans.js:172
 msgid "Free and Pro compared"
 msgstr ""
 
 #. translators: %s: error message from the site.
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:191
 #, js-format
 msgid "The prices could not be loaded: %s"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:204
 msgid "AtlasVoice Pro is installed on this site."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:217
 msgid "What AtlasVoice Pro includes"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:221
 msgid "What AtlasVoice Pro adds"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:223
 msgid "Everything in the free plugin stays free and works on its own. Using your own provider keys is free in both."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: build/admin-app/screen-account-usage.js:7
 #: build/admin-app/screen-home.js:5
 #: src/admin-app/src/screens/account-format.js:80
-#: src/admin-app/src/screens/plans-data.js:18
+#: src/admin-app/src/screens/plans-data.js:20
 msgid "Studio voices"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:19
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:21
 msgid "AtlasVoice Cloud voices are included in your licence, with no keys to set up."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:25
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:27
 msgid "Unlimited natural voice"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:26
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:28
 msgid "No monthly character limit on the natural voice."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:33
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:35
 msgid "Players on posts, pages, products and custom types, each with its own rules."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:39
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:41
 msgid "Audio for many posts at once"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:40
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:42
 msgid "Prepare the audio of many posts in one go instead of one by one."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:46
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:48
 msgid "A voice per language"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:47
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:49
 msgid "WPML, Polylang, TranslatePress and GTranslate read each post in its own language."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:54
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:56
 msgid "Leave out share bars, captions and other parts you choose."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:60
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:62
 msgid "Audio in search"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:61
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:63
 msgid "Audio structured data for search engines and AI answers."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:67
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:69
 msgid "Deeper insights"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: src/admin-app/src/screens/plans-data.js:68
+#: build/admin-app/screen-account-plans.js:5
+#: src/admin-app/src/screens/plans-data.js:70
 msgid "More listening statistics, export and email reports."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:245
 msgid "Free and Pro side by side"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:264
 msgid "Feature"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
-#: build/admin-app/screen-voice-voice.js:2
+#: build/admin-app/screen-account-plans.js:5
 #: build/admin-app/screen-voice-voice.js:3
+#: build/admin-app/screen-voice-voice.js:4
 #: src/admin-app/src/screens/AccountPlans.js:271
-#: src/admin-app/src/screens/VoiceChoice.js:261
-#: src/admin-app/src/screens/VoiceVoice.js:80
+#: src/admin-app/src/screens/VoiceChoice.js:272
+#: src/admin-app/src/screens/VoiceVoice.js:81
 msgid "Free"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:306
 msgid "Billed yearly, renews automatically. Prices in US dollars."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:4
+#: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:310
 msgid "Pay once. Prices in US dollars."
 msgstr ""
 
 #. translators: %d: a number of days.
-#: build/admin-app/screen-account-plans.js:5
+#: build/admin-app/screen-account-plans.js:6
 #: src/admin-app/src/screens/AccountPlans.js:335
 #, js-format
 msgid "%d-day money-back guarantee; conditions apply. Google, OpenAI and ElevenLabs voices use your own provider account and are billed by that provider."
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:5
+#: build/admin-app/screen-account-plans.js:6
 #: src/admin-app/src/screens/AccountPlans.js:350
 msgid "See all plans and add sites"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:5
+#: build/admin-app/screen-account-plans.js:6
 #: src/admin-app/src/screens/AccountPlans.js:354
 msgid "Compare Free and Pro in full"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:5
+#: build/admin-app/screen-account-plans.js:6
 #: build/admin-app/screen-home.js:1
 #: src/admin-app/src/screens/AccountPlans.js:362
 #: src/admin-app/src/screens/Home.js:244
 msgid "Hear the Pro voices"
 msgstr ""
 
-#: build/admin-app/screen-account-plans.js:5
+#: build/admin-app/screen-account-plans.js:6
 #: src/admin-app/src/screens/AccountPlans.js:367
 msgid "Refund policy"
 msgstr ""
@@ -10829,9 +10837,9 @@ msgid "Connection"
 msgstr ""
 
 #: build/admin-app/screen-account-usage.js:4
-#: build/admin-app/screen-voice-voice.js:4
+#: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/AccountUsage.js:164
-#: src/admin-app/src/screens/VoiceVoice.js:213
+#: src/admin-app/src/screens/VoiceVoice.js:223
 msgid "Site key"
 msgstr ""
 
@@ -10850,9 +10858,9 @@ msgid "Check again"
 msgstr ""
 
 #: build/admin-app/screen-account-usage.js:4
-#: build/admin-app/screen-voice-voice.js:4
+#: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/AccountUsage.js:193
-#: src/admin-app/src/screens/VoiceVoice.js:240
+#: src/admin-app/src/screens/VoiceVoice.js:250
 msgid "Open my AtlasVoice dashboard"
 msgstr ""
 
@@ -10921,9 +10929,9 @@ msgid "No AtlasVoice account connected yet"
 msgstr ""
 
 #: build/admin-app/screen-account-usage.js:6
-#: build/admin-app/screen-voice-voice.js:3
+#: build/admin-app/screen-voice-voice.js:4
 #: src/admin-app/src/screens/AccountUsage.js:424
-#: src/admin-app/src/screens/VoiceVoice.js:78
+#: src/admin-app/src/screens/VoiceVoice.js:79
 msgid "Connect the natural voice"
 msgstr ""
 
@@ -11017,9 +11025,9 @@ msgstr ""
 #: build/admin-app/screen-setup.js:2
 #: build/admin-app/screen-site-advanced.js:2
 #: build/admin-app/screen-voice-voice.js:2
-#: build/admin-app/screen-voice-voice.js:6
+#: build/admin-app/screen-voice-voice.js:8
 #: src/admin-app/src/hooks/use-settings-form.js:117
-#: src/admin-app/src/screens/VoiceVoice.js:302
+#: src/admin-app/src/screens/VoiceVoice.js:312
 #, js-format
 msgid "Not saved: %s"
 msgstr ""
@@ -11667,7 +11675,7 @@ msgstr ""
 
 #: build/admin-app/screen-home.js:7
 #: build/admin-app/screen-player-placement.js:2
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/screens/home-words.js:16
 #: src/admin-app/src/screens/PlayerPlacement.js:42
 msgid "Before the content"
@@ -11675,58 +11683,58 @@ msgstr ""
 
 #: build/admin-app/screen-home.js:7
 #: build/admin-app/screen-player-placement.js:2
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/screens/home-words.js:18
 #: src/admin-app/src/screens/PlayerPlacement.js:47
 msgid "After the content"
 msgstr ""
 
 #: build/admin-app/screen-home.js:7
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/screens/home-words.js:20
 msgid "Where you placed it"
 msgstr ""
 
 #: build/admin-app/screen-home.js:7
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/screens/home-words.js:51
 msgid "Not chosen yet"
 msgstr ""
 
 #: build/admin-app/screen-home.js:7
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/screens/home-words.js:62
 msgid "Only where you add the player"
 msgstr ""
 
 #: build/admin-app/screen-home.js:7
-#: build/admin-app/screen-voice-voice.js:12
+#: build/admin-app/screen-voice-voice.js:14
 #: src/admin-app/src/screens/home-words.js:73
 msgid "Nothing chosen yet"
 msgstr ""
 
 #. translators: 1: content types such as "Posts, Pages", 2: who sees the player, e.g. "shown to everyone".
 #: build/admin-app/screen-home.js:8
-#: build/admin-app/screen-voice-voice.js:13
+#: build/admin-app/screen-voice-voice.js:15
 #: src/admin-app/src/screens/home-words.js:93
 #, js-format
 msgid "On %1$s, %2$s."
 msgstr ""
 
 #: build/admin-app/screen-home.js:8
-#: build/admin-app/screen-voice-voice.js:13
+#: build/admin-app/screen-voice-voice.js:15
 #: src/admin-app/src/screens/home-words.js:34
 msgid "shown to everyone"
 msgstr ""
 
 #: build/admin-app/screen-home.js:8
-#: build/admin-app/screen-voice-voice.js:13
+#: build/admin-app/screen-voice-voice.js:15
 #: src/admin-app/src/screens/home-words.js:35
 msgid "shown to some user roles"
 msgstr ""
 
 #: build/admin-app/screen-home.js:8
-#: build/admin-app/screen-voice-voice.js:13
+#: build/admin-app/screen-voice-voice.js:15
 #: src/admin-app/src/screens/home-words.js:85
 msgid "You are in staging, so only logged-in administrators see the player."
 msgstr ""
@@ -12199,9 +12207,9 @@ msgid "No audio files with the browser voice"
 msgstr ""
 
 #: build/admin-app/screen-library-all.js:8
-#: build/admin-app/screen-voice-voice.js:2
+#: build/admin-app/screen-voice-voice.js:3
 #: src/admin-app/src/screens/LibraryAll.js:262
-#: src/admin-app/src/screens/VoiceChoice.js:350
+#: src/admin-app/src/screens/VoiceChoice.js:361
 msgid "Choose a voice"
 msgstr ""
 
@@ -14393,295 +14401,309 @@ msgid "Connecting your own Google Cloud, OpenAI or ElevenLabs account is part of
 msgstr ""
 
 #: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:205
-#: src/admin-app/src/screens/VoiceChoice.js:213
+#: src/admin-app/src/screens/VoiceChoice.js:216
+#: src/admin-app/src/screens/VoiceChoice.js:224
 msgid "What makes the sound"
 msgstr ""
 
 #: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:206
+#: src/admin-app/src/screens/VoiceChoice.js:217
 msgid "After you save a new engine, language or voice, each post gets audio in the new voice the next time it is played."
 msgstr ""
 
 #: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:49
+#: src/admin-app/src/screens/VoiceChoice.js:50
 msgid "Free, no account. The voice is read by each visitor’s own device, so it can sound different from one device to the next."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:59
-msgid "Saved as an MP3 on your site, so it sounds the same on every device. 100,000 characters a month are free."
+#. translators: %s: characters a month on the free plan, for example 5,000.
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:64
+#, js-format
+msgid "Saved as an MP3 on your site, so it sounds the same on every device. %s characters a month are free."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:69
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:70
+msgid "Saved as an MP3 on your site, so it sounds the same on every device."
+msgstr ""
+
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:80
 msgid "A voice engine of AtlasVoice Pro."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:70
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:81
 msgid "A voice engine of AtlasVoice Pro. Its voices are chosen on the classic screen."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:246
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:257
 msgid "Not approved yet"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:277
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:288
 msgid "Connect it below to choose it."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
 #: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceChoice.js:293
-#: src/admin-app/src/screens/VoiceChoice.js:525
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceChoice.js:304
+#: src/admin-app/src/screens/VoiceChoice.js:536
 msgid "Language and voice"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:294
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:305
 msgid "These are the voices of the browser you are using now. A visitor whose device does not have this voice hears another voice of the same language."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:371
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:382
 msgid "1 is the normal speed."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:407
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:418
 msgid "Lower"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:414
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:425
 msgid "Normal"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:421
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:432
 msgid "Higher"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:89
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:100
 msgid "This is how your posts will sound."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:440
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:451
 msgid "Play a sample"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:303
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:314
 msgid "This browser offers no voices, so there is nothing to choose here. Visitors hear a voice of their own device."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:2
-#: src/admin-app/src/screens/VoiceChoice.js:457
+#: build/admin-app/screen-voice-voice.js:3
+#: src/admin-app/src/screens/VoiceChoice.js:468
 msgid "The natural voice has one voice for each language."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceChoice.js:526
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceChoice.js:537
 msgid "The voices of a Pro engine are chosen on the classic screen in this version."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceChoice.js:551
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceChoice.js:562
 msgid "Change the voice on the classic screen"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:71
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceVoice.js:72
 msgid "Tick the box to continue."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:69
+#: build/admin-app/screen-voice-voice.js:4
+#: src/admin-app/src/screens/VoiceVoice.js:70
 msgid "Add your email first."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:84
-msgid "The same voice on every phone and browser, saved as an MP3 on your site. 100,000 characters a month are free."
+#. translators: %s: characters a month on the free plan, for example 5,000.
+#: build/admin-app/screen-voice-voice.js:5
+#: src/admin-app/src/screens/VoiceVoice.js:88
+#, js-format
+msgid "The same voice on every phone and browser, saved as an MP3 on your site. %s characters a month are free."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:103
+#: build/admin-app/screen-voice-voice.js:5
+#: src/admin-app/src/screens/VoiceVoice.js:94
+msgid "The same voice on every phone and browser, saved as an MP3 on your site."
+msgstr ""
+
+#: build/admin-app/screen-voice-voice.js:5
+#: src/admin-app/src/screens/VoiceVoice.js:113
 msgid "Email for usage notices"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:114
+#: build/admin-app/screen-voice-voice.js:5
+#: src/admin-app/src/screens/VoiceVoice.js:124
 msgid "Send post text to AtlasVoice to make the audio"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:118
+#: build/admin-app/screen-voice-voice.js:5
+#: src/admin-app/src/screens/VoiceVoice.js:128
 msgid "Your site address, its name and this email are sent to AtlasVoice Cloud when you press Connect. After that, the text of a post is sent to make its audio and is deleted afterwards; the MP3 is saved on your site. Nothing is sent before you press Connect."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:3
-#: src/admin-app/src/screens/VoiceVoice.js:128
+#: build/admin-app/screen-voice-voice.js:5
+#: src/admin-app/src/screens/VoiceVoice.js:138
 msgid "Also help improve AtlasVoice by sharing diagnostic data (optional)"
 msgstr ""
 
 #. translators: %s: a list of what is shared.
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:136
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:146
 #, js-format
 msgid "What is shared: %s"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:168
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:178
 msgid "Privacy policy"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:200
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:210
 msgid "Natural voice connection"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:225
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:235
 msgid "Post text is sent only to make the audio, then deleted. The MP3 stays on your site."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:236
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:246
 msgid "See plan and usage"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:272
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:282
 msgid "Voice saved. Each post gets audio in the new voice the next time it is played."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:359
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:369
 msgid "Connected. This site now waits for approval."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:363
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:373
 msgid "Connected. New audio uses the natural voice."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:4
-#: src/admin-app/src/screens/VoiceVoice.js:388
+#: build/admin-app/screen-voice-voice.js:6
+#: src/admin-app/src/screens/VoiceVoice.js:398
 msgid "Disconnected. Audio already made keeps playing."
 msgstr ""
 
 #. translators: %s: error message from the site.
-#: build/admin-app/screen-voice-voice.js:5
-#: src/admin-app/src/screens/VoiceVoice.js:397
+#: build/admin-app/screen-voice-voice.js:7
+#: src/admin-app/src/screens/VoiceVoice.js:407
 #, js-format
 msgid "Could not disconnect: %s"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:6
-#: src/admin-app/src/screens/VoiceVoice.js:316
+#: build/admin-app/screen-voice-voice.js:8
+#: src/admin-app/src/screens/VoiceVoice.js:326
 msgid "Voice settings saved."
 msgstr ""
 
 #. translators: %s: error message from the site.
-#: build/admin-app/screen-voice-voice.js:7
-#: src/admin-app/src/screens/VoiceVoice.js:511
+#: build/admin-app/screen-voice-voice.js:9
+#: src/admin-app/src/screens/VoiceVoice.js:521
 #, js-format
 msgid "The voice could not be loaded: %s"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:7
-#: src/admin-app/src/screens/VoiceVoice.js:529
+#: build/admin-app/screen-voice-voice.js:9
+#: src/admin-app/src/screens/VoiceVoice.js:539
 msgid "Made by AtlasVoice Cloud and saved on your site, so every visitor hears the same voice."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:7
-#: src/admin-app/src/screens/VoiceVoice.js:543
+#: build/admin-app/screen-voice-voice.js:9
+#: src/admin-app/src/screens/VoiceVoice.js:553
 msgid "Its key was revoked from the AtlasVoice dashboard, so new audio uses the browser voice. Audio already made keeps playing. Connect again below."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:7
-#: src/admin-app/src/screens/VoiceVoice.js:555
+#: build/admin-app/screen-voice-voice.js:9
+#: src/admin-app/src/screens/VoiceVoice.js:565
 msgid "One step left: this site waits for approval."
 msgstr ""
 
 #. translators: %s: an email address.
-#: build/admin-app/screen-voice-voice.js:8
-#: src/admin-app/src/screens/VoiceVoice.js:562
+#: build/admin-app/screen-voice-voice.js:10
+#: src/admin-app/src/screens/VoiceVoice.js:572
 #, js-format
 msgid "%s already has an AtlasVoice account, and its owner has to approve this site. Until then, posts use the browser voice."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:8
-#: src/admin-app/src/screens/VoiceVoice.js:581
+#: build/admin-app/screen-voice-voice.js:10
+#: src/admin-app/src/screens/VoiceVoice.js:591
 msgid "Open Licence"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:8
-#: src/admin-app/src/screens/VoiceVoice.js:592
+#: build/admin-app/screen-voice-voice.js:10
+#: src/admin-app/src/screens/VoiceVoice.js:602
 msgid "Your AtlasVoice Pro licence is not activated on this site yet. Until it is, this site uses the free allowance."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:8
-#: src/admin-app/src/screens/VoiceVoice.js:603
+#: build/admin-app/screen-voice-voice.js:10
+#: src/admin-app/src/screens/VoiceVoice.js:613
 msgid "Every site of your AtlasVoice Pro licence is in use, so this site uses the free allowance."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:8
-#: src/admin-app/src/screens/VoiceVoice.js:420
+#: build/admin-app/screen-voice-voice.js:10
+#: src/admin-app/src/screens/VoiceVoice.js:430
 msgid "Move this site to your email?"
 msgstr ""
 
 #. translators: %s: an email address.
-#: build/admin-app/screen-voice-voice.js:9
-#: src/admin-app/src/screens/VoiceVoice.js:423
+#: build/admin-app/screen-voice-voice.js:11
+#: src/admin-app/src/screens/VoiceVoice.js:433
 #, js-format
 msgid "AtlasVoice Cloud checks a one-time code on your site to confirm you own it, then moves the site to %s. Audio and settings are kept. Your site must be reachable from the internet for this."
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:9
-#: src/admin-app/src/screens/VoiceVoice.js:429
+#: build/admin-app/screen-voice-voice.js:11
+#: src/admin-app/src/screens/VoiceVoice.js:439
 msgid "Move it"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:9
-#: src/admin-app/src/screens/VoiceVoice.js:631
+#: build/admin-app/screen-voice-voice.js:11
+#: src/admin-app/src/screens/VoiceVoice.js:641
 msgid "This site is connected to another AtlasVoice account."
 msgstr ""
 
 #. translators: %s: a partly hidden email address.
-#: build/admin-app/screen-voice-voice.js:10
-#: src/admin-app/src/screens/VoiceVoice.js:639
+#: build/admin-app/screen-voice-voice.js:12
+#: src/admin-app/src/screens/VoiceVoice.js:649
 #, js-format
 msgid "It belongs to %s."
 msgstr ""
 
 #. translators: %s: error message from the site.
-#: build/admin-app/screen-voice-voice.js:11
-#: src/admin-app/src/screens/VoiceVoice.js:655
+#: build/admin-app/screen-voice-voice.js:13
+#: src/admin-app/src/screens/VoiceVoice.js:665
 #, js-format
 msgid "Could not connect: %s"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:11
-#: src/admin-app/src/screens/VoiceVoice.js:408
+#: build/admin-app/screen-voice-voice.js:13
+#: src/admin-app/src/screens/VoiceVoice.js:418
 msgid "Disconnect the natural voice?"
 msgstr ""
 
-#: build/admin-app/screen-voice-voice.js:11
-#: src/admin-app/src/screens/VoiceVoice.js:409
+#: build/admin-app/screen-voice-voice.js:13
+#: src/admin-app/src/screens/VoiceVoice.js:419
 msgid "New audio uses the browser voice until you connect again. Audio already made keeps playing."
 msgstr ""
 
 #. translators: %s: error message from the site.
-#: build/admin-app/screen-voice-voice.js:12
-#: src/admin-app/src/screens/VoiceVoice.js:460
+#: build/admin-app/screen-voice-voice.js:14
+#: src/admin-app/src/screens/VoiceVoice.js:470
 #, js-format
 msgid "The voice settings could not be loaded: %s"
 msgstr ""
