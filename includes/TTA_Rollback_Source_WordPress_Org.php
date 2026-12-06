@@ -23,9 +23,24 @@ class TTA_Rollback_Source_WordPress_Org extends TTA_Rollback_Source {
 	/**
 	 * Older releases this build knows about. Add a line per release: the Pro
 	 * version shipped with it, and anything that makes going back to it unsafe
-	 * (php_max, security_fixed_in).
+	 * (php_max, security_fixed_in). tests/rollback-releases.test.mjs fails
+	 * when a released 2.3.x tag has no line; a missing line still pairs like
+	 * the release before it (TTA_Rollback_Source::pairing_entry()).
 	 */
 	const RELEASES = array(
+		'2.3.29' => array( 'partner' => '3.4.18' ),
+		'2.3.28' => array( 'partner' => '3.4.18' ),
+		'2.3.27' => array( 'partner' => '3.4.18' ),
+		'2.3.26' => array( 'partner' => '3.4.18' ),
+		'2.3.25' => array( 'partner' => '3.4.18' ),
+		'2.3.24' => array( 'partner' => '3.4.18' ),
+		'2.3.23' => array( 'partner' => '3.4.17' ),
+		'2.3.22' => array( 'partner' => '3.4.16' ),
+		'2.3.21' => array( 'partner' => '3.4.15' ),
+		'2.3.20' => array( 'partner' => '3.4.14' ),
+		'2.3.19' => array( 'partner' => '3.4.13' ),
+		'2.3.18' => array( 'partner' => '3.4.13' ),
+		'2.3.17' => array( 'partner' => '3.4.12' ),
 		'2.3.16' => array( 'partner' => '3.4.11' ),
 		'2.3.15' => array( 'partner' => '3.4.10' ),
 		'2.3.14' => array( 'partner' => '3.4.10' ),

@@ -1492,14 +1492,17 @@ class TTA_Api_Routes {
                 if ( $fs ) {
                     $fs->delete( $path );
                 } else {
-                    // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- WP_Filesystem unavailable.
-                    @unlink( $path );
+                    wp_delete_file( $path );
                 }
 
                 // TTS-256: the word-timing sidecar belongs to the same audio.
                 $sidecar = preg_replace( '/\.mp3$/', '.json', $path );
                 if ( $sidecar && $sidecar !== $path && file_exists( $sidecar ) ) {
-                    $fs ? $fs->delete( $sidecar ) : @unlink( $sidecar );
+                    if ( $fs ) {
+                        $fs->delete( $sidecar );
+                    } else {
+                        wp_delete_file( $sidecar );
+                    }
                 }
             }
 

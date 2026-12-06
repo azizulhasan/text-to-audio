@@ -406,8 +406,8 @@ class PostPanelTest extends WP_UnitTestCase {
 			array(
 				'post_id'    => $post_id,
 				'content'    => 'Some words.',
-				'title'      => 'a-post',
-				'temp_title' => 'a-post-1',
+				'title'      => (string) $post_id,
+				'temp_title' => $post_id . '-1',
 			)
 		);
 

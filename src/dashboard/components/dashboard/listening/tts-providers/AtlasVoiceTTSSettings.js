@@ -15,7 +15,7 @@ import AtlasVoiceUsage from "../../atlasvoice/AtlasVoiceUsage";
  */
 const endpoint = () => String(window.tta_obj?.api_url || window.ttsObj?.api_url || "/wp-json/") + "tta/v1/atlasvoice_service";
 
-async function call(method, body) {
+export async function call(method, body) {
   const res = await fetch(endpoint(), {
     method,
     credentials: "same-origin",
@@ -206,7 +206,7 @@ export default function AtlasVoiceTTSSettings({ listeningSettings, handleChange,
               </div>
             )}
 
-            <Button className="tta_btn" type="button" disabled={!consent || !email || busy} onClick={connect}>
+            <Button className="tta_btn atlasvoice-connect-btn" type="button" disabled={!consent || !email || busy} onClick={connect}>
               {busy ? __("Connecting…", "text-to-audio") : __("Connect", "text-to-audio")}
             </Button>
           </>
@@ -299,7 +299,7 @@ export default function AtlasVoiceTTSSettings({ listeningSettings, handleChange,
                 email
               )}
             </div>
-            <Button className="tta_btn mt-2" type="button" disabled={!consent || !email || busy} onClick={moveSite}>
+            <Button className="tta_btn atlasvoice-connect-btn mt-2" type="button" disabled={!consent || !email || busy} onClick={moveSite}>
               {busy ? __("Checking the site…", "text-to-audio") : __("Move this site to my email", "text-to-audio")}
             </Button>
           </Alert>

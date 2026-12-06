@@ -287,7 +287,11 @@ class TTA_Notices {
 		$this->register_notice( array(
 			'id'                => 'atlasvoice_tts_intro',
 			'title'             => '<h3>' . esc_html__( 'AtlasVoice: A natural voice for your posts, now free', 'text-to-audio' ) . '</h3>',
-			'message'           => '<p>' . esc_html__( 'Your visitors hear their own device’s voice, so it sounds different in Chrome, Safari and on Android, and some languages have none. AtlasVoice TTS reads every post in one natural voice, saves it as an MP3, and includes 100,000 characters a month at no cost.', 'text-to-audio' ) . '</p>',
+			'message'           => '<p>' . esc_html( sprintf(
+				/* translators: %s: number of characters (the free monthly allowance). */
+				__( 'Your visitors hear their own device’s voice, so it sounds different in Chrome, Safari and on Android, and some languages have none. AtlasVoice TTS reads every post in one natural voice, saves it as an MP3, and includes %s characters a month at no cost, shared by all sites connected with the same email.', 'text-to-audio' ),
+				number_format_i18n( TTA_AtlasVoice_Service::free_monthly_chars() )
+			) ) . '</p>',
 			'type'              => 'info',
 			'dismissible'       => true,
 			'reshow_after_days' => 30,
@@ -328,6 +332,7 @@ class TTA_Notices {
 
 		// ── 4c. AtlasVoice TTS allowance nearly or fully used (TTS-320) ──
 		$this->register_usage_notices();
+		$this->register_pause_notice();
 
 		// ── 4d. Just updated: the way back (TTS-320) ──
 		$this->register_updated_notice();
@@ -895,6 +900,65 @@ class TTA_Notices {
 				return current_user_can( 'manage_options' );
 			},
 			'buttons'     => $buttons,
+		) );
+	}
+
+	/**
+	 * TTS-385: AtlasVoice Cloud cannot make new audio for a reason other than
+	 * the allowance (that one has its own notice above): the voice is not in the
+	 * plan, or the service is busy or unreachable. Visitors get the fallback
+	 * player meanwhile; only the site admin is told why.
+	 */
+	private function register_pause_notice() {
+		if ( ! method_exists( TTA_AtlasVoice_Service::class, 'pause_reason' ) ) {
+			return;
+		}
+		$reason = TTA_AtlasVoice_Service::pause_reason();
+		if ( '' === $reason || in_array( $reason, array( 'quota_exceeded', 'approval_required' ), true ) ) {
+			return;
+		}
+
+		$listening = array(
+			'text' => __( 'Open Listening', 'text-to-audio' ),
+			'url'  => admin_url( 'admin.php?page=text-to-audio#/listening' ),
+			'type' => 'primary',
+		);
+
+		if ( 'engine_not_in_plan' === $reason ) {
+			$cta     = TTA_AtlasVoice_Service::upgrade_cta();
+			$buttons = array( $listening );
+			if ( '' !== $cta['url'] ) {
+				$buttons[] = array( 'text' => $cta['text'], 'url' => $cta['url'], 'type' => 'secondary', 'new_tab' => true );
+			}
+			$this->register_notice( array(
+				// One id per day: dismissing hides it until tomorrow, while the cause lasts.
+				'id'          => 'atlasvoice_paused_plan_' . gmdate( 'Ymd' ),
+				'title'       => '<h3>' . esc_html__( 'AtlasVoice: the chosen voice is not in your AtlasVoice Cloud plan', 'text-to-audio' ) . '</h3>',
+				'message'     => '<p>' . esc_html__( 'New audio is paused, so visitors hear the fallback player instead of an error. Posts that already have audio keep playing. Choose a voice in your plan, or make this site Premium.', 'text-to-audio' ) . '</p>',
+				'type'        => 'warning',
+				'dismissible' => true,
+				'screens'     => self::atlasvoice_screens(),
+				'condition'   => function () {
+					return current_user_can( 'manage_options' );
+				},
+				'buttons'     => $buttons,
+			) );
+
+			return;
+		}
+
+		$this->register_notice( array(
+			'id'          => 'atlasvoice_paused_service_' . gmdate( 'YmdH' ),
+			'title'       => '<h3>' . esc_html__( 'AtlasVoice: the voice service did not answer', 'text-to-audio' ) . '</h3>',
+			/* translators: %s: time the next try happens. */
+			'message'     => '<p>' . esc_html( sprintf( __( 'Visitors hear the fallback player for a few minutes instead of an error. New audio is tried again after %s. Posts that already have audio keep playing.', 'text-to-audio' ), wp_date( get_option( 'time_format' ), TTA_AtlasVoice_Service::paused_until() ) ) ) . '</p>',
+			'type'        => 'info',
+			'dismissible' => true,
+			'screens'     => self::atlasvoice_screens(),
+			'condition'   => function () {
+				return current_user_can( 'manage_options' );
+			},
+			'buttons'     => array( $listening ),
 		) );
 	}
 

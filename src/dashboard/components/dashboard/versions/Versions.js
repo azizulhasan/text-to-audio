@@ -48,7 +48,9 @@ export default function Versions() {
   const [mode, setMode] = useState(query.get("mode") || "");
   const [selected, setSelected] = useState(query.get("version") || "");
   const [confirmed, setConfirmed] = useState(false);
-  const [pauseAuto, setPauseAuto] = useState(true);
+  // TTS-266: off until the admin ticks it; WordPress.org reviewers expect a plugin to change
+  // the auto-update setting only on an explicit choice.
+  const [pauseAuto, setPauseAuto] = useState(false);
   const [run, setRun] = useState(null); // {steps: [{id, label, state}], error, done}
 
   const load = () => {
@@ -329,7 +331,7 @@ export default function Versions() {
                     className="mb-3"
                     checked={pauseAuto}
                     onChange={(e) => setPauseAuto(e.target.checked)}
-                    label={__("Pause auto-updates for AtlasVoice, so WordPress does not reinstall the newer version tonight", "text-to-audio")}
+                    label={__("Also turn off WordPress auto-updates for AtlasVoice (Plugins screen), so WordPress does not reinstall the newer version tonight", "text-to-audio")}
                   />
                   <Button className="tta-launch-btn" disabled={(plan.vcs || []).length > 0 || (selectedRow.changes.length > 0 && !confirmed)} onClick={start}>
                     {sprintf(/* translators: %s: versions, e.g. "AtlasVoice 2.3.16". */ __("Roll back to %s", "text-to-audio"), selectedRow.label)}

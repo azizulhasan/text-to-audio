@@ -15,9 +15,9 @@ import AtlasVoiceAnalytics from './AtlasVoiceAnalytics';
 import AtlasVoiceProgressivePlayer from './tts/AtlasVoiceProgressivePlayer';
 import RestNonce from './tts/RestNonce';
 import EditorNote from './tts/AtlasVoiceEditorNote';
-import BrowserFallback from './tts/AtlasVoiceBrowserFallback';
 import StatusMeter from './tts/AtlasVoiceStatusMeter';
 import AudioJob from './tts/AtlasVoiceAudioJob';
+import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
 
 const { __, sprintf } = wp.i18n;
 
@@ -31,12 +31,6 @@ const MAX_LOCK_RETRIES = 12;
  * to read has nothing to fall back to.
  */
 const NO_FALLBACK_CODES = ['empty'];
-
-/** Player 1's button, registered under this name when loaded for a fallback. */
-const FALLBACK_BUTTON_TAG = 'atlasvoice-fallback-button';
-
-/** Give up on player 1's bundle after this long and use the plain button. */
-const FALLBACK_LOAD_TIMEOUT = 8000;
 
 /** One id per tab: the server's per-post lock tells two visitors apart with it. */
 function visitorId() {
@@ -441,22 +435,32 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
 
     /**
      * Read the post with the browser voice instead (Free's player 1 class).
+     * TTS-385: every failure falls back, not only a list of codes: a visitor
+     * never meets an error. The shared code is TextToSpeech.BrowserVoiceFallback.
      *
      * @param {string} code Why audio could not be made.
      */
     fallBack(code) {
         this.showStatus('');
-        if (NO_FALLBACK_CODES.includes(code)) {
-            this.showStatus(__('Audio is not available right now. Please try again later.', 'text-to-audio'));
+        const unavailable = () => this.showStatus(__('Audio is not available right now. Please try again later.', 'text-to-audio'));
+        if (NO_FALLBACK_CODES.includes(code) || !String(this.content || '').trim()) {
+            unavailable();
             return;
         }
 
         // The reason, for the people who can edit the post only.
         EditorNote.showReason(this.wrapper, code, this.extra.editor);
 
-        AtlasVoiceMp3Player.loadFallbackButton()
-            .then(() => this.mountFallbackButton())
-            .catch(() => this.mountBrowserVoice());
+        BrowserVoiceFallback.mount(this.wrapper, {
+            buttonId: this.buttonId,
+            content: this.content,
+            TTS: this.TTS,
+            clear: () => this.plyr.destroy(),
+        }).then((spoken) => {
+            if (!spoken) {
+                unavailable();
+            }
+        });
 
         /**
          * Lets a site react when player 3 falls back to the browser voice
@@ -465,92 +469,25 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
         wp.hooks.doAction('atlasvoice.mp3Player.fallback', code, this);
     }
 
-    /**
-     * Player 1's real button (settings included) in place of the MP3 player,
-     * reading right away: the visitor already pressed play.
-     */
+    /** Kept for code that extends this class; see BrowserVoiceFallback.mountButton. */
     mountFallbackButton() {
-        // Built in a template so data-id is set before the element is upgraded:
-        // the button renders from it in its constructor.
-        const tpl = document.createElement('template');
-        tpl.innerHTML = `<${FALLBACK_BUTTON_TAG}></${FALLBACK_BUTTON_TAG}>`;
-        const button = tpl.content.firstElementChild;
-        button.setAttribute('data-id', this.buttonId);
-        // Player 1's host classes, so player 1's stylesheet lays it out.
-        button.className = 'tts_play_button tts-play-button';
-        button.setAttribute('role', 'region');
-        button.setAttribute('aria-label', __('Text to speech player', 'text-to-audio'));
-
-        try { this.plyr.destroy(); } catch (e) { /* already gone */ }
-        this.wrapper.innerHTML = '';
-        this.wrapper.append(button);
-
-        if (!button.buttonId) {
-            // No text for this slot: the stand-in drew nothing.
-            button.remove();
+        const teardown = () => { try { this.plyr.destroy(); } catch (e) { /* already gone */ } this.wrapper.innerHTML = ''; };
+        if (!BrowserVoiceFallback.mountButton(this.wrapper, this.buttonId, teardown)) {
             this.mountBrowserVoice();
-            return;
         }
-        button.click();
     }
 
-    /**
-     * Last resort when player 1's bundle cannot be loaded: read with the
-     * browser-voice class already on the page, behind a plain button.
-     */
+    /** Kept for code that extends this class; see BrowserVoiceFallback.mountBrowserVoice. */
     mountBrowserVoice() {
-        if (!BrowserFallback.canSpeak() || !this.content) {
+        const teardown = () => { try { this.plyr.destroy(); } catch (e) { /* already gone */ } this.wrapper.innerHTML = ''; };
+        if (!BrowserVoiceFallback.mountBrowserVoice(this.wrapper, this.buttonId, this.content, this.TTS, teardown)) {
             this.showStatus(__('Audio is not available right now. Please try again later.', 'text-to-audio'));
-            return;
         }
-
-        try { this.plyr.destroy(); } catch (e) { /* already gone */ }
-
-        // A site that is not connected never gets here: it is served player 1
-        // from the start (TTA_Admin::serve_player_1_until_ready).
-        BrowserFallback.mount(this.wrapper, { buttonId: this.buttonId, content: this.content, TTS: this.TTS });
     }
 
-    /**
-     * Load player 1's button bundle once per page, on demand: pages whose
-     * posts already have audio never download it.
-     *
-     * @return {Promise<void>} Resolves once the stand-in element is defined.
-     */
+    /** Kept for code that extends this class; see BrowserVoiceFallback.load. */
     static loadFallbackButton() {
-        if (!AtlasVoiceMp3Player.fallbackButtonLoading) {
-            AtlasVoiceMp3Player.fallbackButtonLoading = new Promise((resolve, reject) => {
-                if (customElements.get(FALLBACK_BUTTON_TAG)) {
-                    resolve();
-                    return;
-                }
-                const src = window.ttsObj?.fallback_button_script;
-                if (!src) {
-                    reject(new Error('No fallback button script.'));
-                    return;
-                }
-                const timer = setTimeout(() => reject(new Error('Fallback button script timed out.')), FALLBACK_LOAD_TIMEOUT);
-                const script = document.createElement('script');
-                script.src = src;
-                script.async = true;
-                // Tells the bundle to register only the stand-in element.
-                script.dataset.atlasvoiceRole = 'fallback';
-                script.onload = () => customElements.whenDefined(FALLBACK_BUTTON_TAG).then(() => {
-                    clearTimeout(timer);
-                    resolve();
-                });
-                script.onerror = () => {
-                    clearTimeout(timer);
-                    reject(new Error('Fallback button script failed to load.'));
-                };
-                document.head.append(script);
-            });
-            // A failed load may succeed on the next fallback.
-            AtlasVoiceMp3Player.fallbackButtonLoading.catch(() => {
-                AtlasVoiceMp3Player.fallbackButtonLoading = null;
-            });
-        }
-        return AtlasVoiceMp3Player.fallbackButtonLoading;
+        return BrowserVoiceFallback.load();
     }
 
     /**

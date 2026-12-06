@@ -1,5 +1,6 @@
 import React from "react";
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
+import { freeMonthlyCharsText } from "./freeAllowance";
 
 import "./atlasvoice.css";
 
@@ -27,7 +28,13 @@ export default function WhatsNew({ onClose }) {
         <div className="text-secondary">
           {addonActive
             ? __("Included in your Pro licence: no monthly limit on the sites it covers.", "text-to-audio")
-            : __("100,000 characters a month free. Each post is saved as an MP3, so every visitor hears the same voice.", "text-to-audio")}
+            : freeMonthlyCharsText(tts)
+              ? sprintf(
+                  /* translators: %s: number of characters (the free monthly allowance). */
+                  __("%s characters a month free per account. Each post is saved as an MP3, so every visitor hears the same voice.", "text-to-audio"),
+                  freeMonthlyCharsText(tts)
+                )
+              : __("Free every month. Each post is saved as an MP3, so every visitor hears the same voice.", "text-to-audio")}
         </div>
         {canSetUp && (
           <a className="btn btn-sm tta-launch-btn mt-2" href="#/listening?setup=atlasvoice-tts" onClick={onClose}>

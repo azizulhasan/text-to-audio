@@ -666,8 +666,8 @@ class FirstPlayTest extends WP_UnitTestCase {
 			array(
 				'post_id'    => $this->post,
 				'user_id'    => 'another-page',
-				'title'      => 'the-old-mill',
-				'temp_title' => 'the-old-mill-1',
+				'title'      => (string) $this->post,
+				'temp_title' => $this->post . '-1',
 				'content'    => 'The old mill.',
 				'settings'   => array( 'language' => 'en' ),
 			)
@@ -697,8 +697,8 @@ class FirstPlayTest extends WP_UnitTestCase {
 			array(
 				'post_id'    => $this->post,
 				'user_id'    => 'another-page',
-				'title'      => 'the-old-mill',
-				'temp_title' => 'the-old-mill-1',
+				'title'      => (string) $this->post,
+				'temp_title' => $this->post . '-1',
 				'content'    => 'The old mill.',
 				'settings'   => array( 'language' => 'en' ),
 			)

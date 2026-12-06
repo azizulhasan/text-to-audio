@@ -367,7 +367,14 @@ class ServiceRequestsTest extends WP_UnitTestCase {
 
 		$this->assertFalse( $result['ok'] );
 		$this->assertNotEmpty( $result['code'] );
-		$this->assertSame( $before, get_option( Service::OPTION ) );
+		// Since 2.4.0 an unreachable service pauses requests for a few minutes
+		// (no retry storm); the connection itself must stay as it was.
+		$after = get_option( Service::OPTION );
+		foreach ( $before as $key => $value ) {
+			$this->assertSame( $value, $after[ $key ], $key );
+		}
+		$this->assertSame( 'service_unreachable', $after['paused_reason'] );
+		$this->assertGreaterThan( time(), $after['paused_until'] );
 	}
 
 	public function test_an_empty_audio_answer_is_not_treated_as_audio() {

@@ -27,6 +27,27 @@ class TTA_AtlasVoice_Service {
 	const MAX_BATCH_CHARS = 5000;
 
 	/**
+	 * Characters a month on the free plan, per AtlasVoice account (one email),
+	 * shared by every site connected with it. Owner decision 2026-12-04. Shown
+	 * only until the service has answered; then its own chars_limit is used.
+	 */
+	const FREE_MONTHLY_CHARS = 50000;
+
+	/**
+	 * TTS-385: answers after which the service cannot make new audio for a
+	 * while, and for how long (seconds) visitors get the fallback player before
+	 * the next try. Plan answers wait longer than a busy or unreachable service.
+	 */
+	const PAUSE_SECONDS = array(
+		'engine_not_in_plan'  => 3600,
+		'quota_exceeded'      => 3600,
+		'engine_failed'       => 300,
+		'server_busy'         => 120,
+		'synthesis_failed'    => 300,
+		'service_unreachable' => 300,
+	);
+
+	/**
 	 * Base URL of the speech service, without a trailing slash.
 	 *
 	 * @return string
@@ -128,6 +149,9 @@ class TTA_AtlasVoice_Service {
 			// The service refused the key (revoked or rejected in the dashboard):
 			// the site was disconnected and Listening says why.
 			'key_revoked' => false,
+			// TTS-385: the service cannot make new audio until this time, and why.
+			'paused_until'  => 0,
+			'paused_reason' => '',
 		) );
 	}
 
@@ -209,6 +233,94 @@ class TTA_AtlasVoice_Service {
 	 */
 	public static function note_error( $code ) {
 		self::note_key_error( (string) $code );
+		self::note_pause( (string) $code );
+	}
+
+	/**
+	 * TTS-385: another AtlasVoice engine made audio, so the service works again.
+	 */
+	public static function note_success() {
+		if ( self::get()['paused_until'] ) {
+			self::put( array( 'paused_until' => 0, 'paused_reason' => '' ) );
+		}
+	}
+
+	/**
+	 * TTS-385: why the service cannot make new audio right now, or '' when it can.
+	 * Read from saved options only (never a remote call). Posts that already
+	 * have audio keep playing it whatever this says.
+	 *
+	 * @return string approval_required|quota_exceeded|engine_not_in_plan|engine_failed|server_busy|synthesis_failed|service_unreachable, or ''.
+	 */
+	public static function pause_reason() {
+		if ( ! self::is_connected() ) {
+			return '';
+		}
+		if ( self::is_pending_approval() ) {
+			return 'approval_required';
+		}
+		if ( self::is_exhausted() ) {
+			return 'quota_exceeded';
+		}
+		$state = self::get();
+
+		return (int) $state['paused_until'] > time() ? (string) $state['paused_reason'] : '';
+	}
+
+	/**
+	 * TTS-266: can this Cloud player make audio on the plan the service last
+	 * reported? Read from saved options only (never a remote call), so visitors
+	 * get the fallback player on the first page view, not after a refusal.
+	 *
+	 * @param int $player_id
+	 * @return string '' (allowed, or the player works on every plan), engine_not_in_plan
+	 *                (the reported plan lacks it) or plan_unconfirmed (no plan reported yet).
+	 */
+	public static function plan_reason( $player_id ) {
+		/**
+		 * The plan a Cloud player needs: '' for every plan (player 3), e.g.
+		 * 'premium' for Pro's player 7.
+		 *
+		 * @param string $plan      Default ''.
+		 * @param int    $player_id
+		 */
+		$needed = (string) apply_filters( 'atlasvoice_cloud_player_plan', '', (int) $player_id );
+		if ( '' === $needed ) {
+			return '';
+		}
+
+		$plan = self::is_connected() ? (string) self::get()['plan'] : '';
+		if ( '' === $plan ) {
+			return 'plan_unconfirmed';
+		}
+
+		return $needed === $plan ? '' : 'engine_not_in_plan';
+	}
+
+	/**
+	 * When the current pause ends (a timestamp), 0 when there is none.
+	 *
+	 * @return int
+	 */
+	public static function paused_until() {
+		if ( self::is_exhausted() ) {
+			return (int) self::get()['exhausted_until'];
+		}
+
+		return '' !== self::pause_reason() ? (int) self::get()['paused_until'] : 0;
+	}
+
+	/**
+	 * @param string $code Error code from the service (or this plugin's own).
+	 */
+	private static function note_pause( $code ) {
+		if ( ! isset( self::PAUSE_SECONDS[ $code ] ) ) {
+			return;
+		}
+		self::put( array(
+			'paused_until'  => time() + (int) self::PAUSE_SECONDS[ $code ],
+			'paused_reason' => $code,
+		) );
 	}
 
 	/**
@@ -276,6 +388,27 @@ class TTA_AtlasVoice_Service {
 		}
 
 		return 'ok';
+	}
+
+	/**
+	 * The free plan's monthly characters, the one number every screen, notice
+	 * and wizard step shows: the service's own limit once it has answered
+	 * (saved usage, no remote call), otherwise FREE_MONTHLY_CHARS.
+	 *
+	 * @return int
+	 */
+	public static function free_monthly_chars() {
+		$usage = self::get()['usage'];
+		if ( self::is_connected() && is_array( $usage ) && isset( $usage['chars_limit'] ) && (int) $usage['chars_limit'] > 0 ) {
+			return (int) $usage['chars_limit'];
+		}
+
+		/**
+		 * Characters a month on AtlasVoice TTS's free plan, per account.
+		 *
+		 * @param int $chars
+		 */
+		return max( 1, (int) apply_filters( 'atlasvoice_free_monthly_chars', self::FREE_MONTHLY_CHARS ) );
 	}
 
 	/**
@@ -378,9 +511,12 @@ class TTA_AtlasVoice_Service {
 			'pending'      => self::is_pending_approval(),
 			'playerId'     => (int) get_player_id(),
 			'usage'        => self::usage_summary(),
+			'freeChars'    => self::free_monthly_chars(),
 			'cta'          => self::upgrade_cta(),
 			'seatsFull'    => (bool) self::get()['license_seats_full'],
 			'licenseNotOnSite' => self::license_not_on_site(),
+			'pausedReason' => self::pause_reason(),
+			'pausedUntil'  => self::paused_until(),
 			'termsUrl'     => 'https://atlasaidev.com/terms-and-conditions/',
 			'privacyUrl'   => 'https://atlasaidev.com/privacy-policy/',
 		);
@@ -415,7 +551,7 @@ class TTA_AtlasVoice_Service {
 	public static function public_state() {
 		$state = self::get();
 
-		return array(
+		$public = array(
 			'consent'     => (bool) $state['consent'],
 			'connected'   => self::is_connected(),
 			'keyPrefix'   => $state['key_prefix'],
@@ -426,6 +562,8 @@ class TTA_AtlasVoice_Service {
 			'pendingApproval' => (bool) $state['pending_approval'],
 			'licenseSeatsFull' => (bool) $state['license_seats_full'],
 			'licenseNotOnSite' => (bool) $state['license_not_on_site'],
+			'pausedReason' => self::pause_reason(),
+			'pausedUntil'  => self::paused_until(),
 			'keyRevoked'  => ! self::is_connected() && (bool) $state['key_revoked'],
 			'diagnostics' => self::diagnostics_offer(),
 			'serviceUrl'  => self::base_url(),
@@ -435,6 +573,15 @@ class TTA_AtlasVoice_Service {
 			'termsUrl'    => 'https://atlasaidev.com/terms-and-conditions/',
 			'privacyUrl'  => 'https://atlasaidev.com/privacy-policy/',
 		);
+
+		/**
+		 * TTS-385: what the Listening screen shows about the service. Pro adds
+		 * its fallback player choice and the "licence not linked" state.
+		 * Never put the key or the licence key in it.
+		 *
+		 * @param array $public
+		 */
+		return (array) apply_filters( 'atlasvoice_service_public_state', $public );
 	}
 
 	/**
@@ -504,12 +651,22 @@ class TTA_AtlasVoice_Service {
 			$exhausted = (int) strtotime( $usage['resets_at'] );
 		}
 
-		self::put( array(
+		$changes = array(
 			'usage'           => $usage,
 			'usage_at'        => time(),
 			'plan'            => isset( $usage['plan'] ) ? (string) $usage['plan'] : '',
 			'exhausted_until' => $exhausted,
-		) );
+		);
+
+		// TTS-385: the plan now covers what was refused, so stop the pause early.
+		$reason = (string) self::get()['paused_reason'];
+		if ( ( 'engine_not_in_plan' === $reason && 'premium' === $changes['plan'] )
+			|| ( 'quota_exceeded' === $reason && ! $exhausted ) ) {
+			$changes['paused_until']  = 0;
+			$changes['paused_reason'] = '';
+		}
+
+		self::put( $changes );
 	}
 
 	// ---------------------------------------------------------------- actions
@@ -656,6 +813,8 @@ class TTA_AtlasVoice_Service {
 			'license_seats_full' => false,
 			'license_not_on_site' => false,
 			'key_revoked'      => false,
+			'paused_until'     => 0,
+			'paused_reason'    => '',
 		) );
 	}
 
@@ -811,6 +970,7 @@ class TTA_AtlasVoice_Service {
 			// TTS-320: the service reports what it billed; keep the warnings current.
 			$billed = isset( $result['headers']['x-atlasvoice-chars'] ) ? (int) $result['headers']['x-atlasvoice-chars'] : 0;
 			self::add_usage( $billed );
+			self::note_success();
 
 			return array( 'ok' => true, 'audio' => $result['data'] );
 		}
@@ -820,6 +980,9 @@ class TTA_AtlasVoice_Service {
 		}
 
 		self::note_key_error( $result['error'] );
+		// No answer, or a server error without a code: the service is unreachable.
+		$unreachable = 0 === $result['status'] || ( $result['status'] >= 500 && '' === $result['error'] );
+		self::note_pause( $unreachable ? 'service_unreachable' : $result['error'] );
 
 		return array( 'ok' => false, 'code' => $result['error'] ? $result['error'] : 'service_unreachable' );
 	}

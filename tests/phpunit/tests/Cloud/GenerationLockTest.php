@@ -68,8 +68,9 @@ class GenerationLockTest extends WP_UnitTestCase {
 			$more + array(
 				'post_id'    => $this->post_id,
 				'user_id'    => $visitor,
-				'title'      => 'a-long-post',
-				'temp_title' => 'a-long-post-' . $number,
+				// The post id is a name the generation route accepts for this post (Text_Gate).
+				'title'      => (string) $this->post_id,
+				'temp_title' => $this->post_id . '-' . $number,
 				'content'    => 'Some words to read aloud.',
 				'settings'   => array( 'language' => 'en' ),
 			)

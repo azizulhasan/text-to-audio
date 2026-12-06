@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "react-bootstrap";
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 
-import AtlasVoiceTTSSettings from "../listening/tts-providers/AtlasVoiceTTSSettings";
+import AtlasVoiceTTSSettings, { call as callAtlasVoiceService } from "../listening/tts-providers/AtlasVoiceTTSSettings";
 import { pickAtlasVoiceLanguage } from "../listening/gttsLanguages";
 import { postWithoutImage } from "../../context/utilities";
+import { freeMonthlyCharsText } from "./freeAllowance";
+import { atlasVoiceTtsOfferAction } from "./atlasvoiceTtsOfferAction";
+import { proUrl } from "../../../proUrl";
 
 import "./atlasvoice.css";
 
@@ -23,6 +26,15 @@ export default function AtlasVoiceTtsOffer({ customizationSettings, listeningSet
   const [open, setOpen] = useState(openOnLoad);
   const [switching, setSwitching] = useState(false);
   const [error, setError] = useState("");
+  // TTS-266: a site that is already connected only needs its player switched;
+  // switching used to wait for a new connect, so the button did nothing there.
+  const [serviceState, setServiceState] = useState(null);
+
+  useEffect(() => {
+    callAtlasVoiceService("GET")
+      .then((res) => setServiceState(res?.data || null))
+      .catch(() => setServiceState(null));
+  }, []);
 
   const switchPlayer = async () => {
     setSwitching(true);
@@ -57,6 +69,14 @@ export default function AtlasVoiceTtsOffer({ customizationSettings, listeningSet
     }
   };
 
+  const startSwitch = () => {
+    if (atlasVoiceTtsOfferAction(serviceState) === "switch") {
+      switchPlayer();
+      return;
+    }
+    setOpen(true);
+  };
+
   if (open) {
     return (
       <div className="mb-3">
@@ -66,6 +86,11 @@ export default function AtlasVoiceTtsOffer({ customizationSettings, listeningSet
           onConnected={switchPlayer}
           showLanguage={false}
         />
+        {atlasVoiceTtsOfferAction(serviceState) === "switch" && !switching && (
+          <Button className="tta-launch-btn mb-2" type="button" onClick={switchPlayer}>
+            {__("Use AtlasVoice TTS", "text-to-audio")}
+          </Button>
+        )}
         {switching && <p className="small text-secondary">{__("Switching your player to AtlasVoice TTS…", "text-to-audio")}</p>}
         {error && <p className="small text-danger">{error}</p>}
         <Button variant="link" className="p-0 small" type="button" onClick={() => setOpen(false)} disabled={switching}>
@@ -80,16 +105,31 @@ export default function AtlasVoiceTtsOffer({ customizationSettings, listeningSet
       <span className="tta-launch-chip">{__("NEW · FREE", "text-to-audio")}</span>
       <h3 className="tta_voice_card_title mt-2">{__("AtlasVoice TTS", "text-to-audio")}</h3>
       <p className="small mb-3">
-        {__("Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free for 100,000 characters a month.", "text-to-audio")}
+        {freeMonthlyCharsText()
+          ? sprintf(
+              /* translators: %s: number of characters (the free monthly allowance). */
+              __("Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free for %s characters a month per account.", "text-to-audio"),
+              freeMonthlyCharsText()
+            )
+          : __("Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free every month.", "text-to-audio")}
       </p>
       <div className="d-flex flex-wrap gap-2">
-        <Button className="tta-launch-btn" type="button" onClick={() => setOpen(true)}>
+        <Button className="tta-launch-btn" type="button" onClick={startSwitch} disabled={switching}>
           {__("Switch to AtlasVoice TTS", "text-to-audio")}
         </Button>
-        <a className="btn tta-launch-btn tta-outline-btn" href="#/?hear=atlasvoice-tts">
+        {/* TTS-266: the live demo on our site works in every state; the Settings sample did not. */}
+        <a
+          className="btn tta-launch-btn tta-outline-btn"
+          href={proUrl("listening_atlasvoice_tts_offer", "demo")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {__("Hear it first", "text-to-audio")}
+          <span className="visually-hidden"> {__("(opens in a new tab)", "text-to-audio")}</span>
         </a>
       </div>
+      {switching && <p className="small text-secondary mt-2 mb-0">{__("Switching your player to AtlasVoice TTS…", "text-to-audio")}</p>}
+      {error && <p className="small text-danger mt-2 mb-0">{error}</p>}
     </div>
   );
 }
