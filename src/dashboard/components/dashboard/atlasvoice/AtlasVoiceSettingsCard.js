@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { __, sprintf } from "@wordpress/i18n";
 
 import AtlasVoiceUsage from "./AtlasVoiceUsage";
+import { call as callService } from "../listening/tts-providers/AtlasVoiceTTSSettings";
+import { settingsCardState } from "./settingsCardState";
 import { freeMonthlyCharsText } from "./freeAllowance";
 import { proUrl } from "../../../proUrl";
 
@@ -26,7 +28,7 @@ function isHidden() {
  * Reads window.tta_obj.atlasvoiceTts (saved options; no call to the service).
  */
 export default function AtlasVoiceSettingsCard() {
-  const data = window.tta_obj?.atlasvoiceTts || null;
+  const [data, setData] = useState(window.tta_obj?.atlasvoiceTts || null);
   const addonActive = !!window.tta_obj?.is_atlasvoice_addon_functional;
   const location = useLocation();
   const hearRequested = new URLSearchParams(location.search).get("hear") === "atlasvoice-tts";
@@ -36,6 +38,33 @@ export default function AtlasVoiceSettingsCard() {
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => () => window.speechSynthesis && window.speechSynthesis.cancel(), []);
+
+  // TTS-394: the page-load data may be older than the owner's email
+  // confirmation, so a waiting site asks the service once.
+  const waiting = !!data?.pending;
+  useEffect(() => {
+    if (!waiting) {
+      return undefined;
+    }
+    let active = true;
+    callService("GET")
+      .then((json) => {
+        if (!active || !json || !json.status) {
+          return;
+        }
+        const fresh = settingsCardState(window.tta_obj?.atlasvoiceTts || data, json.data);
+        if (window.tta_obj) {
+          window.tta_obj.atlasvoiceTts = fresh;
+        }
+        setData(fresh);
+      })
+      .catch(() => {
+        // Offline or the service is down: keep showing what the page loaded with.
+      });
+    return () => {
+      active = false;
+    };
+  }, [waiting]);
 
   if (!data) {
     return null;

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { __ } from '@wordpress/i18n';
 import { getDemoText } from '../demoTexts';
 import { proUrl } from '../../proUrl';
+import { chosenEngine } from '../chosenEngine';
 
 const wizardData = window.ttsWizardData || {};
 
@@ -32,7 +33,14 @@ const StepCustomize = ({ data, onChange, listening = {} }) => {
     // Click the live-preview button to hear the sample with the voice,
     // language, pitch, rate, and volume chosen on Step 2 (Choose Voice).
     // Mirrors StepHearDifference.playBrowserVoice.
+    // TTS-394: only the browser voice can be spoken here. With AtlasVoice TTS
+    // or a Pro engine the button shows its look only, and says why.
+    const isBrowser = chosenEngine(listening, wizardData.voice_options).kind === 'browser';
+
     const playPreview = () => {
+        if (!isBrowser) {
+            return;
+        }
         if (isPlaying) {
             window.speechSynthesis.cancel();
             setIsPlaying(false);
@@ -301,6 +309,7 @@ const StepCustomize = ({ data, onChange, listening = {} }) => {
                 <div
                     style={styles.previewButton}
                     onClick={playPreview}
+                    aria-disabled={!isBrowser}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') playPreview(); }}
@@ -308,7 +317,11 @@ const StepCustomize = ({ data, onChange, listening = {} }) => {
                     <span style={styles.playIcon}>{isPlaying ? '\u25A0' : '\u25B6'}</span>
                     {__('Listen', 'text-to-audio')}
                 </div>
-                <p style={styles.previewText}>{previewText}</p>
+                <p style={styles.previewText}>
+                    {isBrowser
+                        ? previewText
+                        : __('Visitors hear the voice you picked in step 2. Its audio is made for each post and saved.', 'text-to-audio')}
+                </p>
             </div>
 
             {/* Info text */}
