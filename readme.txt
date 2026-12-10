@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -391,6 +391,11 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.1 ( 10 Dec 2026 ) =
+Fixed : The setup wizard now shows the voice you picked. After choosing AtlasVoice TTS, the next steps no longer say "Browser TTS" or play the browser voice.
+Fixed : The Settings screen no longer keeps saying "Waiting for your email" after you have confirmed the email.
+
+
 = 2.4.0 ( 5 Dec 2026 ) =
 Added : AtlasVoice TTS, a natural voice for your posts. Every visitor hears the same voice on every browser and device, and the audio is saved as an MP3. New AtlasVoice accounts get 50,000 free characters a month; accounts created before this release keep 100,000. All sites connected with the same email share the allowance. Connecting asks for your email and your consent.
 Added : The first time a post is played, the audio starts within a few seconds while the rest is prepared.
@@ -606,6 +611,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.1 =
+Fixes the setup wizard showing the browser voice after AtlasVoice TTS was chosen, and a "Waiting for your email" note that stayed after you confirmed. If you use AtlasVoice Pro, update it to 3.5.1 as well.
 
 = 2.4.0 =
 Adds AtlasVoice TTS, a free natural voice saved as MP3, a Versions screen to roll back, and the browser voice as a stand-in when audio cannot be made. If you use AtlasVoice Pro, update it to 3.5.0 as well.
