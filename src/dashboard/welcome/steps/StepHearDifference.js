@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { __ } from '@wordpress/i18n';
 import { getDemoText } from '../demoTexts';
 import { proUrl } from '../../proUrl';
+import { chosenEngine } from '../chosenEngine';
 
 const wizardData = window.ttsWizardData || {};
 
@@ -77,22 +78,36 @@ const StepHearDifference = ({ listening }) => {
         ? listening.voice.replace(/^Google\s+/i, '').replace(/^Microsoft\s+/i, '')
         : __('Default', 'text-to-audio');
 
+    // TTS-394: show the engine picked in step 2. Only the browser voice can be
+    // played here; AtlasVoice TTS and Pro engines are heard on the demo page.
+    const chosen = chosenEngine(listening, wizardData.voice_options);
+    const isBrowser = chosen.kind === 'browser';
+    const engineName = chosen.kind === 'tts'
+        ? __('AtlasVoice TTS', 'text-to-audio')
+        : chosen.kind === 'pro' ? chosen.option.title : voiceDisplayName;
+    const engineDetail = chosen.kind === 'tts'
+        ? (listening.ttsLang || listening.lang || '') + ' · ' + __('Natural voice, saved as MP3', 'text-to-audio')
+        : chosen.kind === 'pro' ? __('Pro voice', 'text-to-audio') : __('Browser TTS', 'text-to-audio');
+    const playCurrentVoice = isBrowser ? playBrowserVoice : playProVoice;
+
     return (
         <div>
             <h2 style={styles.heading}>
                 {__('Hear the Difference', 'text-to-audio')}
             </h2>
             <p style={styles.description}>
-                {__('Compare your free browser voice with Pro AI voices. Same text, dramatically different quality.', 'text-to-audio')}
+                {isBrowser
+                    ? __('Compare your free browser voice with Pro AI voices. Same text, dramatically different quality.', 'text-to-audio')
+                    : __('This is the voice your visitors will hear. Compare it with the Pro AI voices on our demo page.', 'text-to-audio')}
             </p>
 
             {/* Your Current Voice */}
             <div
                 style={styles.freeCard}
-                onClick={playBrowserVoice}
+                onClick={playCurrentVoice}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') playBrowserVoice(); }}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') playCurrentVoice(); }}
             >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -104,12 +119,17 @@ const StepHearDifference = ({ listening }) => {
                                 {__('Your Current Voice', 'text-to-audio')}
                             </div>
                             <div style={{ fontSize: '13px', color: '#50575e', marginTop: '2px' }}>
-                                {voiceDisplayName} &middot; {__('Browser TTS', 'text-to-audio')}
+                                {engineName} &middot; {engineDetail}
                             </div>
+                            {!isBrowser && (
+                                <div style={{ fontSize: '12px', color: '#646970', marginTop: '2px' }}>
+                                    {__('Opens our demo page in a new tab', 'text-to-audio')}
+                                </div>
+                            )}
                         </div>
                     </div>
                     <span style={styles.freeBadge}>
-                        {__('FREE', 'text-to-audio')}
+                        {chosen.kind === 'pro' ? __('PRO', 'text-to-audio') : __('FREE', 'text-to-audio')}
                     </span>
                 </div>
             </div>
