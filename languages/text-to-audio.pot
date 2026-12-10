@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Text To Speech TTS Accessibility 2.4.0\n"
+"Project-Id-Version: Text To Speech TTS Accessibility 2.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/text-to-audio-TTS-347\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T01:10:47+00:00\n"
+"POT-Creation-Date: 2026-12-10T15:55:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: text-to-audio\n"
@@ -403,8 +403,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-aliases.b583dda08b08a074.chunk.js:2
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/index.js:10
 #: src/admin-app/src/shell/Rail.js:144
 #: src/dashboard/components/dashboard/aliases/Aliases.js:210
@@ -453,8 +453,8 @@ msgstr ""
 #: admin/TTA_Dashboard_Widget.php:220
 #: includes/TTA_Helper.php:1804
 #: includes/TTA_Notices.php:853
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:87
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:116
 msgid "See usage and options"
 msgstr ""
 
@@ -2352,7 +2352,7 @@ msgstr ""
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
 #: admin/js/build/chunks/tab-compatibility.b4bc3223c1141eb2.chunk.js:2
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: build/admin-app/index.js:1
 #: build/admin-app/screen-voice-pronunciation.js:2
 #: src/admin-app/src/screens/VoicePronunciation.js:111
@@ -3302,7 +3302,7 @@ msgstr ""
 #: src/admin-app/src/screens/VoicePronunciation.js:177
 #: src/admin-app/src/screens/VoicePronunciation.js:523
 #: src/dashboard/components/dashboard/aliases/Aliases.js:234
-#: src/dashboard/welcome/steps/StepCustomize.js:309
+#: src/dashboard/welcome/steps/StepCustomize.js:318
 msgid "Listen"
 msgstr ""
 
@@ -3342,12 +3342,12 @@ msgstr ""
 #: includes/helpers.php:802
 #: includes/helpers.php:1226
 #: includes/TTA_Activator.php:229
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-player-words.js:2
 #: build/admin-app/screen-setup.js:4
 #: src/admin-app/src/screens/PlayerWords.js:70
 #: src/admin-app/src/screens/Setup.js:194
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:131
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:160
 msgid "Stop"
 msgstr ""
 
@@ -4142,17 +4142,18 @@ msgstr ""
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: src/dashboard/components/dashboard/customize/Customize.js:634
 #: src/dashboard/components/dashboard/customize/design/ButtonStateEditor.js:9
-#: src/dashboard/welcome/steps/StepHearDifference.js:78
+#: src/dashboard/welcome/steps/StepHearDifference.js:79
 msgid "Default"
 msgstr ""
 
 #: includes/TTA_Helper.php:1354
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:73
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:85
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:102
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:114
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:106
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:137
+#: src/dashboard/welcome/steps/StepHearDifference.js:86
 msgid "AtlasVoice TTS"
 msgstr ""
 
@@ -4278,7 +4279,7 @@ msgstr ""
 #: admin/js/build/chunks/tab-compatibility.b4bc3223c1141eb2.chunk.js:2
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/compatibility/Compatibility.js:243
 #: src/dashboard/components/dashboard/customize/button/TTSCustomizationButton.js:76
 #: src/dashboard/components/dashboard/customize/Customize.js:743
@@ -4435,8 +4436,8 @@ msgid "Your visitors hear their own device’s voice, so it sounds different in 
 msgstr ""
 
 #: includes/TTA_Notices.php:306
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:121
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:150
 msgid "Set up AtlasVoice TTS"
 msgstr ""
 
@@ -4536,8 +4537,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/AtlasMcpCard.js:32
 msgid "Learn more"
 msgstr ""
@@ -5047,7 +5048,8 @@ msgid "what we collect"
 msgstr ""
 
 #: libs/AtlasAiDev/Insights.php:478
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:203
 msgid "No sensitive data is tracked."
 msgstr ""
@@ -5228,7 +5230,7 @@ msgstr ""
 
 #: admin/js/atlas-plugins.js:291
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-account-plans.js:5
 #: src/admin-app/src/screens/AccountPlans.js:274
 #: src/dashboard/components/dashboard/analitics/ExportSection.js:263
@@ -5358,8 +5360,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: build/blocks/blocks.js:1
 #: src/dashboard/components/dashboard/customize/design/TTSButtonDesign.js:25
-#: src/dashboard/welcome/steps/StepCustomize.js:216
-#: src/dashboard/welcome/steps/StepCustomize.js:226
+#: src/dashboard/welcome/steps/StepCustomize.js:224
+#: src/dashboard/welcome/steps/StepCustomize.js:234
 msgid "Background Color"
 msgstr ""
 
@@ -5367,8 +5369,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: build/blocks/blocks.js:1
 #: src/dashboard/components/dashboard/customize/design/TTSButtonDesign.js:45
-#: src/dashboard/welcome/steps/StepCustomize.js:237
-#: src/dashboard/welcome/steps/StepCustomize.js:247
+#: src/dashboard/welcome/steps/StepCustomize.js:245
+#: src/dashboard/welcome/steps/StepCustomize.js:255
 msgid "Text Color"
 msgstr ""
 
@@ -5544,7 +5546,7 @@ msgstr ""
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/aliases/Aliases.js:272
 #: src/dashboard/components/dashboard/analitics/Analitics.js:1133
 #: src/dashboard/components/dashboard/analitics/ExportSection.js:276
@@ -5562,8 +5564,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/AtlasMcpCard.js:18
 #: src/dashboard/welcome/AtlasMcpWizardCard.js:84
 msgid "Activate AtlasMCP"
@@ -5576,8 +5578,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/AtlasMcpCard.js:18
 #: src/dashboard/welcome/AtlasMcpWizardCard.js:84
 msgid "Install AtlasMCP"
@@ -5590,8 +5592,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/AtlasMcpCard.js:22
 #: src/dashboard/welcome/AtlasMcpWizardCard.js:78
 msgid "Free plugin · AtlasMCP"
@@ -5604,8 +5606,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/AtlasMcpCard.js:23
 #: src/dashboard/welcome/AtlasMcpWizardCard.js:79
 msgid "Run your site from Claude, ChatGPT and more"
@@ -5618,8 +5620,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/AtlasMcpCard.js:24
 #: src/dashboard/welcome/AtlasMcpWizardCard.js:80
 msgid "Posts, WooCommerce, media and SEO, by chat."
@@ -5632,8 +5634,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/UpgradeToPro.js:268
 msgid "See AtlasVoice Pro in action"
 msgstr ""
@@ -5645,8 +5647,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/UpgradeToPro.js:272
 msgid "Hear 200+ AI voices, MP3 players, and bulk generation on a live page — no install needed."
 msgstr ""
@@ -5658,8 +5660,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/UpgradeToPro.js:276
 msgid "Watch the live demo"
 msgstr ""
@@ -5671,8 +5673,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/UpgradeToPro.js:287
 msgid "Read Documentation"
 msgstr ""
@@ -5684,8 +5686,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-docs.c172382fd7ef1ea3.chunk.js:2
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
 #: admin/js/build/chunks/tab-integrations.f16f792dcf39da85.chunk.js:2
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/UpgradeToPro.js:997
 msgid "Try the live demo"
 msgstr ""
@@ -6494,14 +6496,14 @@ msgstr ""
 
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/context/MultiSelect.js:20
 msgid "Showing button to multiple post is not supported in free version."
 msgstr ""
 
 #: admin/js/build/chunks/tab-analytics.fa85c53b7fe7f641.chunk.js:2
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/context/MultiSelect.js:394
 msgid "Select Items..."
 msgstr ""
@@ -6961,8 +6963,8 @@ msgstr ""
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: src/dashboard/components/dashboard/customize/design/TTSButtonDesign.js:203
 #: src/dashboard/components/dashboard/customize/design/TTSButtonDesign.js:212
-#: src/dashboard/welcome/steps/StepCustomize.js:256
-#: src/dashboard/welcome/steps/StepCustomize.js:266
+#: src/dashboard/welcome/steps/StepCustomize.js:264
+#: src/dashboard/welcome/steps/StepCustomize.js:274
 msgid "Border Color"
 msgstr ""
 
@@ -6979,8 +6981,8 @@ msgstr ""
 
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
 #: src/dashboard/components/dashboard/customize/design/TTSButtonDesign.js:251
-#: src/dashboard/welcome/steps/StepCustomize.js:278
-#: src/dashboard/welcome/steps/StepCustomize.js:290
+#: src/dashboard/welcome/steps/StepCustomize.js:286
+#: src/dashboard/welcome/steps/StepCustomize.js:298
 msgid "Border Radius"
 msgstr ""
 
@@ -7044,7 +7046,7 @@ msgid "Customize the player & design to match your brand and preferences."
 msgstr ""
 
 #: admin/js/build/chunks/tab-customize.820d812c8e2517fe.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/customize/Customize.js:696
 #: src/dashboard/components/dashboard/settings/Settings.js:275
 msgid "Preview on Your Site"
@@ -7363,13 +7365,13 @@ msgid "Allow it only for a specific post type:"
 msgstr ""
 
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/SettingsPrimitives.js:49
 msgid "Help information about this setting"
 msgstr ""
 
 #: admin/js/build/chunks/tab-highlight.6adc753be5840813.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/SettingsPrimitives.js:64
 msgid "Read the full documentation"
 msgstr ""
@@ -7592,168 +7594,259 @@ msgstr ""
 msgid "Google Cloud TTS, ChatGPT, and ElevenLabs integrations are available in AtlasVoice Pro. The free plugin uses your browser's built-in voices."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:42
 msgid "Premium: no monthly limit on this site."
 msgstr ""
 
 #. translators: %d: share of the monthly allowance used, e.g. 82.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:68
 #, js-format
 msgid "%d%% used."
 msgstr ""
 
 #. translators: %s: date the allowance is expected to run out.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:75
 #, js-format
 msgid "At this pace it runs out around %s."
 msgstr ""
 
 #. translators: %s: date the allowance resets.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:80
 #, js-format
 msgid "On track to last until %s."
 msgstr ""
 
 #. translators: %s: characters left this month.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:94
 #, js-format
 msgid "Only %s characters left this month."
 msgstr ""
 
 #. translators: %s: date the allowance is expected to run out.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:101
 #, js-format
 msgid "At this pace they run out around %s."
 msgstr ""
 
 #. translators: %s: date the allowance resets.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:109
 #, js-format
 msgid "After that, new and edited posts are read by the browser voice until %s. Posts that already have audio keep playing."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:120
 msgid "This month’s allowance is used up."
 msgstr ""
 
 #. translators: %s: date the allowance resets.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:123
 #, js-format
 msgid "New and edited posts are read by the browser voice until %s. Posts that already have audio keep playing."
 msgstr ""
 
 #. translators: 1: characters used, 2: monthly allowance.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:138
 #, js-format
 msgid "%1$s of %2$s characters used this month"
 msgstr ""
 
 #. translators: %s: date the allowance resets.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:147
 #, js-format
 msgid "Resets %s"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:159
 msgid "Monthly allowance used"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:166
 msgid "Characters are counted once, when a post’s audio is made. Replays are free."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:174
 msgid "What happens when the allowance runs out?"
 msgstr ""
 
 #. translators: %s: date the allowance resets.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceUsage.js:178
 #, js-format
 msgid "Posts that already have audio keep playing. New and edited posts are read by the browser voice until %s, then get natural audio again. Nothing is deleted."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:314
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:20
 msgid "Voice Language"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:37
 msgid "Default Listening Language"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:50
 msgid "Voice to speak"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:58
 msgid "Default Listening Voice"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:73
 msgid "Hear 200+ Pro AI voices live"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:85
 msgid "Voice Speed"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:126
 msgid "Voice Volume"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:167
 msgid "Voice Pitch"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js:203
 msgid "Default Listening Pitch"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:67
+msgid "Connected, but the player could not be switched. Choose AtlasVoice TTS in Customization."
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:91
+msgid "Use AtlasVoice TTS"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:94
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:131
+msgid "Switching your player to AtlasVoice TTS…"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:97
+msgid "Keep the browser voice"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:105
+msgid "NEW · FREE"
+msgstr ""
+
+#. translators: %s: number of characters (the free monthly allowance).
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:111
+#, js-format
+msgid "Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free for %s characters a month per account."
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:114
+msgid "Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free every month."
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:118
+msgid "Switch to AtlasVoice TTS"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:127
+msgid "Hear it first"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:128
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:173
+msgid "Listening Preferences"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:175
+msgid "Set your listening preferences with different voices and languages."
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:152
+msgid "Listening settings saved. Now all setup done. Enjoy"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:204
+msgid "More voices? AtlasVoice Pro includes the AtlasVoice Cloud premium voices. It can also connect your own Google Cloud, ElevenLabs or OpenAI account; those companies bill you directly for what you use, and AtlasVoice charges nothing extra for them."
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:206
+msgid "See AtlasVoice Pro"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:220
+msgid "Multilingual Voice Mapping — Pro Feature"
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: src/dashboard/components/dashboard/listening/Listening.js:226
+msgid "We detected an active translation plugin. Mapping a voice and language to each translated language is available in AtlasVoice Pro."
+msgstr ""
+
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:50
 msgid "Could not load the AtlasVoice TTS status."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:92
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:95
 #: src/dashboard/welcome/WelcomeWizard.js:272
@@ -7761,70 +7854,83 @@ msgstr ""
 msgid "Could not connect. Please try again."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:112
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:115
 msgid "Could not move the site. Please try again."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:9
 #: src/admin-app/src/screens/VoiceVoice.js:548
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:143
 msgid "This site was disconnected."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:144
 msgid "Its key was revoked in your AtlasVoice dashboard, so posts are read by the browser voice. Press Connect below to get a new key."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:151
 msgid "Reads your posts with a natural Google voice and saves each post's audio as an MP3 on your site, so every phone and browser plays the same audio."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:154
 msgid "The first time someone plays a post, its text and your site address are sent to the AtlasVoice service to make the audio. The free plan includes a monthly allowance."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:158
 msgid "Your content stays yours"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:160
 msgid "We never store your post text. It is used once, to create the audio, and then discarded."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:161
 msgid "We never sell it, reuse it or use it to train AI. It goes only to Google's voice engine, to be read aloud."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:162
 msgid "The MP3 is saved on your own site. Our temporary copy is deleted within minutes."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:163
 msgid "We keep only what the service needs: your site address, the email below, and usage records (characters, language and post ID, never the text)."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:168
 msgid "Email for service notices"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:179
 msgid "I agree to send post text to the AtlasVoice service to create audio."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/VoiceVoice.js:183
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:180
@@ -7832,7 +7938,8 @@ msgstr ""
 msgid "Terms"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/index.js:1
 #: src/admin-app/src/routes.js:102
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:182
@@ -7840,74 +7947,87 @@ msgstr ""
 msgid "Privacy"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:193
 msgid "Help improve AtlasVoice by sharing non-sensitive diagnostic data and usage information (optional). You can turn this off at any time."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:196
 msgid "Hide what we collect"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:196
 msgid "What we collect"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:210
 #: src/dashboard/welcome/WelcomeWizard.js:316
 msgid "Connecting…"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/VoiceVoice.js:169
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:210
 msgid "Connect"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:218
 msgid "One step left: approve this site from your email."
 msgstr ""
 
 #. translators: 1: email address of the AtlasVoice account, 2: email subject.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:223
 #, js-format
 msgid "Open the inbox of %1$s and find the email “%2$s” (check spam too)."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:225
 msgid "Approve a new site for your AtlasVoice account"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:228
 msgid "Click Approve in that email."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:229
 msgid "Come back here and reload this page."
 msgstr ""
 
 #. translators: %s: email address of the AtlasVoice account.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:234
 #, js-format
 msgid "Why: %s already has an AtlasVoice account, so its owner must allow each new site. Until then, posts are read by the browser voice."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:239
 msgid "You can also approve it in your AtlasVoice dashboard, under Projects."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-account-usage.js:4
 #: build/admin-app/screen-voice-voice.js:6
 #: src/admin-app/src/screens/AccountUsage.js:152
@@ -7916,7 +8036,8 @@ msgstr ""
 msgid "Waiting for approval"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-account-usage.js:4
 #: build/admin-app/screen-voice-providers.js:2
 #: build/admin-app/screen-voice-voice.js:3
@@ -7930,59 +8051,70 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:252
 msgid "Premium plan"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:252
 msgid "Free plan"
 msgstr ""
 
 #. translators: %s: start of the site key.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:253
 #, js-format
 msgid "Key %s…"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:257
 msgid "Your AtlasVoice Pro licence is already used on all the sites it covers, so this site stays on the Free allowance."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:258
 msgid "Remove the licence from another site, or upgrade to a licence with more sites. This site becomes Premium within an hour of a seat being free."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:260
 msgid "Manage your sites"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:262
 msgid "Upgrade the licence"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:268
 msgid "Your AtlasVoice Pro licence isn’t activated on this site yet."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:269
 msgid "Until it is, this site uses the Free allowance. Activate the licence on this site under AtlasVoice → Account; the site becomes Premium right after. Local sites and common staging addresses (like staging.yoursite.com) don’t use up a site on your licence."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:272
 msgid "Activate the licence on this site"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:6
 #: build/admin-app/screen-voice-voice.js:13
 #: src/admin-app/src/screens/VoiceVoice.js:264
@@ -7992,37 +8124,43 @@ msgid "Disconnect"
 msgstr ""
 
 #. translators: %s: masked email of the account that registered this site, e.g. a•••@gmail.com.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:290
 #, js-format
 msgid "This site is already connected to another AtlasVoice account (%s)."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:293
 msgid "This site is already connected to another AtlasVoice account."
 msgstr ""
 
 #. translators: %s: the email address entered above.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:298
 #, js-format
 msgid "If you run this site, you can move it to %s. We confirm you control the site with a one-time check; its old key stops working and the old address is told."
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:303
 msgid "Checking the site…"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:10
 #: src/admin-app/src/screens/VoiceVoice.js:630
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:303
 msgid "Move this site to my email"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:3
 #: build/admin-app/screen-voice-voice.js:4
 #: src/admin-app/src/screens/VoiceChoice.js:335
@@ -8032,7 +8170,8 @@ msgid "Choose a language"
 msgstr ""
 
 #. translators: %s: a language code.
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: build/admin-app/screen-voice-voice.js:4
 #: src/admin-app/src/screens/VoiceChoice.js:494
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:328
@@ -8040,97 +8179,10 @@ msgstr ""
 msgid "%s (not offered any more)"
 msgstr ""
 
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
+#: admin/js/build/chunks/tab-listening.03e626ac86dbf435.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/listening/tts-providers/AtlasVoiceTTSSettings.js:338
 msgid "Posts are read in this language."
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:67
-msgid "Connected, but the player could not be switched. Choose AtlasVoice TTS in Customization."
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:91
-msgid "Use AtlasVoice TTS"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:94
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:131
-msgid "Switching your player to AtlasVoice TTS…"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:97
-msgid "Keep the browser voice"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:105
-msgid "NEW · FREE"
-msgstr ""
-
-#. translators: %s: number of characters (the free monthly allowance).
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:111
-#, js-format
-msgid "Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free for %s characters a month per account."
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:114
-msgid "Your visitors hear their own device’s voice. It changes between Chrome, Safari and Android, and some languages have no voice at all. AtlasVoice TTS reads every post in one natural voice, free every month."
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:118
-msgid "Switch to AtlasVoice TTS"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:127
-msgid "Hear it first"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceTtsOffer.js:128
-msgid "(opens in a new tab)"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:173
-msgid "Listening Preferences"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:175
-msgid "Set your listening preferences with different voices and languages."
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:152
-msgid "Listening settings saved. Now all setup done. Enjoy"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:204
-msgid "More voices? AtlasVoice Pro includes the AtlasVoice Cloud premium voices. It can also connect your own Google Cloud, ElevenLabs or OpenAI account; those companies bill you directly for what you use, and AtlasVoice charges nothing extra for them."
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:206
-msgid "See AtlasVoice Pro"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:220
-msgid "Multilingual Voice Mapping — Pro Feature"
-msgstr ""
-
-#: admin/js/build/chunks/tab-listening.d731996e1fdc7bc3.chunk.js:2
-#: src/dashboard/components/dashboard/listening/Listening.js:226
-msgid "We detected an active translation plugin. Mapping a voice and language to each translated language is available in AtlasVoice Pro."
 msgstr ""
 
 #: admin/js/build/chunks/tab-maintenance.78db74f68c2aa42d.chunk.js:2
@@ -8454,501 +8506,501 @@ msgstr ""
 msgid "See Pro plans"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/LegacyExtractionSettings.js:81
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:44
 #: src/dashboard/css-selectors/CSSSelectorsForPosts.js:248
 msgid "Include Content By CSS Selectors"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:45
 msgid "e.g. div.entry-content (multi-line allowed)"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/LegacyExtractionSettings.js:139
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:50
 #: src/dashboard/css-selectors/CSSSelectorsForPosts.js:257
 msgid "Exclude Content By CSS Selectors"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:51
 msgid "e.g. .share-bar, .related-posts"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/LegacyExtractionSettings.js:200
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:56
 #: src/dashboard/css-selectors/CSSSelectorsForPosts.js:266
 msgid "Exclude HTML Tags To Speak"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:57
 msgid "Pipe-separated. e.g. blockquote|figure"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/LegacyExtractionSettings.js:258
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:62
 #: src/dashboard/css-selectors/CSSSelectorsForPosts.js:275
 msgid "Exclude Texts To Speak"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:63
 msgid "Pipe-separated. e.g. Read more...|Advertisement"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:103
 msgid "Could not find a post matching that ID or slug."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:112
 msgid "No published post available to launch the picker on."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:136
 msgid "Picker launch failed."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:144
 #: src/dashboard/welcome/steps/StepContentCheck.js:121
 msgid "Opening…"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:144
 #: src/dashboard/css-selectors/CSSSelectorsForPosts.js:356
 msgid "Pick Visually"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:157
 msgid "Excludes are a Pro feature"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:159
 msgid "On Free you can set the Include Content By CSS Selectors rule below. Excluding content by CSS selectors, HTML tags, or text — plus per-post and per-post-type targeting — are AtlasVoice Pro features."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:182
 msgid "Pro feature — value won't be saved on Free. Upgrade to enable."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:227
 msgid "Pick visually for the global rule"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:228
 msgid "Pick visually for this post type"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:284
 msgid "Global"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:285
 msgid "Post type:"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:303
 msgid "Manual post (optional)"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/ScopeAccordion.js:308
 msgid "Slug or post ID — leave blank to use a sample"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:75
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:104
 msgid "Waiting for your email"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:76
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:105
 msgid "Confirm the link we sent you. Visitors keep the browser voice until then."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:100
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:129
 msgid "NEW"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:102
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:131
 msgid "Hide"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:105
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:134
 msgid "A natural voice for your posts, free"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:107
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:136
 msgid "One voice for every visitor, instead of whatever their device has"
 msgstr ""
 
 #. translators: %s: number of characters (the free monthly allowance).
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:112
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:141
 #, js-format
 msgid "%s characters a month free per account, shared by all sites connected with the same email; audio is saved, so replays cost nothing"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:115
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:144
 msgid "Free every month; audio is saved, so replays cost nothing"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:117
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:146
 msgid "Works in every browser, even where the device has no voice for your language"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:124
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:153
 msgid "Hide the comparison"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:124
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:153
 msgid "Hear the difference"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:63
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:92
 msgid "This is how your posts sound today: the voice your visitor's device has."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:131
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:160
 msgid "Play your browser voice"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:133
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:162
 msgid "What visitors hear today."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
-#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:137
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
+#: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:166
 msgid "Hear natural voices on our live demo page"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:260
 msgid "Configure Settings"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:263
 msgid "Configure text-to-speech player behavior and content selection"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:283
 msgid "Run Setup Wizard"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:212
 msgid "All cache deleted"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:221
 msgid "Successfully Saved. Now go to the \"Customization\" menu."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:229
 msgid "Some Pro-only fields were skipped — upgrade to enable them."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:293
 msgid "Add Button or Player Automatically"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:296
 msgid "The \"Add Button or Player Automatically\" feature allows AtlasVoice to automatically insert a play button or audio player into your posts or pages — without needing any manual setup."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:310
 msgid "Continue Reading After Switching To Another Tab"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:312
 msgid "When enabled, text-to-speech will continue playing even if you navigate away from the current tab"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:328
 msgid "Stop Auto Play After Switching To TTS Tab"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:330
 msgid "Automatically pause playback when switching back to the TTS tab from another tab"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:350
 msgid "When Scroll Down Stop Floating Player"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:352
 msgid "Turn this on to keep the player in place instead of floating it when readers scroll past. Applies to the Bottom positions in Customization."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:368
 msgid "Apply number format"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:370
 msgid "Convert numbers to spoken words (e.g., '123' becomes 'one hundred twenty-three')"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:383
 #: src/dashboard/components/dashboard/settings/Settings.js:385
 msgid "Read Content From Dom"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:400
 msgid "Add Post Title To Read"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:402
 msgid "Include the post title in the audio playback before reading the main content"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:416
 msgid "Add Post Excerpt To Read"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:418
 msgid "Include the post excerpt/summary in the audio playback before reading the main content"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:432
 msgid "Enable TTS Status"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:434
 msgid "Enable TTS Status In Post Page."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:454
 msgid "Emit Content Wrapper"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:456
 msgid "Wrap rendered post content in a stable `tts_content_wrapper_<N>` div so the picker / runtime extractor can reliably find it across all posts. Turn off only if your theme's layout breaks on the wrapper."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:474
 msgid "Add Text Before Content(intro)"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:479
 msgid "Custom text that will be read aloud before the main content begins"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:497
 msgid "Add Text Before Content"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:503
 msgid "Add Text After Content(outro)"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:508
 msgid "Custom text that will be read aloud after the main content finishes"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:525
 msgid "Add Text After Content"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:535
 msgid "Allow Listening For Post Type"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:558
 msgid "Show on-page content selector"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:558
 msgid "Adds the AtlasVoice Selector tabs on the front end for admins so you can pick what gets read aloud right on the post page. Off by default; even when on, it only opens from the “Pick visually” links and never appears on a plain page."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:558
 #: src/dashboard/components/dashboard/settings/Settings.js:567
 msgid "Full details: on-page content selector & Staging / Live"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:567
 msgid "Show Staging / Live indicator in toolbar"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:567
 msgid "Shows the AtlasVoice mode (Staging or Live) in the WordPress admin bar so you can tell at a glance whether saved rules are driving visitor audio. It is always shown while the on-page content selector is open."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:585
 msgid "Content Selection Rules"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:595
 msgid "Control which part of your content is read aloud. Set a rule for the whole site (Global) below."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:611
 msgid "Allow Listening For Post Status"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:622
 msgid "On Free Version You Can Select Only 1 post type."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:633
 msgid "Exclude Posts By IDs To Speak"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:637
 msgid "Exclude more than 5 IDs is a pro feature"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:669
 msgid "Multiple IDs Will Be Comma(,) Separated."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:670
 msgid "Excluding more than 5 IDs is a pro feature. Multiple IDs Will Be Comma(,) Separated."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:682
 msgid "Exclude Categories To Speak"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:686
 msgid "Exclude more than 1 categories is a pro feature"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:715
 msgid "On Free Version You Can Select Only 1 Category."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:729
 msgid "Exclude Tags To Speak"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:733
 msgid "Exclude more than 1 tags is a pro feature"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:762
 msgid "On Free Version You Can Select Only 1 Tag."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:771
 msgid "Enable Button Icon"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:781
 msgid "Show per-post player toggle in toolbar"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:781
 msgid "Adds a “Toggle AtlasVoice audio player for this post” control to the WordPress admin bar on front-end pages."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:790
 msgid "Show dashboard widget"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:790
 msgid "Display the AtlasVoice Quick Stats widget on the WordPress admin dashboard."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:799
 msgid "Clear all cache"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:809
 msgid "Delete all data on uninstall"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:811
 msgid "When enabled, all plugin data (settings, analytics, generated audio files) will be permanently deleted when the plugin is uninstalled. Keep this OFF if you plan to reinstall or are debugging."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:818
 msgid ""
 "⚠️ WARNING: Enabling this will permanently delete ALL plugin data (settings, analytics, generated audio files) when you uninstall the plugin. This action cannot be undone.\n"
@@ -8956,63 +9008,63 @@ msgid ""
 "Are you sure you want to enable this?"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:831
 msgid "⚠ Warning:"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:832
 msgid "All plugin data will be permanently deleted when you uninstall. Turn this OFF if you plan to reinstall, debug, or switch versions."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:864
 msgid "Danger zone — reset all plugin data"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:874
 msgid "Permanently deletes every AtlasVoice option, transient, post-meta entry, cron event, and the analytics database table. The plugin stays active and boots as a fresh install on the next page load. This action cannot be undone."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:891
 msgid "Type"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:893
 msgid "to confirm:"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:166
 msgid "All plugin data has been reset. Reloading…"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:173
 #: src/dashboard/components/dashboard/settings/Settings.js:180
 msgid "Reset failed."
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:926
 msgid "Resetting…"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:927
 msgid "Reset all plugin data"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:948
 msgid "Save All"
 msgstr ""
 
-#: admin/js/build/chunks/tab-settings.c605a747d65166a8.chunk.js:2
+#: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/settings/Settings.js:968
 msgid "Could not load the settings. Please reload the page, and contact support if this continues."
 msgstr ""
@@ -15094,27 +15146,31 @@ msgstr ""
 msgid "Tip: the player stays hidden from visitors while you’re in Staging, so you can verify it safely first."
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepCustomize.js:202
+#: src/dashboard/welcome/steps/StepCustomize.js:210
 msgid "Customize the player to match your theme"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepCustomize.js:205
+#: src/dashboard/welcome/steps/StepCustomize.js:213
 msgid "Pick colors and shape for the audio player button. Changes are previewed in real time below."
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepCustomize.js:299
+#: src/dashboard/welcome/steps/StepCustomize.js:307
 msgid "Live Preview"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepCustomize.js:316
+#: src/dashboard/welcome/steps/StepCustomize.js:323
+msgid "Visitors hear the voice you picked in step 2. Its audio is made for each post and saved."
+msgstr ""
+
+#: src/dashboard/welcome/steps/StepCustomize.js:329
 msgid "You can fully customize the player anytime from the Customize tab — including size, position, margins, and custom CSS."
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepCustomize.js:324
+#: src/dashboard/welcome/steps/StepCustomize.js:337
 msgid "AtlasVoice Pro unlocks additional player designs, floating player positions, and MP3 downloads for visitors."
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepCustomize.js:334
+#: src/dashboard/welcome/steps/StepCustomize.js:347
 msgid "See Pro Player Designs"
 msgstr ""
 
@@ -15173,47 +15229,64 @@ msgstr ""
 msgid "Explore all AtlasAiDev plugins"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:83
-msgid "Hear the Difference"
+#: src/dashboard/welcome/steps/StepHearDifference.js:89
+msgid "Natural voice, saved as MP3"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:86
-msgid "Compare your free browser voice with Pro AI voices. Same text, dramatically different quality."
+#: src/dashboard/welcome/steps/StepHearDifference.js:90
+msgid "Pro voice"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:104
-msgid "Your Current Voice"
-msgstr ""
-
-#: src/dashboard/welcome/steps/StepHearDifference.js:107
+#: src/dashboard/welcome/steps/StepHearDifference.js:90
 msgid "Browser TTS"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:112
-msgid "FREE"
+#: src/dashboard/welcome/steps/StepHearDifference.js:96
+msgid "Hear the Difference"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:120
-msgid "VS"
+#: src/dashboard/welcome/steps/StepHearDifference.js:100
+msgid "Compare your free browser voice with Pro AI voices. Same text, dramatically different quality."
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:139
+#: src/dashboard/welcome/steps/StepHearDifference.js:101
+msgid "This is the voice your visitors will hear. Compare it with the Pro AI voices on our demo page."
+msgstr ""
+
+#: src/dashboard/welcome/steps/StepHearDifference.js:119
+msgid "Your Current Voice"
+msgstr ""
+
+#: src/dashboard/welcome/steps/StepHearDifference.js:126
+msgid "Opens our demo page in a new tab"
+msgstr ""
+
+#: src/dashboard/welcome/steps/StepHearDifference.js:132
+#: src/dashboard/welcome/steps/StepHearDifference.js:159
 msgid "PRO"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:144
+#: src/dashboard/welcome/steps/StepHearDifference.js:132
+msgid "FREE"
+msgstr ""
+
+#: src/dashboard/welcome/steps/StepHearDifference.js:140
+msgid "VS"
+msgstr ""
+
+#: src/dashboard/welcome/steps/StepHearDifference.js:164
 msgid "Preview unavailable"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:167
+#: src/dashboard/welcome/steps/StepHearDifference.js:187
 msgid "Unlock 200+ premium AI voices with Pro"
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:170
+#: src/dashboard/welcome/steps/StepHearDifference.js:190
 msgid "Every visitor hears the same high-quality audio. No browser dependency, consistent across all devices."
 msgstr ""
 
-#: src/dashboard/welcome/steps/StepHearDifference.js:180
+#: src/dashboard/welcome/steps/StepHearDifference.js:200
 msgid "Explore Pro Plans"
 msgstr ""
 
