@@ -873,7 +873,14 @@ class TTA_AtlasVoice_Service {
 			return new \WP_Error( 'not_connected', __( 'Connect AtlasVoice TTS first.', 'text-to-audio' ) );
 		}
 
-		$result = self::request( 'POST', '/v1/projects/license', array( 'license_key' => (string) $license_key ) );
+		// TTS-395: Freemius records the install at the WordPress Address, which differs
+		// from the Site Address when WordPress has its own directory (host/wp for host).
+		// The service matches the licence against either; older services ignore both.
+		$result = self::request( 'POST', '/v1/projects/license', array(
+			'license_key'   => (string) $license_key,
+			'site_url'      => home_url( '/' ),
+			'wordpress_url' => site_url( '/' ),
+		) );
 
 		if ( 200 !== $result['status'] ) {
 			// Every site of the licence already uses it: this site stays Free, and the
