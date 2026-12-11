@@ -53,6 +53,30 @@ function isAbbreviation(token) {
 }
 
 /**
+ * TTS-396: does the next sentence start here? A capital (any alphabet: É, Ç, Ж),
+ * a digit, an opening quote/bracket, or a letter of a script with no capitals
+ * at all (Hebrew, Arabic, Thai, Devanagari, CJK). A lower-case Latin letter
+ * stays a non-start, so "e.g. daily" is still one sentence.
+ * @param {string} ch
+ * @returns {boolean}
+ */
+function startsSentence(ch) {
+    if (ch === '' || /[0-9"'“‘«(\[¿¡]/.test(ch)) return true;
+    const lower = ch.toLowerCase();
+    const upper = ch.toUpperCase();
+    if (lower !== upper) return ch === upper; // a cased letter: only a capital starts one
+    // No case: a letter of Hebrew onwards (U+0590+), but not the general/CJK/
+    // full-width punctuation blocks. Kept as plain ranges: Unicode property
+    // escapes (\p{L}) are expanded by Babel into ~15 KB per player bundle.
+    const code = ch.codePointAt(0);
+    return code >= 0x0590
+        && !(code >= 0x2000 && code <= 0x2BFF)
+        && !(code >= 0x3000 && code <= 0x303F)
+        && !(code >= 0xFE30 && code <= 0xFE4F)
+        && !(code >= 0xFF00 && code <= 0xFF0F);
+}
+
+/**
  * Split text into sentences for speaking + highlighting.
  * @param {string} text
  * @returns {string[]}
@@ -66,19 +90,21 @@ export const splitSentences = function splitSentences(text = '') {
     // Candidate boundary: terminal punctuation, optional closing quotes/brackets,
     // then whitespace. Requiring trailing whitespace is what protects decimals,
     // emails, domains and versions (their dots have no space after them).
-    const boundary = /([.!?]+)(["'”’)\]]*)(\s+)/g;
+    // TTS-396: also the Arabic "؟" and Hindi "।", and the full-width CJK marks
+    // ("。！？"), which end a sentence with no space after them.
+    const boundary = /([.!?؟।]+)(["'”’»)\]]*)(\s+)|([。！？]+)(["'”’」』)\]]*)(\s*)/g;
     let match;
 
     while ((match = boundary.exec(text)) !== null) {
-        const punctuation = match[1];
+        const fullWidth = match[4] !== undefined;
+        const punctuation = fullWidth ? match[4] : match[1];
         const boundaryEnd = boundary.lastIndex;       // just past the whitespace
         const segment = text.slice(start, match.index); // text before the punctuation
-        const nextChar = text.charAt(boundaryEnd);      // first char of the next sentence
+        const codePoint = text.codePointAt(boundaryEnd);
+        const nextChar = codePoint === undefined ? '' : String.fromCodePoint(codePoint); // first char of the next sentence
 
         // Only a sentence end if what follows looks like a new sentence.
-        const startsNewSentence =
-            nextChar === '' || /[A-Z0-9"'“‘(\[¿¡]/.test(nextChar);
-        if (!startsNewSentence) continue;
+        if (!fullWidth && !startsSentence(nextChar)) continue;
 
         // "." inside an abbreviation/initialism is not a sentence end. "?"/"!" are.
         if (punctuation === '.') {
