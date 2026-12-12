@@ -1614,34 +1614,7 @@ class TTA_Helper
         $records = is_array($records) ? $records : array();
         $hash    = self::atlasvoice_content_hash($post);
 
-        $languages = array();
-        if ($makes_mp3) {
-            $settings = self::tts_get_settings();
-            $resolved = self::get_player_language_and_player_voice(
-                self::tts_site_language($settings),
-                self::tts_get_voice($settings),
-                $settings,
-                $post
-            );
-
-            $languages[] = array(
-                'language' => (string) $resolved['language'],
-                'voice'    => (string) $resolved['voice'],
-                'thisPost' => false,
-            );
-
-            /**
-             * The languages the active player produces audio in for this post.
-             *
-             * Free lists the site language. Pro replaces it with the languages
-             * mapped in Listening when a multilingual plugin is active.
-             *
-             * @param array    $languages List of array( 'language', 'voice', 'thisPost' ).
-             * @param \WP_Post $post
-             * @param int      $player_id
-             */
-            $languages = (array) apply_filters('atlasvoice_audio_panel_languages', $languages, $post, $player_id);
-        }
+        $languages = $makes_mp3 ? self::atlasvoice_panel_languages($post, $player_id) : array();
 
         $rows = array();
         $seen = array();
@@ -1661,11 +1634,22 @@ class TTA_Helper
 
             $stored_key = isset($by_lower[strtolower($key)]) ? $by_lower[strtolower($key)] : '';
             $title      = self::sazitize_content($post->post_title, true, 'title');
+            $url        = $stored_key ? $stored[$stored_key] : '';
+
+            // TTS-400: a file the post no longer lists still blocks a remake (the
+            // generate route finds it by name), so show it and let it be deleted.
+            if ('' === $url) {
+                $expected = self::atlasvoice_expected_audio_file($post, $lang, $voice);
+                if ($expected && file_exists($expected['path'])) {
+                    $url        = $expected['url'];
+                    $stored_key = $key;
+                }
+            }
 
             $rows[] = self::atlasvoice_panel_row(array(
                 'key'        => $key,
                 'storedKey'  => $stored_key,
-                'url'        => $stored_key ? $stored[$stored_key] : '',
+                'url'        => $url,
                 'language'   => $lang,
                 'voice'      => $voice,
                 'thisPost'   => !empty($language['thisPost']),
@@ -1934,11 +1918,16 @@ class TTA_Helper
             return '';
         }
 
-        if (0 !== strpos($url, $uploads['baseurl'])) {
+        // TTS-400: a URL saved before a switch to https or to/from "www" is still
+        // this site's file. Treating it as remote made delete drop the record and
+        // leave the MP3 behind, which then blocked every remake.
+        $base = self::atlasvoice_comparable_url($uploads['baseurl']);
+        $own  = self::atlasvoice_comparable_url($url);
+        if ('' === $base || 0 !== strpos($own, $base)) {
             return '';
         }
 
-        $path = $uploads['basedir'] . substr($url, strlen($uploads['baseurl']));
+        $path = $uploads['basedir'] . substr($own, strlen($base));
 
         // Never let ".." in a stored URL walk out of uploads.
         if (false !== strpos($path, '..')) {
@@ -1946,6 +1935,157 @@ class TTA_Helper
         }
 
         return $path;
+    }
+
+    /**
+     * The languages (and voices) the active player makes audio in for this post:
+     * the rows the audio panel expects.
+     *
+     * @param \WP_Post $post
+     * @param int      $player_id
+     * @return array List of array( 'language', 'voice', 'thisPost' ).
+     */
+    public static function atlasvoice_panel_languages($post, $player_id)
+    {
+        $settings = self::tts_get_settings();
+        $resolved = self::get_player_language_and_player_voice(
+            self::tts_site_language($settings),
+            self::tts_get_voice($settings),
+            $settings,
+            $post
+        );
+
+        $languages = array(
+            array(
+                'language' => (string) $resolved['language'],
+                'voice'    => (string) $resolved['voice'],
+                'thisPost' => false,
+            ),
+        );
+
+        /**
+         * The languages the active player produces audio in for this post.
+         *
+         * Free lists the site language. Pro replaces it with the languages
+         * mapped in Listening when a multilingual plugin is active.
+         *
+         * @param array    $languages List of array( 'language', 'voice', 'thisPost' ).
+         * @param \WP_Post $post
+         * @param int      $player_id
+         */
+        return (array) apply_filters('atlasvoice_audio_panel_languages', $languages, $post, $player_id);
+    }
+
+    /**
+     * TTS-400: the file the active player would make for this audio key when the
+     * post does not list it, if that file exists. Null otherwise.
+     *
+     * @param \WP_Post $post
+     * @param string   $key Audio key, e.g. "en-US--voice--supertonic-en-M4".
+     * @return array{path:string,url:string}|null
+     */
+    public static function atlasvoice_unlisted_audio_file($post, $key)
+    {
+        $player_id = (int) get_player_id();
+        if (!$post || !self::player_makes_mp3($player_id)) {
+            return null;
+        }
+
+        foreach (self::atlasvoice_panel_languages($post, $player_id) as $language) {
+            $lang  = isset($language['language']) ? (string) $language['language'] : '';
+            $voice = isset($language['voice']) ? (string) $language['voice'] : '';
+            if ('' === $lang || 0 !== strcasecmp(self::tts_get_file_url_key($lang, $voice), (string) $key)) {
+                continue;
+            }
+
+            $file = self::atlasvoice_expected_audio_file($post, $lang, $voice);
+
+            return $file && file_exists($file['path']) ? $file : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * TTS-400: a URL without its scheme and leading "www.", so the same file is
+     * recognised whichever of those it was saved with. Other hosts (a CDN or
+     * cloud storage) stay different, so their files are never touched here.
+     *
+     * @param string $url
+     * @return string
+     */
+    private static function atlasvoice_comparable_url($url)
+    {
+        $url = (string) preg_replace('#^[a-z][a-z0-9+.-]*://#i', '', trim((string) $url));
+
+        return (string) preg_replace('#^www\.#i', '', $url);
+    }
+
+    /**
+     * TTS-400: the folder a player saves its MP3 files in, or '' for a player
+     * that makes none. Players 4-7 use Pro's folders, read through defined() so
+     * this is safe while Pro is inactive.
+     *
+     * @param int    $player_id
+     * @param string $base 'path' or 'url'.
+     * @return string With a trailing slash, or ''.
+     */
+    public static function atlasvoice_player_audio_dir($player_id, $base = 'path')
+    {
+        $url = 'url' === $base;
+
+        if (3 === (int) $player_id) {
+            return $url ? TTA_AtlasVoice_Service::audio_dir_url() : TTA_AtlasVoice_Service::audio_dir();
+        }
+
+        $constants = array(
+            4 => 'TTA_PRO_AUDIO_DIR',
+            5 => 'TTA_PRO_CHAT_GPT_TTS_DIR',
+            6 => 'TTA_PRO_ELEVENLABS_TTS_DIR',
+            7 => 'TTA_PRO_ATLASVOICE_DIR',
+        );
+        if (!isset($constants[(int) $player_id])) {
+            return '';
+        }
+
+        $name = $constants[(int) $player_id] . ($url ? '_URL' : '');
+
+        return defined($name) ? trailingslashit((string) constant($name)) : '';
+    }
+
+    /**
+     * TTS-400: the MP3 the active player makes for this post in a language and
+     * voice, built the way every generate route builds it (player folder, post
+     * date, file name). Used to find a file the post no longer lists, which the
+     * generate routes would otherwise keep returning as "already made".
+     *
+     * @param \WP_Post $post
+     * @param string   $language
+     * @param string   $voice
+     * @return array{path:string,url:string}|null
+     */
+    public static function atlasvoice_expected_audio_file($post, $language, $voice = '')
+    {
+        $player_id = (int) get_player_id();
+        $dir       = self::atlasvoice_player_audio_dir($player_id);
+        $dir_url   = self::atlasvoice_player_audio_dir($player_id, 'url');
+        if (!$post || '' === $dir || '' === $dir_url || '' === (string) $language) {
+            return null;
+        }
+
+        $title = self::sazitize_content($post->post_title, true, 'title');
+        // safe_name() and safe_date_path() are what the generate routes apply to
+        // the title and folder the page sends, so the result names the same file.
+        $name = TTA_Audio_Storage::safe_name(self::tts_file_name($title, $language, $voice, $post->ID, $post));
+        $date = TTA_Audio_Storage::safe_date_path(self::get_post_date($post));
+        if ('' === $name || '' === $date) {
+            return null;
+        }
+
+        return array(
+            'path' => $dir . $date . '/' . $name . '.mp3',
+            'url'  => $dir_url . $date . '/' . $name . '.mp3',
+        );
     }
 
     /**
