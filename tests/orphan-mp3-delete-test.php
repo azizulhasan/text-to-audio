@@ -26,16 +26,15 @@ require getenv( 'WP_LOAD' ) ?: __DIR__ . '/../../../../wp-load.php';
 
 use TTA\TTA_Helper;
 
-$passed = 0;
-$failed = 0;
+$GLOBALS['orphan_passed'] = 0;
+$GLOBALS['orphan_failed'] = 0;
 
 function orphan_check( $name, $expected, $actual ) {
-	global $passed, $failed;
 	if ( $expected === $actual ) {
-		$passed++;
+		$GLOBALS['orphan_passed']++;
 		return;
 	}
-	$failed++;
+	$GLOBALS['orphan_failed']++;
 	echo "FAIL: $name\n  expected: " . var_export( $expected, true ) . "\n  actual:   " . var_export( $actual, true ) . "\n";
 }
 
@@ -59,6 +58,8 @@ function orphan_row( $post, $key ) {
 }
 
 wp_set_current_user( (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ) );
+// The delete route adds the post to the cache-clearing list; put the setting back afterwards.
+$saved_settings = get_option( 'tta_settings_data' );
 
 // An MP3 player without touching settings: 7 when Pro offers it, else 3.
 $players   = TTA_Helper::get_available_players();
@@ -138,7 +139,8 @@ orphan_check( 'nothing to delete is not reported as success', false, $result['st
 orphan_check( 'and says so', true, '' !== (string) ( $result['message'] ?? '' ) );
 
 wp_delete_post( $post_id, true );
+update_option( 'tta_settings_data', $saved_settings );
 @rmdir( dirname( $file['path'] ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- only when empty.
 
-echo "orphan-mp3-delete-test: $passed passed, $failed failed\n";
-exit( $failed ? 1 : 0 );
+echo "orphan-mp3-delete-test: {$GLOBALS['orphan_passed']} passed, {$GLOBALS['orphan_failed']} failed\n";
+exit( $GLOBALS['orphan_failed'] ? 1 : 0 );
