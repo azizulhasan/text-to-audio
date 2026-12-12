@@ -21,7 +21,7 @@ Generated from `mockup/atlasvoice-help-topics.js`. Guide address = `https://atla
 | 10 | `voice:voice` | Choose your voice | `voice-choose` | 3:00 | Free + Pro |
 | 11 | `voice:pronunciation` | Fix how a word is said | `voice-pronunciation` | 2:30 | Free + Pro |
 | 12 | `voice:languages` | Use a voice for each language | `voice-languages` | 3:00 | Pro |
-| 13 | `voice:providers` | Connect your own voice provider | `voice-own-provider` | 4:00 | Free + Pro |
+| 13 | `voice:providers` | Connect your own voice provider | `voice-own-provider` | 4:00 | Pro |
 | 14 | `voice:providers#gcs` | Keep a copy of audio files in cloud storage | `voice-cloud-storage` | 3:30 | Pro |
 | 15 | `player:look` | Change how the player looks | `player-look` | 2:30 | Free + Pro |
 | 16 | `player:place` | Choose where the player sits | `player-placement` | 2:30 | Free + Pro |

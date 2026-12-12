@@ -351,9 +351,10 @@ for counts and the docked player. Nothing nests a card inside a card.
   export, email report, busiest hours, the Pro setup steps) are simply not there in free. The Pro
   plugin renders its own screens, tabs and rows through `@wordpress/hooks` slots on the free app's
   single `window.atlasvoice.ui` surface; the free plugin ships no Pro UI code.
-- **Your own provider is free** (owner, 26 Oct): Google Cloud, OpenAI and ElevenLabs keys,
-  Google Cloud Storage copies and every provider setting live in the free plugin, billed by the
-  provider. The code moves from Pro to Free the way player 3 did, with the same option keys.
+- **Your own provider stays Pro** (corrected 2026-12-12: the owner never made it free; it stays Pro): Google Cloud, OpenAI and ElevenLabs keys,
+  Google Cloud Storage copies and every provider setting stay in Pro, billed by the provider.
+  Free shows the tab with one Pro line, no form and no stored setting. An earlier note here said
+  it moved to Free on 26 Oct; that was wrong.
 - **Pro connects the natural voice automatically** (owner, 21 Oct): kept, and shown clearly —
   a green "Connected automatically with your Pro licence" notice on Voice, with Connection details
   (change email, disconnect) in a drawer.
@@ -587,7 +588,7 @@ has exactly one video. The old documentation stays online for sites on the class
 | Listening (`#/listening`): language, voice, speed, pitch, volume; AtlasVoice TTS connect | Voice | `#/listening`, `#/listening?setup=atlasvoice-tts` |
 | Listening: ChatGPT, ElevenLabs, Cloud voice settings | Voice (engine) + Voice → Your own provider (provider drawer) | `#/listening` |
 | Listening: multilingual mapping (Pro) | Voice → Languages | `#/listening` |
-| Integrations (`#/integrations`): Google key, GCS, OpenAI, ElevenLabs keys | Voice → Your own provider (free since 26 Oct) | `#/integrations` → Your own provider |
+| Integrations (`#/integrations`): Google key, GCS, OpenAI, ElevenLabs keys | Voice → Your own provider (Pro) | `#/integrations` → Your own provider |
 | AtlasVoice service usage and plan (SaaS) | Account & plans → Usage (new) | — |
 | Highlight (`#/highlight`) | Player → Read-along | `#/highlight` |
 | Aliases (`#/aliases`) | Voice → Pronunciation (table + drawer + Try it) | `#/aliases` |
@@ -614,7 +615,7 @@ has exactly one video. The old documentation stays online for sites on the class
 | 2026-10-21 | New player look opt-in for existing sites, default for new installs | Existing users first |
 | 2026-10-21 | Pro keeps connecting the natural voice automatically, shown clearly | Owner |
 | 2026-10-21 | Elementor widget as a thin wrapper of the shortcode | About 41% of sites use Elementor |
-| 2026-10-26 | Your own provider moves to Free, same option keys | Owner; provider bills the user, wp.org-safe |
+| 2026-10-26 | ~~Your own provider moves to Free~~ (wrong: corrected 2026-12-12: the owner never made it free; it stays Pro) | Owner, 2026-12-12 |
 | 2026-10-26 | Rebuilt on the shared AtlasMCP system | Owner: one design system for every AtlasAiDev plugin; the first draft used its own components |
 | 2026-10-26 | Keep indigo #5646e5 as the brand | Existing AtlasVoice colour; solid only, no gradients, no second accent |
 | 2026-10-26 | System font, no web font | Native to wp-admin, no extra request, nothing to disclose (drops the draft's three web fonts) |
