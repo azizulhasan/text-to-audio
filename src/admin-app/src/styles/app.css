@@ -2572,3 +2572,23 @@ body.atlasvoice-app-page #atlasvoice-app {
 	justify-content: space-between;
 	margin: 0;
 }
+
+/* TTS-347: a row of a card list: a title over its detail, an action at the end. */
+.atlasvoice-root .atlasvoice-issue {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+}
+
+.atlasvoice-root .atlasvoice-issue-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.atlasvoice-root .atlasvoice-issue > .components-button {
+	flex: none;
+}
