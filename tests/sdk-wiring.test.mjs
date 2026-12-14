@@ -48,7 +48,8 @@ test('player 1: its bundle reads sentences and speaks them with the core', () =>
 test('TextToSpeech.SDK: set on the existing class from the core WordPress entry, no new global', () => {
     const entry = read('admin/js/TextToSpeech.bundle.js');
     assert.match(entry, /import \{ createTextSDK \} from '\.\/sdk\/sdk-text\.js';/);
-    assert.match(entry, /^TextToSpeech\.SDK = createTextSDK\(\);$/m);
+    // Tester finding F1: one SDK per page; a copy made earlier by another bundle is reused.
+    assert.match(entry, /^TextToSpeech\.SDK = \(pageTts && \(pageTts\.SDK \|\| pageTts\.constructor\.SDK\)\) \|\| createTextSDK\(\);$/m);
     assert.doesNotMatch(entry, /window\.[A-Za-z_$]+\s*=/);
 });
 
