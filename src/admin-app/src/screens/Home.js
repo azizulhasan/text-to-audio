@@ -30,6 +30,14 @@ import { Chip, Pane, ProBadge, Scroll } from '../shell/parts';
 import useModeSwitch from '../shell/use-mode-switch';
 import { formatNumber, usageTone, usedPercent } from './account-format';
 import {
+	AttentionCard,
+	HomeStats,
+	PhoneTest,
+	PlayerCard,
+	TrendOrNext,
+	WhatsNew,
+} from './HomeCards';
+import {
 	contentWords,
 	modeDetail,
 	positionWords,
@@ -468,6 +476,8 @@ export default function Home() {
 					/>
 				</div>
 
+				{ summary.setup_finished && <HomeStats /> }
+
 				{ summary.setup_finished ? (
 					<div className="atlasvoice-section">
 						<Journey
@@ -509,6 +519,13 @@ export default function Home() {
 					</div>
 				) }
 
+				{ summary.setup_finished && (
+					<div className="atlasvoice-grid is-2 atlasvoice-section">
+						<AttentionCard />
+						<PlayerCard />
+					</div>
+				) }
+
 				{ showProCard && (
 					<ProCard
 						demo={ safeWebLink( summary.links.demo ) }
@@ -520,8 +537,22 @@ export default function Home() {
 				<Slot name="home" fillProps={ { summary } } />
 
 				<div className="atlasvoice-grid is-2 atlasvoice-section">
-					<NextSteps />
+					{ summary.setup_finished ? (
+						<TrendOrNext
+							summary={ summary }
+							next={ <NextSteps /> }
+						/>
+					) : (
+						<NextSteps />
+					) }
+					<WhatsNew />
+				</div>
+
+				<div className="atlasvoice-grid is-2 atlasvoice-section">
 					<UsageCard usage={ summary.usage } />
+					{ summary.setup_finished && (
+						<PhoneTest summary={ summary } />
+					) }
 				</div>
 			</Scroll>
 		</Pane>

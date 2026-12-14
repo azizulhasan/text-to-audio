@@ -116,7 +116,7 @@ export function busiestHour( hours ) {
  * @param {string} props.note  A line under it.
  * @return {*} The tile.
  */
-function Stat( { label, value, note } ) {
+export function Stat( { label, value, note } ) {
 	return (
 		<div className="atlasvoice-stat">
 			<span className="atlasvoice-stat-label">{ label }</span>

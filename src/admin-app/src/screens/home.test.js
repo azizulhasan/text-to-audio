@@ -49,6 +49,12 @@ const SUMMARY = {
 
 const summary = ( changes ) => ( { ...SUMMARY, ...changes } );
 
+/** The routes the cards of Home read for themselves, after the summary. */
+const CARD_READS = [ 'tta/v1/report?range=7', 'tta/v1/health', 'tta/v1/look' ];
+
+const isCardRead = ( url ) =>
+	CARD_READS.includes( String( url ).split( 'wp-json/' )[ 1 ] );
+
 /**
  * A stand-in for the site: the home route, the dismiss route and the mode route.
  *
@@ -64,9 +70,17 @@ function fakeSite( answer = SUMMARY, { fail, noSave } = {} ) {
 		Promise.resolve( { ok, status, json: async () => body } );
 	let failed = false;
 
+	site.cards = [];
 	window.fetch = jest.fn( ( url, options = {} ) => {
 		const method = options.method || 'GET';
 		const body = options.body ? JSON.parse( options.body ) : undefined;
+
+		// The cards of HomeCards read their own routes (home-cards.test.js);
+		// kept apart so `calls` stays what Home itself asks.
+		if ( isCardRead( url ) ) {
+			site.cards.push( String( url ).split( 'wp-json/' )[ 1 ] );
+			return reply( { message: 'Not here' }, false, 404 );
+		}
 		site.calls.push( { url, method, body } );
 
 		if ( url.endsWith( 'tta/v1/home/dismiss' ) ) {
@@ -178,6 +192,8 @@ describe( 'Home', () => {
 				body: undefined,
 			},
 		] );
+		// After setup, each card reads its own route once, and only these.
+		expect( [ ...site.cards ].sort() ).toEqual( [ ...CARD_READS ].sort() );
 	} );
 
 	describe( 'who can hear it', () => {
@@ -215,7 +231,11 @@ describe( 'Home', () => {
 			expect( fromHome.title ).toBe( 'Go live for visitors?' );
 			expect( fromHome.title ).toBe( fromBar.title );
 			expect( fromHome.body ).toBe( fromBar.body );
-			expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+			expect(
+				window.fetch.mock.calls.filter(
+					( [ url ] ) => ! isCardRead( url )
+				)
+			).toHaveLength( 1 );
 		} );
 
 		it( 'goes live only after the owner says yes', async () => {

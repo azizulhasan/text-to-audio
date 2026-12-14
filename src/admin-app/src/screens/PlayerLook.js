@@ -24,6 +24,7 @@ import { useState } from '@wordpress/element';
 import useSettingsForm from '../hooks/use-settings-form';
 import ColorRow from '../shell/ColorRow';
 import ContrastLine from '../shell/ContrastLine';
+import PlayerPicture from '../shell/PlayerPicture';
 import { Pane, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 
@@ -174,39 +175,17 @@ function Preview( { values } ) {
 				{ __( 'Preview', 'text-to-audio' ) }
 			</b>
 			<div className="atlasvoice-preview-page">
-				<div
-					className="atlasvoice-look-player"
-					// A picture of the player, not a control: it plays nothing here.
-					role="img"
-					aria-label={ __(
-						'The player with this look',
-						'text-to-audio'
-					) }
+				<PlayerPicture
+					values={ values }
+					hover={ hover }
+					label={ __( 'The player with this look', 'text-to-audio' ) }
 					// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focus shows the hover colours to keyboard users.
 					tabIndex={ 0 }
 					onMouseEnter={ () => setHover( true ) }
 					onMouseLeave={ () => setHover( false ) }
 					onFocus={ () => setHover( true ) }
 					onBlur={ () => setHover( false ) }
-					style={ {
-						background: hover
-							? values.hover_background
-							: values.background,
-						color: hover ? values.hover_text : values.text,
-						width: values.width + '%',
-						height: values.height,
-						fontSize: values.font_size,
-						border: `${ values.border }px solid ${ values.border_color }`,
-						borderRadius: values.radius,
-						marginTop: values.margin_top,
-						marginBottom: values.margin_bottom,
-						marginLeft: values.margin_left,
-						marginRight: values.margin_right,
-					} }
-				>
-					<span aria-hidden="true">▶</span>
-					<span>{ __( 'Listen', 'text-to-audio' ) }</span>
-				</div>
+				/>
 				<p>
 					{ __(
 						'The old mill stands by the river, as it has for two hundred years.',

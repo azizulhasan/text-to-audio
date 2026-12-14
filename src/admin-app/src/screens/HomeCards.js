@@ -1,0 +1,474 @@
+/**
+ * The cards Home shows once AtlasVoice is set up (TTS-347): the numbers of
+ * the last 7 days, what needs attention, the player, what is new and a way
+ * to test the player on a phone.
+ *
+ * Each card reads its own route, so a slow or failing one never holds back
+ * Home or the other cards; a card that cannot read its data stays out.
+ */
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	Button,
+	Card,
+	CardBody,
+	CardHeader,
+	ExternalLink,
+	Notice,
+	__experimentalItem as Item,
+	__experimentalItemGroup as ItemGroup,
+} from '@wordpress/components';
+import { useEffect, useState } from '@wordpress/element';
+import qrcode from 'qrcode-generator';
+
+import { request } from '../api';
+import { useApp } from '../app-context';
+import Slot, { getSlotFills } from '../extend/Slot';
+import { safeLink } from '../help/topics';
+import { Chip, Count } from '../shell/parts';
+import PlayerPicture from '../shell/PlayerPicture';
+import { listeningTime, percentOf, Stat } from './InsightsReport';
+
+/**
+ * Reads a route once when the card opens.
+ *
+ * @param {string}   route Route path.
+ * @param {Function} fits  True when the answer has the shape the card needs.
+ * @param {Object}   query Query arguments.
+ * @return {Object|null} The answer, or null while loading or when it failed.
+ */
+function useRead( route, fits, query ) {
+	const { boot } = useApp();
+	const [ answer, setAnswer ] = useState( null );
+
+	useEffect( () => {
+		let open = true;
+		request( boot, route, { query } ).then(
+			( data ) => open && fits( data ) && setAnswer( data ),
+			// The card stays out; the screen that owns the data shows the error.
+			() => {}
+		);
+
+		return () => {
+			open = false;
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- read once.
+	}, [ boot, route ] );
+
+	return answer;
+}
+
+/**
+ * The numbers of the last 7 days, the same as Insights shows.
+ *
+ * @return {*} The strip, a line about counting, or nothing.
+ */
+export function HomeStats() {
+	const { go } = useApp();
+	const report = useRead(
+		'tta/v1/report',
+		( data ) => !! data && !! data.totals,
+		{
+			range: '7',
+		}
+	);
+
+	if ( ! report ) {
+		return null;
+	}
+
+	if ( ! report.counting ) {
+		return (
+			<div className="atlasvoice-section">
+				<Notice
+					status="info"
+					isDismissible={ false }
+					actions={ [
+						{
+							label: __( 'Turn on counting', 'text-to-audio' ),
+							onClick: () => go( 'insights:tracking' ),
+						},
+					] }
+				>
+					{ __(
+						'Plays are not counted, so Home has no numbers to show.',
+						'text-to-audio'
+					) }
+				</Notice>
+			</div>
+		);
+	}
+
+	const { totals } = report;
+	const number = ( value ) => ( Number( value ) || 0 ).toLocaleString();
+
+	return (
+		<section
+			className="atlasvoice-stats atlasvoice-section"
+			aria-label={ __( 'The last 7 days', 'text-to-audio' ) }
+		>
+			<Stat
+				label={ __( 'Plays, last 7 days', 'text-to-audio' ) }
+				value={ number( totals.plays ) }
+			/>
+			<Stat
+				label={ __( 'Listening time', 'text-to-audio' ) }
+				value={ listeningTime( totals.seconds ) }
+			/>
+			<Stat
+				label={ __( 'Finished listening', 'text-to-audio' ) }
+				value={ sprintf(
+					/* translators: %d: a percentage. */
+					__( '%d%%', 'text-to-audio' ),
+					percentOf( totals.finished, totals.plays )
+				) }
+			/>
+			<Stat
+				label={ __( 'Listeners', 'text-to-audio' ) }
+				value={ number( totals.listeners ) }
+			/>
+		</section>
+	);
+}
+
+/**
+ * What needs the owner, from the health checks; or that all is well.
+ *
+ * @return {*} The card, or nothing while it loads.
+ */
+export function AttentionCard() {
+	const { go } = useApp();
+	const health = useRead(
+		'tta/v1/health',
+		( data ) => !! data && Array.isArray( data.checks )
+	);
+
+	if ( ! health ) {
+		return null;
+	}
+
+	const issues = health.checks.filter( ( check ) =>
+		[ 'warn', 'error' ].includes( check.status )
+	);
+
+	return (
+		<Card>
+			<CardHeader>
+				<h2 className="atlasvoice-card-title">
+					{ issues.length
+						? __( 'Needs your attention', 'text-to-audio' )
+						: __( 'Everything is working', 'text-to-audio' ) }
+				</h2>
+				{ issues.length ? (
+					<Count>{ issues.length }</Count>
+				) : (
+					<Chip tone="ok" dot>
+						{ __( 'All good', 'text-to-audio' ) }
+					</Chip>
+				) }
+			</CardHeader>
+			{ issues.length ? (
+				<ItemGroup isSeparated>
+					{ issues.map( ( check ) => (
+						<Item key={ check.id }>
+							<div className="atlasvoice-issue">
+								<div className="atlasvoice-issue-text">
+									<b>{ check.title }</b>
+									{ check.detail && (
+										<span className="atlasvoice-weak">
+											{ check.detail }
+										</span>
+									) }
+								</div>
+								{ check.route && (
+									<Button
+										variant="secondary"
+										size="compact"
+										label={ sprintf(
+											/* translators: %s: the title of a health check. */
+											__( 'Fix: %s', 'text-to-audio' ),
+											check.title
+										) }
+										showTooltip={ false }
+										onClick={ () => go( check.route ) }
+									>
+										{ __( 'Fix it', 'text-to-audio' ) }
+									</Button>
+								) }
+							</div>
+						</Item>
+					) ) }
+				</ItemGroup>
+			) : (
+				<CardBody>
+					<p className="atlasvoice-weak">
+						{ __(
+							'Every check of AtlasVoice on this site passed.',
+							'text-to-audio'
+						) }
+					</p>
+					<Button
+						variant="link"
+						onClick={ () => go( 'site:health' ) }
+					>
+						{ __( 'Open Health', 'text-to-audio' ) }
+					</Button>
+				</CardBody>
+			) }
+		</Card>
+	);
+}
+
+/**
+ * The player with its saved look.
+ *
+ * @return {*} The card, or nothing while it loads.
+ */
+export function PlayerCard() {
+	const { go } = useApp();
+	const look = useRead(
+		'tta/v1/look',
+		( data ) => !! data && typeof data.background === 'string'
+	);
+
+	if ( ! look ) {
+		return null;
+	}
+
+	return (
+		<Card>
+			<CardHeader>
+				<h2 className="atlasvoice-card-title">
+					{ __( 'Your player', 'text-to-audio' ) }
+				</h2>
+				<Button
+					variant="tertiary"
+					size="compact"
+					onClick={ () => go( 'player:look' ) }
+				>
+					{ __( 'Change look', 'text-to-audio' ) }
+				</Button>
+			</CardHeader>
+			<CardBody>
+				<PlayerPicture
+					values={ look }
+					label={ __(
+						'Your player with its saved look',
+						'text-to-audio'
+					) }
+				/>
+			</CardBody>
+		</Card>
+	);
+}
+
+/**
+ * Plays per day, when an extension (AtlasVoice Pro) draws it; otherwise
+ * the card that was there before.
+ *
+ * @param {Object} props
+ * @param {Object} props.summary The Home summary.
+ * @param {*}      props.next    What shows when nothing fills the place.
+ * @return {*} The card.
+ */
+export function TrendOrNext( { summary, next } ) {
+	return getSlotFills( 'home.trend' ).length ? (
+		<Slot name="home.trend" fillProps={ { summary } } />
+	) : (
+		next
+	);
+}
+
+/**
+ * What changed in AtlasVoice, from the site (atlasvoice_whats_new).
+ *
+ * @return {*} The card, or nothing without items.
+ */
+export function WhatsNew() {
+	const { boot, go } = useApp();
+	const items = Array.isArray( boot.whatsNew ) ? boot.whatsNew : [];
+	const changelog = safeLink( boot.changelogUrl );
+
+	if ( ! items.length ) {
+		return null;
+	}
+
+	return (
+		<Card>
+			<CardHeader>
+				<h2 className="atlasvoice-card-title">
+					{ __( 'What’s new', 'text-to-audio' ) }
+				</h2>
+				{ changelog && (
+					<ExternalLink href={ changelog }>
+						{ __( 'Full changelog', 'text-to-audio' ) }
+					</ExternalLink>
+				) }
+			</CardHeader>
+			<ItemGroup isSeparated>
+				{ items.map( ( item ) => (
+					<Item key={ item.title }>
+						<div className="atlasvoice-issue">
+							<div className="atlasvoice-issue-text">
+								<b>{ item.title }</b>
+								{ item.help && (
+									<span className="atlasvoice-weak">
+										{ item.help }
+									</span>
+								) }
+							</div>
+							{ item.route && (
+								<Button
+									variant="secondary"
+									size="compact"
+									label={ sprintf(
+										/* translators: %s: what is new. */
+										__( 'Open: %s', 'text-to-audio' ),
+										item.title
+									) }
+									showTooltip={ false }
+									onClick={ () => go( item.route ) }
+								>
+									{ __( 'Open', 'text-to-audio' ) }
+								</Button>
+							) }
+						</div>
+					</Item>
+				) ) }
+			</ItemGroup>
+		</Card>
+	);
+}
+
+/**
+ * A QR code of a web address, as an image.
+ *
+ * @param {Object} props
+ * @param {string} props.url The address.
+ * @return {*} The image.
+ */
+function QrCode( { url } ) {
+	const qr = qrcode( 0, 'M' );
+	qr.addData( url );
+	qr.make();
+
+	return (
+		<img
+			className="atlasvoice-qr"
+			src={ qr.createDataURL( 4, 8 ) }
+			alt={ __(
+				'QR code of the link to your newest post',
+				'text-to-audio'
+			) }
+			width="180"
+			height="180"
+		/>
+	);
+}
+
+/**
+ * Hear the player on a phone: a QR code of the newest post. In staging only
+ * admins see the player, so the code holds a private link that works for 24
+ * hours (tta/v1/preview-link).
+ *
+ * @param {Object} props
+ * @param {Object} props.summary The Home summary ({ live, links }).
+ * @return {*} The card.
+ */
+export function PhoneTest( { summary } ) {
+	const { boot, notify } = useApp();
+	const [ link, setLink ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const [ failure, setFailure ] = useState( '' );
+	const visitor = safeLink( summary?.links?.visitor );
+	const url = summary?.live ? visitor : link;
+
+	const makeLink = async () => {
+		setBusy( true );
+		setFailure( '' );
+		try {
+			const answer = await request( boot, 'tta/v1/preview-link', {
+				method: 'POST',
+			} );
+			setLink( safeLink( answer && answer.url ) );
+		} catch ( error ) {
+			setFailure( error.message );
+		}
+		setBusy( false );
+	};
+
+	const copy = async () => {
+		try {
+			await window.navigator.clipboard.writeText( url );
+			notify( __( 'Link copied.', 'text-to-audio' ) );
+		} catch ( error ) {
+			notify(
+				__( 'The link could not be copied.', 'text-to-audio' ),
+				'error'
+			);
+		}
+	};
+
+	return (
+		<Card>
+			<CardHeader>
+				<h2 className="atlasvoice-card-title">
+					{ __( 'Test on your phone', 'text-to-audio' ) }
+				</h2>
+			</CardHeader>
+			<CardBody>
+				<p className="atlasvoice-weak">
+					{ summary?.live
+						? __(
+								'Scan the code with your phone to hear your newest post as visitors do.',
+								'text-to-audio'
+						  )
+						: __(
+								'Only you see the player while AtlasVoice is in staging. The code opens your newest post with a private link, so your phone shows the player too.',
+								'text-to-audio'
+						  ) }
+				</p>
+				{ failure && (
+					<Notice status="error" isDismissible={ false }>
+						{ sprintf(
+							/* translators: %s: error message from the site. */
+							__(
+								'The link could not be made: %s',
+								'text-to-audio'
+							),
+							failure
+						) }
+					</Notice>
+				) }
+				{ url ? (
+					<div className="atlasvoice-qr-row">
+						<QrCode url={ url } />
+						<div>
+							{ ! summary?.live && (
+								<p className="atlasvoice-weak">
+									{ __(
+										'The link works for 24 hours. Visitors without it still see nothing.',
+										'text-to-audio'
+									) }
+								</p>
+							) }
+							<Button variant="secondary" onClick={ copy }>
+								{ __( 'Copy the link', 'text-to-audio' ) }
+							</Button>
+						</div>
+					</div>
+				) : (
+					! summary?.live && (
+						<Button
+							variant="secondary"
+							isBusy={ busy }
+							disabled={ busy }
+							onClick={ makeLink }
+						>
+							{ __( 'Show a QR code', 'text-to-audio' ) }
+						</Button>
+					)
+				) }
+			</CardBody>
+		</Card>
+	);
+}

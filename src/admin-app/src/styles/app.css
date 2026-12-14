@@ -2520,3 +2520,55 @@ body.atlasvoice-app-page #atlasvoice-app {
 	vertical-align: middle;
 	color: var(--atlasvoice-muted, #757575);
 }
+
+/* TTS-347: Home › Test on your phone. */
+.atlasvoice-root .atlasvoice-qr-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: center;
+	margin-top: 12px;
+}
+
+.atlasvoice-root .atlasvoice-qr {
+	/* A light frame keeps the code readable on dark admin colour schemes. */
+	padding: 8px;
+	background: #fff;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+	image-rendering: pixelated;
+}
+
+/* TTS-347: a day-by-day column chart (Home › Plays per day, drawn by Pro). */
+.atlasvoice-root .atlasvoice-daybars {
+	display: flex;
+	align-items: flex-end;
+	gap: 3px;
+	height: 120px;
+	margin: 12px 0 4px;
+	padding: 0;
+	list-style: none;
+	border-bottom: 1px solid #ddd;
+}
+
+.atlasvoice-root .atlasvoice-daybars li {
+	flex: 1;
+	height: 100%;
+	margin: 0;
+	display: flex;
+	align-items: flex-end;
+}
+
+.atlasvoice-root .atlasvoice-daybars-bar {
+	display: block;
+	width: 100%;
+	min-height: 2px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	border-radius: 2px 2px 0 0;
+}
+
+.atlasvoice-root .atlasvoice-daybars-ends {
+	display: flex;
+	justify-content: space-between;
+	margin: 0;
+}

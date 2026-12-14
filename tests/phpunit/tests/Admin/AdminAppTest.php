@@ -136,7 +136,7 @@ class AdminAppTest extends WP_UnitTestCase {
 		$json = wp_json_encode( $data );
 
 		$this->assertSame(
-			array( 'version', 'restUrl', 'restNonce', 'ajaxUrl', 'loginUrl', 'logoUrl', 'classicUrl', 'isPro', 'proVersion', 'mode', 'setupFinished', 'helpTopics', 'docsUrl', 'supportUrl', 'showWelcome', 'freeChars', 'usage', 'upgrade' ),
+			array( 'version', 'restUrl', 'restNonce', 'ajaxUrl', 'loginUrl', 'logoUrl', 'classicUrl', 'isPro', 'proVersion', 'mode', 'setupFinished', 'helpTopics', 'docsUrl', 'supportUrl', 'whatsNew', 'changelogUrl', 'showWelcome', 'freeChars', 'usage', 'upgrade' ),
 			array_keys( $data )
 		);
 		$this->assertStringNotContainsString( 'sk_secret_eleven_123', $json );
