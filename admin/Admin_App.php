@@ -366,6 +366,10 @@ class Admin_App {
 			'version'       => TEXT_TO_AUDIO_VERSION,
 			'restUrl'       => esc_url_raw( \TTA\TTA_Cache::get_rest_api_url() ),
 			'restNonce'     => wp_create_nonce( 'wp_rest' ),
+			// TTS-347: renews an expired REST nonce (core's "rest-nonce" action) and
+			// sends a signed-out admin to log in, so a long-open tab keeps working.
+			'ajaxUrl'       => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
+			'loginUrl'      => esc_url_raw( wp_login_url( admin_url( 'admin.php?page=text-to-audio' ) ) ),
 			'logoUrl'       => esc_url_raw( plugins_url( 'admin/images/brand/atlasvoice-icon.svg', TEXT_TO_AUDIO_ROOT_FILE ) ),
 			'classicUrl'    => esc_url_raw( admin_url( 'admin.php?page=text-to-audio&atlasvoice_ui=classic' ) ),
 			// Whether Pro's screens exist on this site. It decides what is shown,

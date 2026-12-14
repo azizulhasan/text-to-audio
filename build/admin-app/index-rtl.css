@@ -2529,3 +2529,41 @@ body.atlasvoice-app-page #atlasvoice-app {
 	}
 }
 
+/* TTS-347: the "can't reach your site's API" state. */
+.atlasvoice-root .atlasvoice-api-error-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: center;
+	align-items: center;
+}
+.atlasvoice-root .atlasvoice-api-error-fix {
+	margin: 12px auto 0;
+	max-width: 560px;
+	text-align: center;
+	color: var(--atlasvoice-text, #1e1e1e);
+}
+.atlasvoice-root .atlasvoice-api-error-support {
+	margin: 24px auto 0;
+	max-width: 560px;
+	padding: 16px;
+	border: 1px solid var(--atlasvoice-border, #dcdcde);
+	border-radius: 8px;
+	background: var(--atlasvoice-surface, #fff);
+	text-align: center;
+}
+.atlasvoice-root .atlasvoice-api-error-support p {
+	margin: 0 0 8px;
+	color: var(--atlasvoice-muted, #50575e);
+}
+.atlasvoice-root .atlasvoice-api-error-support code {
+	display: block;
+	margin: 0 0 12px;
+	padding: 8px;
+	overflow-wrap: anywhere;
+	-webkit-user-select: all;
+	   -moz-user-select: all;
+	        user-select: all;
+	font-size: 12px;
+}
+

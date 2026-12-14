@@ -9,10 +9,12 @@ import {
 	useState,
 } from '@wordpress/element';
 
+import { onSiteWideFailure } from './api';
 import { AppContext } from './app-context';
 import { getScreen, getTabs, resolveRoute, toHash } from './routes';
 import Placeholder from './screens/Placeholder';
 import { getScreenComponent } from './screens/registry';
+import ApiError from './shell/ApiError';
 import Header from './shell/Header';
 import Rail from './shell/Rail';
 import ScreenTabs from './shell/ScreenTabs';
@@ -46,6 +48,15 @@ export default function App( { boot } ) {
 	const [ dialog, setDialog ] = useState( null );
 	const [ snacks, setSnacks ] = useState( [] );
 	const [ refused, setRefused ] = useState( 0 );
+	// TTS-347: a read that failed because the site's REST API is unusable.
+	// One full state replaces the screen, instead of a message per screen.
+	const [ apiFailure, setApiFailure ] = useState( null );
+	const [ attempt, setAttempt ] = useState( 0 );
+
+	useEffect( () => onSiteWideFailure( setApiFailure ), [] );
+
+	// Another screen gets its own chance to load.
+	useEffect( () => setApiFailure( null ), [ route.id ] );
 
 	// A ref, because the hashchange and beforeunload listeners must read the
 	// current value without being re-attached on every keystroke.
@@ -206,7 +217,17 @@ export default function App( { boot } ) {
 									</div>
 								}
 							>
-								<Screen key={ route.id } />
+								{ apiFailure ? (
+									<ApiError
+										failure={ apiFailure }
+										onRetry={ () => {
+											setApiFailure( null );
+											setAttempt( ( n ) => n + 1 );
+										} }
+									/>
+								) : (
+									<Screen key={ `${ route.id }:${ attempt }` } />
+								) }
 							</Suspense>
 						</div>
 					</main>
