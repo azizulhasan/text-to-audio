@@ -549,7 +549,23 @@ function textToSpeechSdk() {
     return sdk && typeof sdk.use === 'function' ? sdk : null;
 }
 
-textToSpeechSdk()?.use(sdkAudio);
+/**
+ * Give TextToSpeech.SDK the audio part. Without the Pro add-on, the TextToSpeech
+ * bundle sets window.TextToSpeech only at DOMContentLoaded, after this footer
+ * script ran; then it is done at DOMContentLoaded (that bundle's listener runs
+ * first, it was added first). use() takes a module once.
+ *
+ * @return {boolean} Whether the SDK was there.
+ */
+function addAudioPart() {
+    const sdk = textToSpeechSdk();
+    sdk?.use(sdkAudio);
+    return Boolean(sdk);
+}
+
+if (!addAudioPart()) {
+    document.addEventListener('DOMContentLoaded', addAudioPart);
+}
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => AtlasVoiceMp3Player.mountAll());
