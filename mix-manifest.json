@@ -8,6 +8,7 @@
     "/admin/js/build/text-to-audio-button.min.js": "/admin/js/build/text-to-audio-button.min.js",
     "/admin/js/build/tts-staging-phone-preview.min.js": "/admin/js/build/tts-staging-phone-preview.min.js",
     "/admin/js/build/atlasvoice-mp3-player.min.js": "/admin/js/build/atlasvoice-mp3-player.min.js",
+    "/admin/js/build/atlasvoice-sdk-audio.min.js": "/admin/js/build/atlasvoice-sdk-audio.min.js",
     "/admin/js/build/AtlasVoiceAnalytics.min.js": "/admin/js/build/AtlasVoiceAnalytics.min.js",
     "/admin/js/build/AtlasVoicePlayerInsights.min.js": "/admin/js/build/AtlasVoicePlayerInsights.min.js",
     "/admin/js/build/tts-extractor-engine.min.js": "/admin/js/build/tts-extractor-engine.min.js",

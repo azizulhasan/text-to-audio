@@ -20,6 +20,8 @@ const ENTRIES = {
     'admin/js/TextToSpeech.bundle.js': 'admin/js/build/TextToSpeech.min.js',
     'admin/js/text-to-audio-button.js': 'admin/js/build/text-to-audio-button.min.js',
     'admin/js/AtlasVoiceMp3Player.js': 'admin/js/build/atlasvoice-mp3-player.min.js',
+    // TTS-378 step 4: the core's audio part, loaded with player 3.
+    'admin/js/atlasvoice-sdk-audio.js': 'admin/js/build/atlasvoice-sdk-audio.min.js',
 };
 
 const CLOUD_FILES = ['admin/js/sdk/transport/cloud-transport.js'];

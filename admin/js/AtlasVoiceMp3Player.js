@@ -21,9 +21,6 @@ import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
 
 const { __, sprintf } = wp.i18n;
 
-/** Stop a lock wait after this many retries (10 s each). */
-const MAX_LOCK_RETRIES = 12;
-
 /**
  * TTS-347: whatever the reason, a visitor is never told that audio could not
  * be made: the post is read with the device's voice instead, and the people
@@ -264,8 +261,6 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
             },
         };
 
-        const totalChars = batches.reduce((n, b) => n + b.length, 0);
-
         // TTS-354: the audio is made as one job on the service. The player asks
         // once, shows how far it is, and plays the file when it is there; a
         // second visitor joins the same job. Only when the site says a job is
@@ -291,65 +286,87 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
             return { code: job.code };
         }
 
-        for (let attempt = 0; attempt <= MAX_LOCK_RETRIES; attempt++) {
-            let last = null;
-            // TTS-321: the visitor pressed play, so each part plays as it arrives.
-            if (!this.isProgressiveActive()) {
-                this.startProgressive({ totalChars, totalParts: batches.length, autoplay: true });
-            }
+        // TTS-378 step 4: batch by batch through the JS core's generator, which
+        // the audio file (atlasvoice-sdk-audio.min.js, loaded before this one)
+        // put on TextToSpeech.SDK. Its defaults are this player's rules: a lock
+        // wait of 10 s, at most 12 times, total_chars as string length. The body
+        // is built exactly as before; each request carries an X-Request-Id.
+        const sdk = textToSpeechSdk();
+        if (!sdk?.audio) {
+            // The audio file did not load (blocked or delayed): the visitor is
+            // read the post with the device's voice, as for any other failure.
+            return { code: 'service_unreachable' };
+        }
+        const transport = sdk.transports.hostTransport({
+            send: (body, { requestId }) => this.send(body, false, requestId),
+        });
 
-            for (let i = 0; i < batches.length; i++) {
+        return sdk.audio.generate({
+            batches,
+            body: (batch, { index, count, isLast, totalChars }) => ({
+                ...base,
+                content: batch,
+                temp_title: title + '-' + (index + 1),
+                is_last_batch: isLast,
+                // TTS-347: so a visitor who waits for this run can be told how far it is.
+                total_parts: count,
+                // The whole post's size, on the first batch: a Free site whose
+                // allowance cannot cover it is refused before anything is billed.
+                ...(index === 0 ? { total_chars: totalChars } : {}),
+            }),
+            send: transport.send,
+            wait: transport.wait,
+            onEvent: (event) => this.showGenerateEvent(event),
+        });
+    }
+
+    /**
+     * TTS-378 step 4: what the visitor sees while the generator makes the audio.
+     *
+     * @param {Object} event One event of the core's generate(): start, progress,
+     *                       part, locked, done or failed.
+     */
+    showGenerateEvent(event) {
+        switch (event.type) {
+            case 'start':
+                // TTS-321: the visitor pressed play, so each part plays as it arrives.
+                if (!this.isProgressiveActive()) {
+                    this.startProgressive({ totalChars: event.totalChars, totalParts: event.count, autoplay: true });
+                }
+                break;
+
+            case 'progress':
                 // Once parts play, the progressive status line takes over.
                 if (!this.isProgressiveActive()) {
-                    this.showStatus(batches.length > 1
+                    this.showStatus(event.count > 1
                         /* translators: 1: current part, 2: number of parts. */
-                        ? sprintf(__('Making the audio · part %1$d of %2$d', 'text-to-audio'), i + 1, batches.length)
+                        ? sprintf(__('Making the audio · part %1$d of %2$d', 'text-to-audio'), event.index + 1, event.count)
                         : __('Making the audio…', 'text-to-audio'),
                     // The parts before this one are made.
-                    batches.length > 1 ? i / batches.length : undefined);
+                    event.share);
                 }
+                break;
 
-                last = await this.send({
-                    ...base,
-                    content: batches[i],
-                    temp_title: title + '-' + (i + 1),
-                    is_last_batch: i === batches.length - 1,
-                    // TTS-347: so a visitor who waits for this run can be told how far it is.
-                    total_parts: batches.length,
-                    // The whole post's size, on the first batch: a Free site whose
-                    // allowance cannot cover it is refused before anything is billed.
-                    ...(i === 0 ? { total_chars: totalChars } : {}),
-                });
+            case 'part':
+                this.showStatus('');
+                this.addPart(event.url, event.chars);
+                break;
 
-                if (!last?.status) {
-                    return { code: last?.data?.message || 'service_unreachable' };
-                }
-                if (last.data.file_already_exists || last.data.message === 'locked') {
-                    break;
-                }
-                if (last.data.message === 'batch_stored') {
-                    this.showStatus('');
-                    this.addPart(last.data.url, batches[i].length);
-                }
-            }
-
-            if (last?.data?.message === 'locked') {
-                // Another visitor is making this post's audio; wait for it.
+            case 'locked': {
+                // Another visitor is making this post's audio; the generator waits for it.
                 // TTS-347: with the part that run is at, when the site knows it.
-                const joined = StatusMeter.joinedProgress(last.data);
+                const joined = StatusMeter.joinedProgress(event.data);
                 this.showStatus(joined
                     /* translators: 1: the part being made, 2: number of parts. */
                     ? sprintf(__('This audio is being prepared · part %1$d of %2$d', 'text-to-audio'), joined.part, joined.parts)
                     : __('This audio is being prepared. One moment…', 'text-to-audio'),
                 joined ? joined.share : undefined);
-                await new Promise((resolve) => setTimeout(resolve, 10000));
-                continue;
+                break;
             }
 
-            return last?.data?.url ? { url: last.data.url } : { code: 'service_unreachable' };
+            default:
+                break;
         }
-
-        return { code: 'locked' };
     }
 
     /**
@@ -409,22 +426,35 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
         }
     }
 
-    async send(body, retried = false) {
+    /**
+     * One batch to `tta/v1/gtts`.
+     *
+     * @param {Object}  body      The request body.
+     * @param {boolean} retried   Whether the nonce was renewed already.
+     * @param {string}  requestId TTS-378: sent as X-Request-Id, so one request can be
+     *                            followed in the logs; the same on the retry. '' sends none.
+     * @return {Promise<Object>} The site's answer; never rejects.
+     */
+    async send(body, retried = false, requestId = '') {
         try {
+            const headers = {
+                'Content-Type': 'application/json; charset=UTF-8',
+                'X-WP-Nonce': window.ttsObj?.rest_nonce || '',
+            };
+            if (requestId) {
+                headers['X-Request-Id'] = requestId;
+            }
             const res = await fetch(AtlasVoiceMp3Player.route('gtts'), {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json; charset=UTF-8',
-                    'X-WP-Nonce': window.ttsObj?.rest_nonce || '',
-                },
+                headers,
                 body: JSON.stringify(body),
             });
             const data = await res.json().catch(() => null);
 
             // TTS-343: the page came from a page cache with an expired nonce.
             if (!retried && RestNonce.isExpired(res.status, data) && await RestNonce.renew()) {
-                return this.send(body, true);
+                return this.send(body, true, requestId);
             }
 
             return data || { status: false, data: { message: 'service_unreachable' } };
@@ -507,6 +537,17 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
 }
 
 window.AtlasVoiceMp3Player = AtlasVoiceMp3Player;
+
+/**
+ * TTS-378 step 4: the SDK object the TextToSpeech bundle sets (the lean one,
+ * with the audio part once atlasvoice-sdk-audio.min.js ran). window.TextToSpeech
+ * is the class, or at times an instance of it. Null with an older bundle.
+ */
+function textToSpeechSdk() {
+    const tts = window.TextToSpeech;
+    const sdk = tts?.SDK || tts?.constructor?.SDK;
+    return sdk && typeof sdk.use === 'function' ? sdk : null;
+}
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => AtlasVoiceMp3Player.mountAll());

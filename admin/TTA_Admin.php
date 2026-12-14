@@ -774,10 +774,21 @@ class TTA_Admin
             wp_add_inline_style('text-to-audio-button', tta_get_player_button_inline_css());
         }
 
+        // TTS-378 step 4: the JS core's audio part (generator, batch cutters, host
+        // transport) joins TextToSpeech.SDK only on player 3's pages, so
+        // TextToSpeech.min.js stays small on every other player's page.
+        wp_register_script(
+            'atlasvoice-sdk-audio',
+            plugin_dir_url(__FILE__) . 'js/build/atlasvoice-sdk-audio.min.js',
+            array('TextToSpeech'),
+            $this->asset_version('js/build/atlasvoice-sdk-audio.min.js'),
+            true
+        );
+
         wp_enqueue_script(
             'atlasvoice-mp3-player',
             plugin_dir_url(__FILE__) . 'js/build/atlasvoice-mp3-player.min.js',
-            array('TextToSpeech', 'wp-hooks', 'wp-i18n'),
+            array('TextToSpeech', 'atlasvoice-sdk-audio', 'wp-hooks', 'wp-i18n'),
             $this->asset_version('js/build/atlasvoice-mp3-player.min.js'),
             true
         );

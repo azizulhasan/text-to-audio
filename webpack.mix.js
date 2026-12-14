@@ -24,6 +24,8 @@ mix.js('admin/js/tts-staging-phone-preview.js', 'admin/js/build/tts-staging-phon
 // TTS-314: player 3 (AtlasVoice TTS), Free's MP3 player. Plyr (MIT) is bundled
 // from npm and its stylesheet copied locally: no CDN (wp.org Guideline 8).
 mix.js('admin/js/AtlasVoiceMp3Player.js', 'admin/js/build/atlasvoice-mp3-player.min.js');
+// TTS-378 step 4: the JS core's audio part, loaded only with player 3 (before it).
+mix.js('admin/js/atlasvoice-sdk-audio.js', 'admin/js/build/atlasvoice-sdk-audio.min.js');
 mix.copy('node_modules/plyr/dist/plyr.css', 'admin/css/vendor/plyr.css');
 
 mix.js('admin/js/AtlasVoiceAnalytics.js', 'admin/js/build/AtlasVoiceAnalytics.min.js');
