@@ -1531,9 +1531,26 @@ body.atlasvoice-app-page #atlasvoice-app {
 /* ---------- Insights ---------- */
 .atlasvoice-root .atlasvoice-rangepicker {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: flex-end;
 	gap: 12px;
-	max-width: 260px;
+}
+
+.atlasvoice-root .atlasvoice-rangepicker > .components-base-control {
+	width: 260px;
+	max-width: 100%;
+}
+
+/* What an extension adds beside the period (Pro: export, email report). */
+.atlasvoice-root .atlasvoice-rangepicker-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.atlasvoice-root .atlasvoice-rangepicker-actions:empty {
+	display: none;
 }
 
 /* A block of code or structured data, shown as it is printed. */

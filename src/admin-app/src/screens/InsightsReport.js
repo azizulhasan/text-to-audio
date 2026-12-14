@@ -23,6 +23,7 @@ import { useCallback, useEffect, useState } from '@wordpress/element';
 
 import { request } from '../api';
 import { useApp } from '../app-context';
+import Slot, { getSlotFills } from '../extend/Slot';
 import { Empty, Pane, ProNote, Scroll, Section } from '../shell/parts';
 
 const ROUTE = 'tta/v1/report';
@@ -176,7 +177,7 @@ function postName( post ) {
  * @param {boolean} props.full  Whether to show every column.
  * @return {*} The table.
  */
-function PostsTable( { posts, full } ) {
+function PostsTable( { posts, full, onOpen } ) {
 	return (
 		<div className="atlasvoice-table-wrap">
 			<table className="atlasvoice-table">
@@ -202,7 +203,18 @@ function PostsTable( { posts, full } ) {
 				<tbody>
 					{ posts.map( ( post ) => (
 						<tr key={ post.id }>
-							<th scope="row">{ postName( post ) }</th>
+							<th scope="row">
+								{ onOpen ? (
+									<Button
+										variant="link"
+										onClick={ () => onOpen( post ) }
+									>
+										{ postName( post ) }
+									</Button>
+								) : (
+									postName( post )
+								) }
+							</th>
 							<td>{ post.plays.toLocaleString() }</td>
 							<td>
 								{ sprintf(
@@ -239,7 +251,7 @@ function PostsTable( { posts, full } ) {
  * @param {Function} props.go     Opens another screen.
  * @return {*} The view.
  */
-function Overview( { report, go } ) {
+function Overview( { report, go, onOpen } ) {
 	const { totals, progress } = report;
 	const started = progress.started;
 	const hours = Array.isArray( report.hours ) ? report.hours : [];
@@ -366,7 +378,10 @@ function Overview( { report, go } ) {
 				}
 			>
 				<Card>
-					<PostsTable posts={ report.posts.slice( 0, 5 ) } />
+					<PostsTable
+						posts={ report.posts.slice( 0, 5 ) }
+						onOpen={ onOpen }
+					/>
 				</Card>
 			</Section>
 		</>
@@ -380,7 +395,7 @@ function Overview( { report, go } ) {
  * @param {Object} props.report The report.
  * @return {*} The view.
  */
-function Posts( { report } ) {
+function Posts( { report, onOpen } ) {
 	const [ query, setQuery ] = useState( '' );
 	const wanted = query.trim().toLowerCase();
 	const posts = report.posts.filter(
@@ -404,7 +419,7 @@ function Posts( { report } ) {
 				/>
 			</CardBody>
 			{ posts.length ? (
-				<PostsTable posts={ posts } full />
+				<PostsTable posts={ posts } full onOpen={ onOpen } />
 			) : (
 				<CardBody>
 					<p className="atlasvoice-weak" role="status">
@@ -530,6 +545,11 @@ function Listeners( { report, isPro, go } ) {
 export default function InsightsReport() {
 	const { boot, go, isPro, route } = useApp();
 	const [ range, setRange ] = useState( lastRange );
+	// A post opened in what an extension shows for one post (Pro: its numbers).
+	const [ openPost, setOpenPost ] = useState( null );
+	const onOpen = getSlotFills( 'insights.post' ).length
+		? setOpenPost
+		: undefined;
 	const [ report, setReport ] = useState( null );
 	const [ failure, setFailure ] = useState( '' );
 	const [ loading, setLoading ] = useState( true );
@@ -576,6 +596,9 @@ export default function InsightsReport() {
 				] }
 			/>
 			{ loading && report && <Spinner /> }
+			<div className="atlasvoice-rangepicker-actions">
+				<Slot name="insights.actions" fillProps={ { range } } />
+			</div>
 		</div>
 	);
 
@@ -668,12 +691,14 @@ export default function InsightsReport() {
 						</Notice>
 					</div>
 				) }
-				{ view === 'posts' && <Posts report={ report } /> }
+				{ view === 'posts' && (
+					<Posts report={ report } onOpen={ onOpen } />
+				) }
 				{ view === 'listeners' && (
 					<Listeners report={ report } isPro={ isPro } go={ go } />
 				) }
 				{ view !== 'posts' && view !== 'listeners' && (
-					<Overview report={ report } go={ go } />
+					<Overview report={ report } go={ go } onOpen={ onOpen } />
 				) }
 			</>
 		);
@@ -684,6 +709,16 @@ export default function InsightsReport() {
 			<Scroll width={ 1080 }>
 				<div className="atlasvoice-section">{ picker }</div>
 				{ body }
+				{ openPost && (
+					<Slot
+						name="insights.post"
+						fillProps={ {
+							post: openPost,
+							range,
+							onClose: () => setOpenPost( null ),
+						} }
+					/>
+				) }
 			</Scroll>
 		</Pane>
 	);
