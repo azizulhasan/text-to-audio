@@ -39,7 +39,8 @@ class SpokenTextParityTest extends WP_UnitTestCase {
 	private function posts() {
 		$posts = array();
 		foreach ( glob( dirname( __DIR__, 3 ) . '/fixtures/parity/posts/*.html' ) as $file ) {
-			$posts[ basename( $file, '.html' ) ] = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			// A Windows checkout may turn the line ends into CRLF; the post is the same.
+			$posts[ basename( $file, '.html' ) ] = str_replace( "\r\n", "\n", (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		}
 		ksort( $posts );
 		return $posts;
