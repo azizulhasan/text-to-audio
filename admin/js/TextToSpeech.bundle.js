@@ -25,6 +25,11 @@ TextToSpeech.AudioJob = AtlasVoiceAudioJob;
 // no new global. The lean object (registry, version, text, speech) keeps this bundle
 // within its size budget; step 4 adds the audio part with TextToSpeech.SDK.use(audio).
 // TTS-378: one SDK per page. If another copy of the class (another bundle) made
-// it already, this copy uses that one; otherwise it makes it.
+// it already, this copy uses that one; otherwise it makes it. Not enumerable, so
+// the class's key list stays as it was (as on the copies that borrow it).
 const pageTts = window.TextToSpeech;
-TextToSpeech.SDK = (pageTts && (pageTts.SDK || pageTts.constructor.SDK)) || createTextSDK();
+Object.defineProperty(TextToSpeech, 'SDK', {
+    value: (pageTts && (pageTts.SDK || pageTts.constructor.SDK)) || createTextSDK(),
+    writable: true,
+    configurable: true,
+});

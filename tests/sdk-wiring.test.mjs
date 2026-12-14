@@ -49,7 +49,8 @@ test('TextToSpeech.SDK: set on the existing class from the core WordPress entry,
     const entry = read('admin/js/TextToSpeech.bundle.js');
     assert.match(entry, /import \{ createTextSDK \} from '\.\/sdk\/sdk-text\.js';/);
     // Tester finding F1: one SDK per page; a copy made earlier by another bundle is reused.
-    assert.match(entry, /^TextToSpeech\.SDK = \(pageTts && \(pageTts\.SDK \|\| pageTts\.constructor\.SDK\)\) \|\| createTextSDK\(\);$/m);
+    // Tester finding F2: set with defineProperty, not enumerable (key lists unchanged).
+    assert.match(entry, /^Object\.defineProperty\(TextToSpeech, 'SDK', \{\s+value: \(pageTts && \(pageTts\.SDK \|\| pageTts\.constructor\.SDK\)\) \|\| createTextSDK\(\),/m);
     assert.doesNotMatch(entry, /window\.[A-Za-z_$]+\s*=/);
 });
 
@@ -68,7 +69,8 @@ test('TextToSpeech.SDK: the lean core object takes a module once, and has no aud
 });
 
 test('TextToSpeech.SDK: the built TextToSpeech.min.js sets it', () => {
-    assert.match(read('admin/js/build/TextToSpeech.min.js'), /\.SDK=/);
+    // Since F2 it is set with defineProperty (not enumerable), reusing a page's SDK.
+    assert.match(read('admin/js/build/TextToSpeech.min.js'), /defineProperty\([\w$]+,"SDK",\{value:[\w$]+&&\([\w$]+\.SDK\|\|/);
 });
 
 test('TextToSpeech.SDK: the bundle does not carry the step 4 audio core (generator, cutters, transports)', () => {
@@ -76,4 +78,10 @@ test('TextToSpeech.SDK: the bundle does not carry the step 4 audio core (generat
     for (const f of ['admin/js/sdk/audio/generator.js', 'admin/js/sdk/audio/batch-cutters.js', 'admin/js/sdk/transport/host-transport.js', 'admin/js/sdk/sdk-audio.js']) {
         assert.ok(!files.includes(f), `TextToSpeech.bundle.js reaches ${f}`);
     }
+});
+
+test('package: the zip build leaves the core sources (admin/js/sdk) out', () => {
+    // The bundles carry what they need; the sources include the cloud transport,
+    // which must never ship in the WordPress plugin (tester mutation survivor).
+    assert.match(read('gulpfile.js'), /^\s*'!admin\/js\/sdk\/\*\*',$/m);
 });

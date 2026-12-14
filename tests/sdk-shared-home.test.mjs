@@ -101,3 +101,29 @@ test('SDK home: no new window global', () => {
     const added = Object.keys(w).filter((k) => !before.has(k));
     assert.deepEqual(added.filter((k) => /sdk/i.test(k)), []);
 });
+
+test('SDK home: not in the key list of the main TextToSpeech class either (tester finding F2)', () => {
+    const { baseClass } = playerOnePage();
+    const d = Object.getOwnPropertyDescriptor(baseClass, 'SDK');
+    assert.ok(d, 'the main class has its own SDK');
+    assert.equal(d.enumerable, false);
+    assert.ok(!Object.keys(baseClass).includes('SDK'));
+    // The old static names stay where they were.
+    for (const name of ['ProgressivePlayer', 'EditorNote', 'BrowserFallback', 'AudioJob', 'RestNonce', 'BrowserVoiceFallback']) {
+        assert.ok(Object.keys(baseClass).includes(name), name);
+    }
+});
+
+test("SDK home: getData() also gives player 1's class the SDK when that class had none (tester mutation survivor)", () => {
+    // The order where TextToSpeech.min.js's copy set window.TextToSpeech last:
+    // player 1's class never borrowed the SDK before its getData() runs.
+    const { w, baseClass, playerClass } = playerOnePage();
+    const sdk = sdkOf(baseClass);
+    delete playerClass.SDK;
+    w.TextToSpeech = baseClass;
+    assert.equal(playerClass.SDK, undefined);
+    getDataOfPlayerOne(w, playerClass);
+    assert.equal(playerClass.SDK, sdk, "player 1's class");
+    assert.equal(Object.getOwnPropertyDescriptor(playerClass, 'SDK').enumerable, false);
+    assert.equal(Object.getOwnPropertyDescriptor(w.TextToSpeech, 'SDK').value, sdk, 'the instance itself');
+});
