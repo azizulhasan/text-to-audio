@@ -1,9 +1,11 @@
 /**
  * text-to-speech-tts core (TTS-378): how characters are counted.
  *
- * The AtlasVoice service bills Unicode code points of the text after trimming
- * (server/routes/v1.js: `unicodeLength(text.trim())`), PHP checks sizes with
- * mb_strlen, Python with len: all code points. Browsers measure strings in
+ * The AtlasVoice service bills Unicode code points of the text after
+ * JavaScript's String.prototype.trim() (server/routes/v1.js:
+ * `unicodeLength(text.trim())`). trim() removes Unicode white space at both
+ * ends too (no-break space, U+3000, the byte-order mark, U+2028...), not only
+ * ASCII; other SDKs must trim that same set (contract version 2). Browsers measure strings in
  * UTF-16 units (`.length`), where an emoji counts 2. contracts/char-count-vectors.json
  * holds the cases every SDK must agree on.
  *
@@ -12,7 +14,7 @@
  */
 
 /**
- * Characters as the service counts them: code points after trimming.
+ * Characters as the service counts them: code points after JavaScript trim().
  *
  * @param {string} text
  * @returns {number}

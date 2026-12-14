@@ -6,8 +6,10 @@
  * _fetchFromApi), written down unchanged; test/core/cloud-transport.test.mjs
  * checks them against the contract's vectors.
  *
- * A retry repeats the same request id and the same idempotency key, so the
- * service can tell a retry from a new request and never bills twice.
+ * A retry repeats the same request id and the same Idempotency-Key (the cloud
+ * transport sends both), so the service can tell a retry from a new request.
+ * The service de-duplicates by that key on /v1/jobs; on /v1/synthesize it lets
+ * the header through and does not act on it yet.
  */
 export const RETRY_RULE = Object.freeze({
     version: 1,

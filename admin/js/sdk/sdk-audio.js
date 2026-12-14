@@ -11,6 +11,7 @@
  * Nothing here calls a server by itself: the cloud transport stays in the npm
  * entry (src/index.js).
  */
+import { defineCore } from './sdk-text.js';
 import AudioJob from './audio/audio-job.js';
 import { generate, classifyAnswer, LOCK_WAIT_MS, MAX_LOCK_RETRIES } from './audio/generator.js';
 import { splitIntoBatches, findBatchSplitPoint, cutWithSplitPoint } from './audio/batch-cutters.js';
@@ -28,7 +29,7 @@ export function attachAudio(sdk) {
     if (sdk.audio) {
         return sdk;
     }
-    Object.assign(sdk, {
+    defineCore(sdk, {
         audio: Object.freeze({
             AudioJob, generate, classifyAnswer, LOCK_WAIT_MS, MAX_LOCK_RETRIES,
             splitIntoBatches, findBatchSplitPoint, cutWithSplitPoint,

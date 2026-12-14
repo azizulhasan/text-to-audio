@@ -14,6 +14,12 @@
  *     whatever /v1/health says for site keys;
  *   - sends `X-Request-Id` (one per call, the same one on its retry) and
  *     `X-AtlasVoice-Client`;
+ *   - sends an `Idempotency-Key` per part: "syn:" + SHA-1 of the request body,
+ *     the same on its retry and for the same part asked again (the PHP SDK's
+ *     form for jobs is ref + ":" + SHA-1 of the text). Where the page has no
+ *     crypto.subtle (plain http), the key is "syn:" + the request id: still the
+ *     same on the retry. Today the service honours the key on /v1/jobs and lets
+ *     it through on /v1/synthesize (CORS), where it does nothing yet;
  *   - repeats a call only as contracts/retry-rule.json allows;
  *   - sends `total_chars` (code points, the billed count) with the first part only,
  *     as a hint so the service can refuse a text the plan cannot cover;
@@ -72,6 +78,28 @@ export function memoryCache(limit = 50) {
 }
 
 /**
+ * The Idempotency-Key of one part: "syn:" + SHA-1 (hex) of the JSON body, or
+ * "syn:" + the request id where crypto.subtle is missing. Always 1 to 128 of
+ * letters, digits and ". : - _", as the service requires.
+ *
+ * @param {Object} body The request body, as sent.
+ * @param {string} id   The request id of this call.
+ * @returns {Promise<string>}
+ */
+export async function idempotencyKey(body, id) {
+    const subtle = globalThis.crypto && globalThis.crypto.subtle;
+    if (subtle && typeof TextEncoder === 'function') {
+        try {
+            const digest = await subtle.digest('SHA-1', new TextEncoder().encode(JSON.stringify(body)));
+            return 'syn:' + [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+        } catch (error) {
+            // Fall through to the request id: a key that holds on the retry is what matters.
+        }
+    }
+    return 'syn:' + id;
+}
+
+/**
  * @param {Object}   options
  * @param {string}   options.apiKey   A publishable key (av_pub_…). A secret key is refused.
  * @param {string}   [options.apiUrl] The service; https://api.atlasvoice.cloud by default.
@@ -99,8 +127,8 @@ export function cloudTransport({
     const base = String(apiUrl).replace(/\/+$/, '');
     let health = null;
 
-    /** POST one part, repeating it only as the retry rule allows. */
-    async function post(body, id, retriesDone = 0) {
+    /** POST one part, repeating it only as the retry rule allows (same id, same key). */
+    async function post(body, id, key, retriesDone = 0) {
         const res = await fetchFn(base + '/v1/synthesize?raw=1', {
             method: 'POST',
             headers: {
@@ -108,6 +136,7 @@ export function cloudTransport({
                 Authorization: 'Bearer ' + apiKey,
                 'X-AtlasVoice-Client': client,
                 'X-Request-Id': id,
+                'Idempotency-Key': key,
             },
             body: JSON.stringify(body),
         });
@@ -117,7 +146,7 @@ export function cloudTransport({
         const waitMs = retryWait(res.status, res.headers.get('Retry-After'), retriesDone, RETRY_RULE);
         if (waitMs >= 0) {
             await wait(waitMs);
-            return post(body, id, retriesDone + 1);
+            return post(body, id, key, retriesDone + 1);
         }
         const answer = await res.json().catch(() => ({}));
         const e = (answer && answer.error) || {};
@@ -156,7 +185,8 @@ export function cloudTransport({
             if (voice) body.voice = voice;
             if (engine) body.engine = engine;
             if (Number.isInteger(totalChars) && totalChars > 0) body.total_chars = totalChars;
-            const audio = await post(body, requestId());
+            const id = requestId();
+            const audio = await post(body, id, await idempotencyKey(body, id));
             if (cache) cache.set(key, audio);
             return audio;
         },

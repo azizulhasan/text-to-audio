@@ -7,7 +7,9 @@
  * 24e91c00 / eb398ab90). Their code is byte-identical to the plugins' and
  * test/fixtures/batch-cuts.json (written from the plugins themselves by
  * test/tools/pin-batch-cuts.mjs) pins every cut. Change a cut only together
- * with the plugins, and regenerate the fixture from them.
+ * with the plugins, and regenerate the fixture from them. The threshold edge
+ * texts (batch-texts.json `edges`) sit on every threshold, and the test pins
+ * the SHA-256 of each function's source, so even a change no text reaches fails.
  *
  * These cut WordPress batches only. They are not the cloud's 1,000-character
  * part contract: that is splitIntoParts (core/text/split-into-parts.js).
