@@ -1,5 +1,12 @@
 import '@testing-library/jest-dom';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+	cleanup,
+	fireEvent,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
+import { addFilter, removeAllFilters } from '@wordpress/hooks';
 import { axe, toHaveNoViolations } from 'jest-axe';
 
 import { renderWithApp } from '../test-utils';
@@ -479,5 +486,38 @@ describe( 'What is read › Page areas', () => {
 		} );
 		await selectorField();
 		expect( await axe( pro.container ) ).toHaveNoViolations();
+	} );
+} );
+
+// TTS-347 gap 7: Pro lists and stops the rules of one post or one content
+// type in a place of this screen; with nothing filled the place is empty.
+describe( 'the place for the rules of Pro', () => {
+	afterEach( () => {
+		cleanup();
+		removeAllFilters( 'atlasvoice.slot.areas.rules' );
+	} );
+
+	it( 'gives what an extension shows the content type rules and a way to read them again', async () => {
+		fakeSite( PRO );
+		const Fill = ( { types, reload } ) => (
+			<button onClick={ reload }>{ types.length + ' type rules' }</button>
+		);
+		addFilter( 'atlasvoice.slot.areas.rules', 'test', ( f ) => [ ...f, Fill ] );
+		renderWithApp( <ContentAreas />, { hash: '#/content/areas' } );
+
+		const button = await screen.findByRole( 'button', { name: PRO.types.length + ' type rules' } );
+		const asked = window.fetch.mock.calls.length;
+		fireEvent.click( button );
+		await waitFor( () => expect( window.fetch.mock.calls.length ).toBeGreaterThan( asked ) );
+	} );
+
+	it( 'shows the place only where the rules are applied (with Pro)', async () => {
+		fakeSite( FREE );
+		const Fill = () => <span>Pro rules</span>;
+		addFilter( 'atlasvoice.slot.areas.rules', 'test', ( f ) => [ ...f, Fill ] );
+		renderWithApp( <ContentAreas />, { hash: '#/content/areas' } );
+
+		await screen.findByRole( 'button', { name: 'Save' } );
+		expect( screen.queryByText( 'Pro rules' ) ).toBeNull();
 	} );
 } );

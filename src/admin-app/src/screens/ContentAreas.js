@@ -25,6 +25,7 @@ import { useState } from '@wordpress/element';
 import { request } from '../api';
 import { useApp } from '../app-context';
 import useSettingsForm from '../hooks/use-settings-form';
+import Slot from '../extend/Slot';
 import { Pane, ProNote, Scroll, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import TokenField from '../shell/TokenField';
@@ -408,6 +409,14 @@ export default function ContentAreas() {
 							</div>
 						</Card>
 					</Section>
+				) }
+
+				{ values.types_applied && (
+					// Pro: the posts with a rule of their own, and stopping a rule.
+					<Slot
+						name="areas.rules"
+						fillProps={ { types, reload: form.reload } }
+					/>
 				) }
 
 				{ ! values.types_applied && (
