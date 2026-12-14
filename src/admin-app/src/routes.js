@@ -89,6 +89,8 @@ export const SCREENS = [
 		group: 'daily',
 		label: __( 'SEO & AI Search', 'text-to-audio' ),
 		icon: 'globe',
+		// A Pro feature: marked PRO in the menu of a Free site.
+		proMark: true,
 	},
 	{
 		id: 'site',

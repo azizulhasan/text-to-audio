@@ -4,6 +4,7 @@ import { Button } from '@wordpress/components';
 import { useApp } from '../app-context';
 import { GROUPS, SCREENS } from '../routes';
 import { AppIcon, ProBadge } from './parts';
+import { rememberProSource } from '../util/pro-source';
 
 /**
  * The left rail: the ten destinations in the order people work, grouped
@@ -127,6 +128,13 @@ export default function Rail( { open, onClose } ) {
 										<AppIcon name={ screen.icon } />
 										<span className="atlasvoice-rail-label">
 											{ screen.label }
+											{ screen.proMark && ! isPro && (
+												// Seen, not read: the screen itself says it is Pro.
+												<span aria-hidden="true">
+													{ ' ' }
+													<ProBadge />
+												</span>
+											) }
 										</span>
 									</Button>
 								);
@@ -139,7 +147,10 @@ export default function Rail( { open, onClose } ) {
 						<Button
 							variant="secondary"
 							className="atlasvoice-rail-upgrade"
-							onClick={ () => open_( 'account:plans' ) }
+							onClick={ () => {
+								rememberProSource( 'rail_upgrade' );
+								open_( 'account:plans' );
+							} }
 						>
 							{ __( 'Upgrade to Pro', 'text-to-audio' ) }
 						</Button>

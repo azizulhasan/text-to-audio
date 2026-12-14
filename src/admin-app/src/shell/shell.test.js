@@ -30,11 +30,30 @@ describe( 'Rail', () => {
 			'What is read',
 			'Audio library',
 			'Insights',
-			'SEO & AI Search',
+			// TTS-347: a Free site sees the Pro mark beside it.
+			'SEO & AI Search PRO',
 			'Site health',
 			'Account & plans',
 			'Help',
 		] );
+	} );
+
+	// TTS-347 gap 10: a Pro screen is marked in the menu of a Free site only.
+	it( 'marks SEO & AI Search as Pro on a Free site', () => {
+		const { container } = renderWithApp(
+			<Rail open={ false } onClose={ () => {} } />
+		);
+		const seo = screen.getByRole( 'button', { name: 'SEO & AI Search' } );
+		expect( seo.querySelector( '.atlasvoice-pro' ) ).not.toBeNull();
+		expect( container.querySelectorAll( '.atlasvoice-rail-nav .atlasvoice-pro' ) ).toHaveLength( 1 );
+	} );
+
+	it( 'shows no Pro mark in the menu when Pro is active', () => {
+		const { container } = renderWithApp(
+			<Rail open={ false } onClose={ () => {} } />,
+			{ boot: { isPro: true, proVersion: '3.5.2' } }
+		);
+		expect( container.querySelectorAll( '.atlasvoice-rail-nav .atlasvoice-pro' ) ).toHaveLength( 0 );
 	} );
 
 	it( 'drops Setup once setup is finished', () => {

@@ -262,6 +262,20 @@ describe( 'Voice › Voice', () => {
 			expect( screen.getAllByRole( 'radio' ) ).toHaveLength( 2 );
 		} );
 
+		// TTS-347 gap 10: a Free site sees what Pro's cloud voice adds, once.
+		it( 'shows the Pro line for AtlasVoice Cloud on a Free site', async () => {
+			fakeSite();
+			const { context } = renderWithApp( <VoiceVoice /> );
+			await screen.findByRole( 'radio', { name: /Browser voice/ } );
+
+			const notes = document.querySelectorAll( '.atlasvoice-pronote' );
+			expect( notes ).toHaveLength( 1 );
+			expect( notes[ 0 ].textContent ).toMatch( /AtlasVoice Cloud/ );
+			fireEvent.click( screen.getByRole( 'button', { name: 'See Pro' } ) );
+			expect( context.go ).toHaveBeenCalledWith( 'account:plans' );
+			expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe( 'voice_cloud' );
+		} );
+
 		it( 'does not let the natural voice be chosen before the site is connected', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );

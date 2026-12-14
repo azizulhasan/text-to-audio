@@ -28,7 +28,7 @@ import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { request } from '../api';
 import { useApp } from '../app-context';
 import useSettingsForm from '../hooks/use-settings-form';
-import { Chip, Facts, Pane, Scroll, Section } from '../shell/parts';
+import { Chip, Facts, Pane, ProNote, Scroll, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import { safeWebLink } from './home-words';
 import VoiceChoice from './VoiceChoice';
@@ -534,6 +534,18 @@ export default function VoiceVoice() {
 							</div>
 						) }
 					</div>
+				) }
+
+				{ ! isPro && form.values && (
+					<ProNote
+						from="voice_cloud"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
+						{ __(
+							'Pro adds AtlasVoice Cloud: premium natural voices and no monthly character limit.',
+							'text-to-audio'
+						) }
+					</ProNote>
 				) }
 
 				<Section

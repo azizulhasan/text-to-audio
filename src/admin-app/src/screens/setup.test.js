@@ -365,6 +365,23 @@ describe( 'Setup', () => {
 		expect( context.setSetupFinished ).toHaveBeenCalledWith( true );
 	} );
 
+	// TTS-347 gap 10: the finished setup shows what Pro adds, on a Free site.
+	it( 'offers to see what Pro adds once setup is done', async () => {
+		fakeSite();
+		fakeVoice();
+		const { context } = renderWithApp( <Setup />, {
+			hash: '#/setup',
+			setSetupFinished: jest.fn(),
+		} );
+		await goTo( 'Check it, then go live' );
+		fireEvent.click( screen.getByRole( 'button', { name: 'Finish setup' } ) );
+		await stepTitle( 'You are set up, still in staging' );
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'See what Pro adds' } ) );
+		expect( context.go ).toHaveBeenCalledWith( 'account:plans' );
+		expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe( 'setup_done' );
+	} );
+
 	it( 'goes live and turns counting on when that is chosen', async () => {
 		const site = fakeSite();
 		fakeVoice();

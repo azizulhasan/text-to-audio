@@ -39,6 +39,7 @@ import { AppIcon, Chip, Facts, Pane, Scroll } from '../shell/parts';
 import Tiles from '../shell/Tiles';
 import { MODE_LIVE, MODE_STAGING } from '../shell/use-mode-switch';
 import { SHAPES, shapeOf, stylePresets } from './PlayerLook';
+import { rememberProSource } from '../util/pro-source';
 
 const ROUTE = 'tta/v1/setup';
 
@@ -259,7 +260,7 @@ function presetOf( look ) {
  * @return {*} Setup.
  */
 export default function Setup() {
-	const { boot, go, notify, setMode, setSetupFinished } = useApp();
+	const { boot, go, isPro, notify, setMode, setSetupFinished } = useApp();
 	const [ setup, setSetup ] = useState( null );
 	const [ failure, setFailure ] = useState( '' );
 	const [ index, setIndex ] = useState( 0 );
@@ -546,6 +547,20 @@ export default function Setup() {
 									>
 										{ __(
 											'See the player on your site',
+											'text-to-audio'
+										) }
+									</Button>
+								) }
+								{ ! isPro && (
+									<Button
+										variant="link"
+										onClick={ () => {
+											rememberProSource( 'setup_done' );
+											go( 'account:plans' );
+										} }
+									>
+										{ __(
+											'See what Pro adds',
 											'text-to-audio'
 										) }
 									</Button>
