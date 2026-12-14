@@ -20,18 +20,16 @@ import {
 	TextareaControl,
 	TextControl,
 } from '@wordpress/components';
-import { useState } from '@wordpress/element';
 
-import { request } from '../api';
 import { useApp } from '../app-context';
 import useSettingsForm from '../hooks/use-settings-form';
 import Slot from '../extend/Slot';
 import { Pane, ProNote, Scroll, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import TokenField from '../shell/TokenField';
+import usePicker from '../shell/use-picker';
 
 const ROUTE = 'tta/v1/areas';
-const PICKER_ROUTE = 'tta/v1/step-rail/sample-url?scope=global';
 
 /** Element types people skip most. Any element name can be typed. */
 const COMMON_TAGS = [
@@ -99,8 +97,8 @@ function texts( tokens ) {
  * @return {*} What is read › Page areas.
  */
 export default function ContentAreas() {
-	const { boot, go, notify } = useApp();
-	const [ opening, setOpening ] = useState( false );
+	const { go } = useApp();
+	const { opening, openPicker } = usePicker();
 	const form = useSettingsForm(
 		ROUTE,
 		__(
@@ -155,35 +153,6 @@ export default function ContentAreas() {
 	const selector = typeof values.selector === 'string' ? values.selector : '';
 	// An empty selector is fine: the player then finds the text itself.
 	const selectorOk = selector.trim() === '' || isSelector( selector );
-
-	const openPicker = async () => {
-		setOpening( true );
-		try {
-			const sample = await request( boot, PICKER_ROUTE );
-			if ( sample && sample.url ) {
-				window.open( sample.url, '_blank', 'noopener' );
-			} else {
-				notify(
-					( sample && sample.reason ) ||
-						__(
-							'There is no published post to open the picker on.',
-							'text-to-audio'
-						),
-					'error'
-				);
-			}
-		} catch ( error ) {
-			notify(
-				sprintf(
-					/* translators: %s: error message from the site. */
-					__( 'The picker could not be opened: %s', 'text-to-audio' ),
-					error.message
-				),
-				'error'
-			);
-		}
-		setOpening( false );
-	};
 
 	return (
 		<Pane

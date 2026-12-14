@@ -400,6 +400,9 @@ class Admin_App {
 			'supportUrl'    => 'https://atlasaidev.com/contact-us/',
 			'whatsNew'      => \TTA\Help\Whats_New::all(),
 			'changelogUrl'  => \TTA\Help\Whats_New::CHANGELOG_URL,
+			// TTS-347: the header's "View your newest post" and the help menu's voice demo.
+			'visitorUrl'    => esc_url_raw( (string) \TTA\TTA_Helper::get_latest_post_preview_url() ),
+			'demoUrl'       => esc_url_raw( \TTA\TTA_Helper::get_pro_url( 'admin', 'help_menu', 'demo' ) ),
 			'showWelcome'   => self::welcome_pending(),
 			// TTS-347: the free natural-voice allowance; one source, never written into a string.
 			'freeChars'     => \TTA\TTA_AtlasVoice_Service::free_monthly_chars(),

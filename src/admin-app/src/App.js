@@ -17,6 +17,7 @@ import { getScreenComponent } from './screens/registry';
 import ApiError from './shell/ApiError';
 import Header from './shell/Header';
 import Rail from './shell/Rail';
+import { registerCommands } from './shell/commands';
 import ScreenTabs from './shell/ScreenTabs';
 import StatusBar, { MODE_LIVE, MODE_STAGING } from './shell/StatusBar';
 import Welcome from './shell/Welcome';
@@ -115,6 +116,12 @@ export default function App( { boot } ) {
 			} );
 		},
 		[ isPro ]
+	);
+
+	// Every screen in WordPress's command palette (Ctrl+K) while the app is open.
+	useEffect(
+		() => registerCommands( go, { isPro, setupFinished } ),
+		[ go, isPro, setupFinished ]
 	);
 
 	useEffect( () => {

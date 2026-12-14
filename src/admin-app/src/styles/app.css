@@ -2592,3 +2592,20 @@ body.atlasvoice-app-page #atlasvoice-app {
 .atlasvoice-root .atlasvoice-issue > .components-button {
 	flex: none;
 }
+
+/* TTS-347: Help › Keyboard shortcuts. */
+.atlasvoice-keys {
+	margin: 0;
+}
+
+.atlasvoice-keys-row {
+	display: grid;
+	grid-template-columns: 110px 1fr;
+	gap: 12px;
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.atlasvoice-keys-row dd {
+	margin: 0;
+}
