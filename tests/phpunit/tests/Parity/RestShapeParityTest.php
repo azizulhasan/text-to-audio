@@ -35,6 +35,7 @@ class RestShapeParityTest extends WP_UnitTestCase {
 				'post_status'  => 'publish',
 			)
 		);
+		$this->reset_plugin_state();
 		global $wp_rest_server;
 		$wp_rest_server = null;
 		rest_get_server();
@@ -44,6 +45,34 @@ class RestShapeParityTest extends WP_UnitTestCase {
 	public function tear_down() {
 		remove_filter( 'pre_http_request', array( $this, 'block_http' ), 1 );
 		parent::tear_down();
+	}
+
+	/**
+	 * Every answer is recorded from one known state (TTS-378 F3).
+	 *
+	 * Other test classes leave plugin options behind (data made in
+	 * wpSetUpBeforeClass is committed, and the plugin's caches outlive a test),
+	 * so the shapes depended on which tests ran first. The plugin's options and
+	 * caches are removed here (inside this test's transaction, so other tests do
+	 * not see it), then the list settings get one item each, so the golden pins
+	 * the type of their items rather than "empty".
+	 */
+	private function reset_plugin_state() {
+		global $wpdb;
+		$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'tta\\_%' OR option_name LIKE 'tts\\_%' OR option_name LIKE 'atlasvoice\\_%' OR option_name LIKE '\\_transient%atlas%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( $names as $name ) {
+			delete_option( $name );
+		}
+		wp_cache_flush();
+
+		update_option(
+			\TTA\Content\Areas::OPTION,
+			array(
+				\TTA\Content\Areas::FIELDS['skip_areas']   => '.parity-skip',
+				\TTA\Content\Areas::FIELDS['skip_tags']    => 'aside',
+				\TTA\Content\Areas::FIELDS['skip_phrases'] => 'Parity phrase',
+			)
+		);
 	}
 
 	/** No request leaves the test: every outgoing call fails the same way. */
@@ -77,7 +106,10 @@ class RestShapeParityTest extends WP_UnitTestCase {
 
 	public function test_the_admin_app_still_calls_about_forty_routes() {
 		$routes = $this->screen_routes();
-		$this->assertGreaterThan( 30, count( $routes ), 'the grep found too few routes: is the admin app source still at src/admin-app/src?' );
+		// 44 on feature/TTS-347, the three post-panel routes built from a
+		// variable among them (TTS-378 F4).
+		$this->assertGreaterThanOrEqual( 44, count( $routes ), 'the grep found too few routes: is the admin app source still at src/admin-app/src?' );
+		$this->assertContains( 'tta/v1/post-panel/{id}/audio', $routes );
 	}
 
 	public function test_route_list_and_shapes_equal_the_recording() {
@@ -90,6 +122,8 @@ class RestShapeParityTest extends WP_UnitTestCase {
 			if ( isset( $parts[1] ) ) {
 				parse_str( $parts[1], $query );
 			}
+			// A per-post route with more after the id (tta/v1/post-panel/{id}/audio).
+			$path = str_replace( '{id}', (string) $this->post_id, $path );
 			if ( '/' === substr( $parts[0], -1 ) ) {
 				// A per-post route: the screen appends the post id.
 				$path .= '/' . $this->post_id;

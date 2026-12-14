@@ -116,9 +116,18 @@
             "status": 200,
             "shape": {
                 "selector": "string",
-                "skip_areas": "empty",
-                "skip_phrases": "empty",
-                "skip_tags": "empty",
+                "skip_areas": [
+                    "list",
+                    "string"
+                ],
+                "skip_phrases": [
+                    "list",
+                    "string"
+                ],
+                "skip_tags": [
+                    "list",
+                    "string"
+                ],
                 "types": "empty",
                 "types_applied": "bool"
             }
@@ -803,6 +812,47 @@
                 "shortcode": "string"
             }
         }
+    },
+    "tta/v1/post-panel/{id}/audio": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)/audio",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "id": "integer"
+                }
+            }
+        ]
+    },
+    "tta/v1/post-panel/{id}/audio-off": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)/audio-off",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "id": "integer",
+                    "off": "boolean"
+                }
+            }
+        ]
+    },
+    "tta/v1/post-panel/{id}/player": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)/player",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "id": "integer",
+                    "shown": "boolean"
+                }
+            }
+        ]
     },
     "tta/v1/preview-link": {
         "route": "/tta/v1/preview-link",

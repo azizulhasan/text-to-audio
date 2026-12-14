@@ -160,12 +160,19 @@ class Parity_Golden {
 				$routes[] = $route;
 			}
 
-			// const ROUTE = 'tta/v1/x'; ... ROUTE + '/y'
-			preg_match_all( '#const\s+([A-Z_]+)\s*=\s*[\'"`](' . $quoted . '[^\'"`]*)[\'"`]#', $code, $constants, PREG_SET_ORDER );
+			// const ROUTE = 'tta/v1/x'; ... ROUTE + '/y', for any name (route,
+			// ROUTE, panelRoute). A value that ends in '/' and goes on with
+			// "+ something" is a per-post base: 'tta/v1/post-panel/' + id, so
+			// route + '/audio' is tta/v1/post-panel/{id}/audio.
+			preg_match_all( '#const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*[\'"`](' . $quoted . '[^\'"`]*)[\'"`](\s*\+)?#', $code, $constants, PREG_SET_ORDER );
 			foreach ( $constants as $constant ) {
-				preg_match_all( '#\b' . $constant[1] . '\s*\+\s*[\'"`](/[^\'"`$]*)#', $code, $joins );
+				$prefix = $constant[2];
+				if ( ! empty( $constant[3] ) && '/' === substr( $prefix, -1 ) ) {
+					$prefix .= '{id}';
+				}
+				preg_match_all( '#(?<![A-Za-z0-9_$.])' . preg_quote( $constant[1], '#' ) . '\s*\+\s*[\'"`](/[^\'"`$]*)#', $code, $joins );
 				foreach ( $joins[1] as $suffix ) {
-					$routes[] = $constant[2] . $suffix;
+					$routes[] = $prefix . $suffix;
 				}
 			}
 		}
