@@ -1359,7 +1359,7 @@ body.atlasvoice-app-page #atlasvoice-app {
 	}
 }
 
-@media (max-width: 600px) {
+@media (max-width: 781px) {
 
 	.atlasvoice-root .atlasvoice-journey {
 		grid-template-columns: minmax(0, 1fr);
@@ -2319,7 +2319,7 @@ body.atlasvoice-app-page #atlasvoice-app {
 	}
 }
 
-@media (max-width: 600px) {
+@media (max-width: 781px) {
 
 	.atlasvoice-root .atlasvoice-row {
 		flex-direction: column;
@@ -2598,5 +2598,12 @@ body.atlasvoice-app-page #atlasvoice-app {
 }
 .atlasvoice-root .atlasvoice-usage.is-err .atlasvoice-usage-bar span {
 	background: #cc1818;
+}
+
+@media (max-width: 781px) {
+	/* TTS-347: on a phone the status bar keeps the share and See plans, not the bar. */
+	.atlasvoice-root .atlasvoice-usage-bar {
+		display: none;
+	}
 }
 
