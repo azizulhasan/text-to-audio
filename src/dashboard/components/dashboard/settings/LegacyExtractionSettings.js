@@ -242,7 +242,7 @@ export default function LegacyExtractionSettings({settings, handleChange}) {
                     />
                     <Form.Text className="text-muted">
                         {__(
-                            "HTML tags to skip within the included content. Pipe-separated. script, style, figure, and figcaption are always excluded automatically. Example: sub|sup|blockquote",
+                            "HTML tags to skip within the included content. Pipe-separated. script and style are always skipped. Leave it empty to use the default list, which also skips figure (image captions). Example: sub|sup|blockquote",
                             "text-to-audio"
                         )}
                     </Form.Text>

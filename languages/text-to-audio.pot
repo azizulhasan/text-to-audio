@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Text To Speech TTS Accessibility 2.4.1\n"
+"Project-Id-Version: Text To Speech TTS Accessibility 2.4.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/text-to-audio-TTS-347\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T15:55:36+00:00\n"
+"POT-Creation-Date: 2026-12-14T04:01:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: text-to-audio\n"
@@ -451,7 +451,7 @@ msgid "%1$s of %2$s characters used · resets %3$s"
 msgstr ""
 
 #: admin/TTA_Dashboard_Widget.php:220
-#: includes/TTA_Helper.php:1804
+#: includes/TTA_Helper.php:1788
 #: includes/TTA_Notices.php:853
 #: admin/js/build/chunks/tab-settings.e39ea2beb787fa39.chunk.js:2
 #: src/dashboard/components/dashboard/atlasvoice/AtlasVoiceSettingsCard.js:116
@@ -1084,7 +1084,7 @@ msgid "The period: the last 7, 30 or 90 days, or \"all\" for everything."
 msgstr ""
 
 #: api/Route_Access.php:63
-#: api/TTA_Api_Routes.php:1720
+#: api/TTA_Api_Routes.php:1757
 msgid "Invalid or missing nonce."
 msgstr ""
 
@@ -1516,44 +1516,52 @@ msgstr ""
 msgid "Nothing selected to delete."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1562
+#: api/TTA_Api_Routes.php:1545
+msgid "The audio file could not be deleted. Check that WordPress can write to the uploads folder, then try again."
+msgstr ""
+
+#: api/TTA_Api_Routes.php:1547
+msgid "No audio file was found for this language, so nothing was deleted."
+msgstr ""
+
+#: api/TTA_Api_Routes.php:1599
 msgid "Missing post, language or file."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1571
+#: api/TTA_Api_Routes.php:1608
 msgid "The upload did not arrive intact."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1582
+#: api/TTA_Api_Routes.php:1619
 msgid "That file is not an MP3."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1600
+#: api/TTA_Api_Routes.php:1637
 msgid "This audio cannot be replaced with the current player."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1617
+#: api/TTA_Api_Routes.php:1654
 msgid "The active player does not play uploaded audio."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1631
+#: api/TTA_Api_Routes.php:1668
 msgid "The file could not be written. Check the uploads folder permissions."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1695
+#: api/TTA_Api_Routes.php:1732
 #: includes/atlasvoice/RestRoutes.php:692
 msgid "You do not have permission to access this resource."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1735
+#: api/TTA_Api_Routes.php:1772
 msgid "You cannot edit this post."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1767
+#: api/TTA_Api_Routes.php:1804
 msgid "Invalid or missing nonce for frontend POST request."
 msgstr ""
 
-#: api/TTA_Api_Routes.php:1775
+#: api/TTA_Api_Routes.php:1812
 msgid "Invalid nonce or insufficient permissions."
 msgstr ""
 
@@ -2428,7 +2436,7 @@ msgid "This AtlasVoice service has no audio jobs yet. Audio is made the usual wa
 msgstr ""
 
 #: includes/Cloud/Jobs.php:534
-#: includes/TTA_AtlasVoice_Service.php:1010
+#: includes/TTA_AtlasVoice_Service.php:1017
 msgid "The AtlasVoice service could not be reached. Please try again in a few minutes."
 msgstr ""
 
@@ -4158,65 +4166,65 @@ msgid "AtlasVoice TTS"
 msgstr ""
 
 #. translators: 1: language of this post, 2: language of the site.
-#: includes/TTA_Helper.php:1721
+#: includes/TTA_Helper.php:1705
 #, php-format
 msgid "This post is in %1$s. AtlasVoice reads every post in the site language (%2$s)."
 msgstr ""
 
-#: includes/TTA_Helper.php:1727
+#: includes/TTA_Helper.php:1711
 msgid "Bulk generation and audio per language are available in AtlasVoice Pro."
 msgstr ""
 
-#: includes/TTA_Helper.php:1774
+#: includes/TTA_Helper.php:1758
 msgid "Want one natural voice for every visitor? Make an MP3 of this post for free with AtlasVoice TTS."
 msgstr ""
 
-#: includes/TTA_Helper.php:1775
+#: includes/TTA_Helper.php:1759
 #: src/dashboard/components/dashboard/atlasvoice/WhatsNew.js:41
 msgid "Set it up"
 msgstr ""
 
-#: includes/TTA_Helper.php:1786
+#: includes/TTA_Helper.php:1770
 msgid "Waiting for your email confirmation. Audio is made once you click the link we sent."
 msgstr ""
 
 #. translators: %s: date the monthly allowance resets.
-#: includes/TTA_Helper.php:1810
+#: includes/TTA_Helper.php:1794
 #, php-format
 msgid "This month’s AtlasVoice TTS allowance is used up. Visitors hear the browser voice on this post until %s; then it gets natural audio automatically."
 msgstr ""
 
 #. translators: 1: characters in this post, 2: characters left this month, 3: date the allowance resets.
-#: includes/TTA_Helper.php:1824
+#: includes/TTA_Helper.php:1808
 #, php-format
 msgid "This post needs about %1$s characters and %2$s are left this month. Visitors hear the browser voice on this post until %3$s."
 msgstr ""
 
-#: includes/TTA_Helper.php:1866
+#: includes/TTA_Helper.php:1850
 msgid "Stored off-site"
 msgstr ""
 
-#: includes/TTA_Helper.php:3163
+#: includes/TTA_Helper.php:3303
 msgid "Autoptimize"
 msgstr ""
 
-#: includes/TTA_Helper.php:3169
+#: includes/TTA_Helper.php:3309
 msgid "LiteSpeed Cache"
 msgstr ""
 
-#: includes/TTA_Helper.php:3175
+#: includes/TTA_Helper.php:3315
 msgid "WP Rocket"
 msgstr ""
 
-#: includes/TTA_Helper.php:3181
+#: includes/TTA_Helper.php:3321
 msgid "W3 Total Cache"
 msgstr ""
 
-#: includes/TTA_Helper.php:3187
+#: includes/TTA_Helper.php:3327
 msgid "WP-Optimize"
 msgstr ""
 
-#: includes/TTA_Helper.php:3193
+#: includes/TTA_Helper.php:3333
 msgid "SG Optimizer"
 msgstr ""
 
@@ -14974,7 +14982,7 @@ msgstr ""
 
 #: src/dashboard/components/dashboard/settings/LegacyExtractionSettings.js:244
 #: src/dashboard/css-selectors/CSSSelectorsForPosts.js:271
-msgid "HTML tags to skip within the included content. Pipe-separated. script, style, figure, and figcaption are always excluded automatically. Example: sub|sup|blockquote"
+msgid "HTML tags to skip within the included content. Pipe-separated. script and style are always skipped. Leave it empty to use the default list, which also skips figure (image captions). Example: sub|sup|blockquote"
 msgstr ""
 
 #: src/dashboard/components/dashboard/settings/LegacyExtractionSettings.js:262

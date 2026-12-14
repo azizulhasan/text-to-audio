@@ -268,7 +268,7 @@ export default function CSSSelectorsForPosts() {
             placeholder: isPro
                 ? __('Multiple Tags Will Be Pipe(|) Separated.', 'text-to-audio')
                 : __('Exclude tags is a pro feature.', 'text-to-audio'),
-            helperText: __('HTML tags to skip within the included content. Pipe-separated. script, style, figure, and figcaption are always excluded automatically. Example: sub|sup|blockquote', 'text-to-audio'),
+            helperText: __('HTML tags to skip within the included content. Pipe-separated. script and style are always skipped. Leave it empty to use the default list, which also skips figure (image captions). Example: sub|sup|blockquote', 'text-to-audio'),
         },
         {
             name: 'tta__settings_exclude_texts',

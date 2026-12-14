@@ -402,7 +402,16 @@ class ServiceRequestsTest extends WP_UnitTestCase {
 		$this->assertTrue( $result );
 		$this->assertSame( Service::base_url() . '/v1/projects/license', $request['url'] );
 		$this->assertSame( 'POST', $request['args']['method'] );
-		$this->assertSame( array( 'license_key' => 'sk_freemius_licence_key' ), json_decode( $request['args']['body'], true ) );
+		// TTS-395 (2.4.2): both addresses go with the key, so a licence Freemius recorded at the
+		// WordPress Address still matches a site whose WordPress lives in its own folder.
+		$this->assertSame(
+			array(
+				'license_key'   => 'sk_freemius_licence_key',
+				'site_url'      => home_url( '/' ),
+				'wordpress_url' => site_url( '/' ),
+			),
+			json_decode( $request['args']['body'], true )
+		);
 		$this->assertTrue( Service::has_license_attached() );
 		// The licence key is sent, never kept.
 		$this->assertStringNotContainsString( 'sk_freemius_licence_key', wp_json_encode( get_option( Service::OPTION ) ) );
