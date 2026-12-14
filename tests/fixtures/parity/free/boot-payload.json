@@ -1,0 +1,470 @@
+{
+    "ajaxUrl": "string",
+    "changelogUrl": "string",
+    "classicUrl": "string",
+    "demoUrl": "string",
+    "docsUrl": "string",
+    "freeChars": "number",
+    "helpTopics": {
+        "account:licence": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "account:plans": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "account:usage": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "content:areas": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "content:text": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "content:where": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "editor": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "help:docs": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "help:more": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "help:moved": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "insights": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "library": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "library:clean": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "library:settings": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "overview": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "player:ai": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "player:embed": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "player:look": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "player:place": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "player:read": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "player:words": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "seo": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:hear": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:live": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:look": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:mp3": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:report": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:voice": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "setup:where": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "site:advanced": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "site:health": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "site:privacy": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "site:versions": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "voice:languages": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "voice:pronunciation": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "voice:providers": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "voice:providers#gcs": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        },
+        "voice:voice": {
+            "docUrl": "string",
+            "pro": "bool",
+            "steps": [
+                "list",
+                "string"
+            ],
+            "title": "string",
+            "videoLength": "string",
+            "videoUrl": "string"
+        }
+    },
+    "isPro": "bool",
+    "loginUrl": "string",
+    "logoUrl": "string",
+    "mode": "string",
+    "proVersion": "string",
+    "restNonce": "string",
+    "restUrl": "string",
+    "setupFinished": "bool",
+    "showWelcome": "bool",
+    "supportUrl": "string",
+    "upgrade": {
+        "text": "string",
+        "url": "string"
+    },
+    "usage": {
+        "band": "string",
+        "left": "null",
+        "limit": "null",
+        "resets_at": "number",
+        "used": "number"
+    },
+    "version": "string",
+    "visitorUrl": "string",
+    "whatsNew": [
+        "list",
+        {
+            "help": "string",
+            "route": "string",
+            "title": "string"
+        }
+    ]
+}

@@ -1,0 +1,286 @@
+{
+    "player_not_active": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "player_not_active",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "missing_post (admin preview without a post)": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "post_not_available",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "invalid_title": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "invalid_title",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "missing_parameters (empty text)": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "missing_parameters",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "batch_too_long": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "content_too_long",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "audio_off_for_post": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "audio_off_for_post",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": {
+            "_atlasvoice_audio_off": "1"
+        }
+    },
+    "not_connected": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "not_connected",
+                "file_already_exists": false
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "locked (another visitor)": {
+        "answer": {
+            "status": true,
+            "data": {
+                "url": "",
+                "message": "locked",
+                "file_already_exists": false,
+                "part": 1,
+                "parts": 2
+            }
+        },
+        "requests": [],
+        "files": [],
+        "meta": []
+    },
+    "service error": {
+        "answer": {
+            "status": false,
+            "data": {
+                "url": "",
+                "message": "quota_exceeded",
+                "file_already_exists": false
+            }
+        },
+        "requests": [
+            {
+                "url": "<service>/v1/synthesize?raw=1",
+                "method": "POST",
+                "timeout": 120,
+                "headers": {
+                    "Accept": "audio/mpeg",
+                    "Authorization": "Bearer <KEY>",
+                    "Content-Type": "application/json",
+                    "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                    "X-Request-Id": "<request id>"
+                },
+                "body": {
+                    "text": "The mill stands by the river.",
+                    "lang": "en",
+                    "engine": "gtts",
+                    "ref": "post-900378",
+                    "total_chars": 120
+                }
+            }
+        ],
+        "files": [],
+        "meta": []
+    },
+    "batch_skipped": {
+        "answer": {
+            "status": true,
+            "data": {
+                "url": "",
+                "message": "batch_skipped",
+                "file_already_exists": false
+            }
+        },
+        "requests": [
+            {
+                "url": "<service>/v1/synthesize?raw=1",
+                "method": "POST",
+                "timeout": 120,
+                "headers": {
+                    "Accept": "audio/mpeg",
+                    "Authorization": "Bearer <KEY>",
+                    "Content-Type": "application/json",
+                    "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                    "X-Request-Id": "<request id>"
+                },
+                "body": {
+                    "text": "{}",
+                    "lang": "en",
+                    "engine": "gtts",
+                    "ref": "post-900378",
+                    "total_chars": 120
+                }
+            }
+        ],
+        "files": {
+            "<title>-1.skip": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "meta": []
+    },
+    "batch_stored": {
+        "answer": {
+            "status": true,
+            "data": {
+                "url": "<audio url>/2001/02/03/<title>-1.mp3",
+                "message": "batch_stored",
+                "file_already_exists": false
+            }
+        },
+        "requests": [
+            {
+                "url": "<service>/v1/synthesize?raw=1",
+                "method": "POST",
+                "timeout": 120,
+                "headers": {
+                    "Accept": "audio/mpeg",
+                    "Authorization": "Bearer <KEY>",
+                    "Content-Type": "application/json",
+                    "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                    "X-Request-Id": "<request id>"
+                },
+                "body": {
+                    "text": "The mill stands by the river.",
+                    "lang": "en",
+                    "engine": "gtts",
+                    "ref": "post-900378",
+                    "total_chars": 120
+                }
+            }
+        ],
+        "files": {
+            "<title>-1.mp3": "5cc75ce42615cd4029d36bd3e03b2f08"
+        },
+        "meta": []
+    },
+    "completed": {
+        "answer": {
+            "status": true,
+            "data": {
+                "url": "<audio url>/2001/02/03/<title>.mp3",
+                "message": "completed",
+                "file_already_exists": false
+            }
+        },
+        "requests": [
+            {
+                "url": "<service>/v1/synthesize?raw=1",
+                "method": "POST",
+                "timeout": 120,
+                "headers": {
+                    "Accept": "audio/mpeg",
+                    "Authorization": "Bearer <KEY>",
+                    "Content-Type": "application/json",
+                    "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                    "X-Request-Id": "<request id>"
+                },
+                "body": {
+                    "text": "It turns all day.",
+                    "lang": "en",
+                    "engine": "gtts",
+                    "ref": "post-900378"
+                }
+            }
+        ],
+        "files": {
+            "<title>.mp3": "7c0d3a7fc29584cd4e6d2f151aff7029"
+        },
+        "meta": {
+            "_atlasvoice_audio_hashes": {
+                "en": {
+                    "file": "<title>.mp3",
+                    "hash": "5bd7e089b3b9244fb7e28b7f42110daa",
+                    "time": "<unix time>"
+                }
+            },
+            "tts_is_mp3_file_url_exists": "1",
+            "tts_mp3_file_urls": {
+                "en": "<audio url>/2001/02/03/<title>.mp3"
+            }
+        }
+    },
+    "already made": {
+        "answer": {
+            "status": true,
+            "data": {
+                "url": "<audio url>/2001/02/03/<title>.mp3",
+                "message": "",
+                "file_already_exists": true
+            }
+        },
+        "requests": [],
+        "files": {
+            "<title>.mp3": "7c0d3a7fc29584cd4e6d2f151aff7029"
+        },
+        "meta": {
+            "_atlasvoice_audio_hashes": {
+                "en": {
+                    "file": "<title>.mp3",
+                    "hash": "5bd7e089b3b9244fb7e28b7f42110daa",
+                    "time": "<unix time>"
+                }
+            },
+            "tts_is_mp3_file_url_exists": "1",
+            "tts_mp3_file_urls": {
+                "en": "<audio url>/2001/02/03/<title>.mp3"
+            }
+        }
+    }
+}

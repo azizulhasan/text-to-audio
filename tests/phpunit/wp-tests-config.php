@@ -41,3 +41,10 @@ define( 'WP_TESTS_EMAIL', 'admin@example.org' );
 define( 'WP_TESTS_TITLE', 'AtlasVoice tests' );
 define( 'WP_PHP_BINARY', 'php' );
 define( 'WP_DEBUG', true );
+
+// TTS-378: the local site's must-use plugins load in the tests too, and CI has
+// none. Point this at an empty folder to run the tests the way CI does (the
+// parity goldens must not depend on a local mu-plugin).
+if ( getenv( 'WP_TESTS_MU_PLUGIN_DIR' ) ) {
+	define( 'WPMU_PLUGIN_DIR', getenv( 'WP_TESTS_MU_PLUGIN_DIR' ) );
+}
