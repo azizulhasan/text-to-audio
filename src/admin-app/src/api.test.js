@@ -36,6 +36,21 @@ describe( 'buildUrl', () => {
 	} );
 } );
 
+describe( 'buildUrl with a query inside the route', () => {
+	// TTS-347: "route?range=7" on plain permalinks gave "?rest_route=/route?range=7", a 404.
+	it( 'moves the query out of the route on plain permalinks', () => {
+		expect(
+			buildUrl( 'https://a.test/index.php?rest_route=/', 'tta/v1/x?range=7&b=1', { c: 2 } )
+		).toBe( 'https://a.test/index.php?rest_route=/tta/v1/x&range=7&b=1&c=2' );
+	} );
+
+	it( 'keeps it working on pretty permalinks', () => {
+		expect( buildUrl( 'https://a.test/wp-json/', 'tta/v1/x?range=7' ) ).toBe(
+			'https://a.test/wp-json/tta/v1/x?range=7'
+		);
+	} );
+} );
+
 describe( 'request', () => {
 	const boot = { restUrl: 'https://a.test/wp-json/', restNonce: 'n0nce' };
 

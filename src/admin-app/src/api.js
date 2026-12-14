@@ -15,8 +15,13 @@
  * @return {string} The address.
  */
 export function buildUrl( restUrl, path, query = {} ) {
-	const url = String( restUrl ) + String( path ).replace( /^\/+/, '' );
-	const args = new URLSearchParams( query ).toString();
+	// A query written into the route ("x?range=7") is moved to the arguments:
+	// with plain permalinks a second "?" would become part of rest_route.
+	const [ route, inline = '' ] = String( path ).split( /\?(.*)/s );
+	const url = String( restUrl ) + route.replace( /^\/+/, '' );
+	const args = [ inline, new URLSearchParams( query ).toString() ]
+		.filter( Boolean )
+		.join( '&' );
 
 	if ( ! args ) {
 		return url;

@@ -535,7 +535,7 @@ export default function InsightsReport() {
 		setFailure( '' );
 		setLoading( true );
 		try {
-			setReport( await request( boot, ROUTE + '?range=' + range ) );
+			setReport( await request( boot, ROUTE, { query: { range } } ) );
 		} catch ( error ) {
 			setFailure( error.message );
 		}
