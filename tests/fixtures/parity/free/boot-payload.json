@@ -445,6 +445,7 @@
     "restUrl": "string",
     "setupFinished": "bool",
     "showWelcome": "bool",
+    "siteToday": "string",
     "supportUrl": "string",
     "upgrade": {
         "text": "string",
