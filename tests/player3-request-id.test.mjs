@@ -4,6 +4,9 @@
  * - Every batch request to tta/v1/gtts carries an X-Request-Id (16 hex
  *   characters, new per request), so one request can be followed in logs.
  * - A request sent again after the nonce is renewed keeps its id.
+ * - No Idempotency-Key, on purpose: Free's PHP does not read it on tta/v1/gtts,
+ *   and the cloud requests stay identical; the key comes with the step that
+ *   changes PHP (Sage, 2026-12-14).
  * - The job and nonce requests are unchanged (no id).
  * - Loading player 3 gives TextToSpeech.SDK its audio part (sdk.use(audio)).
  */
@@ -59,3 +62,23 @@ test('SDK: player 3 gives TextToSpeech.SDK the audio part, once', () => {
     assert.deepEqual(lean.transportNames(), ['host']);
 });
 
+
+test('headers: no Idempotency-Key on any request, and only the known headers on the batches', async () => {
+    const { headerNames, requests, result } = await run({ content: TEXT, answers: [
+        NO_JOB,
+        { status: 403, body: { code: 'rest_cookie_invalid_nonce' } },
+        { status: 200, body: { nonce: 'nonce-2' }, nonce: 'nonce-2' },
+        ok({ message: 'batch_stored', url: 'p1' }),
+        ok({ message: 'batch_stored', url: 'p2' }),
+        ok({ message: 'completed', url: 'final' }),
+    ] });
+    assert.deepEqual(result, { url: 'final' });
+    for (const names of headerNames) {
+        assert.ok(!names.some((n) => /idempotency/i.test(n)), `a request sent ${names.join(', ')}`);
+    }
+    requests.forEach((r, i) => {
+        if (r.url.endsWith('/gtts')) {
+            assert.deepEqual([...headerNames[i]].sort(), ['Content-Type', 'X-Request-Id', 'X-WP-Nonce']);
+        }
+    });
+});

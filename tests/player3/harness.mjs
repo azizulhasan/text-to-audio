@@ -37,7 +37,7 @@ const PINNED_HEADERS = ['Content-Type', 'X-WP-Nonce'];
  * @param {string} scene.content
  * @param {Object} scene.extra     The player's extra data (post_id, language, …).
  * @param {Array}  scene.answers   [{status, body}] in the order the player asks.
- * @returns {Promise<{result, requests, screen, requestIds}>}
+ * @returns {Promise<{result, requests, screen, requestIds, headerNames}>} headerNames: every header name of every request, in order.
  */
 export async function run({ content, extra = { post_id: 7, language: 'en', file_url_key: 'en', file_name: 'my-post', date: '2026/12' }, answers }) {
     storage.clear();
@@ -46,10 +46,12 @@ export async function run({ content, extra = { post_id: 7, language: 'en', file_
     const queue = [...answers];
     const requests = [];
     const requestIds = [];
+    const headerNames = [];
 
     globalThis.fetch = async (url, init = {}) => {
         const headers = init.headers || {};
         if ('X-Request-Id' in headers) requestIds.push(headers['X-Request-Id']);
+        headerNames.push(Object.keys(headers));
         requests.push({
             url: String(url),
             method: init.method || 'GET',
@@ -70,5 +72,5 @@ export async function run({ content, extra = { post_id: 7, language: 'en', file_
     player.addPart = (url, chars) => screen.push(['addPart', url, chars]);
 
     const result = await player.generate();
-    return { result, requests, screen, requestIds, unused: queue.length };
+    return { result, requests, screen, requestIds, headerNames, unused: queue.length };
 }

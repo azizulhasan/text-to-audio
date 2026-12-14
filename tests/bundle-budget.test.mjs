@@ -17,10 +17,11 @@ export const BASELINE_BYTES = {
     'admin/js/build/TextToSpeech.min.js': 218881, // players 2-7 base, TextToSpeech.SDK
     'admin/js/build/text-to-audio-button.min.js': 245741, // player 1
     // Player 3: 218,218 before the SDK work. TTS-378 step 4 puts the core's audio
-    // part in this bundle (only player 3's pages load it), measured 230,773. The
-    // core's batch cutters sit next to player 3's own splitIntoBatches until the
-    // step 0 parity test checks behaviour, not source; then drop the copy and
-    // lower this again.
+    // part in this bundle (only player 3's pages load it), measured 230,773 (owner
+    // decision A). This limit (242,311) allows about +11% over the pre-SDK size.
+    // TARGET: once the step 0 parity test checks player 3's batches by behaviour,
+    // not by reading splitIntoBatches as source, remove that duplicate (use the
+    // core's batch cutters) and set this back to 218,218 + 5% = 229,128 or less.
     'admin/js/build/atlasvoice-mp3-player.min.js': 230773, // player 3 + the audio core
 };
 export const MAX_GROWTH = 0.05;
