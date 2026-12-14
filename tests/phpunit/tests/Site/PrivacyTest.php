@@ -20,7 +20,19 @@ use TTA\Site\Privacy;
  */
 class PrivacyTest extends WP_UnitTestCase {
 
-	const OPTION = 'text-to-audio_allow_tracking';
+	/**
+	 * The tracker names its options and its event after its slug: the first
+	 * part of plugin_basename() (AtlasAiDev Client::set_basename_and_slug).
+	 * On a site that is "text-to-audio"; in a checkout outside the plugins
+	 * folder (a git worktree) it is not, so the names are made the same way.
+	 *
+	 * @param string $name For example "allow_tracking".
+	 *
+	 * @return string The full option or hook name.
+	 */
+	private static function tracker_name( $name ) {
+		return explode( '/', plugin_basename( TEXT_TO_AUDIO_ROOT_FILE ) )[0] . '_' . $name;
+	}
 
 	/**
 	 * Addresses the plugin tried to reach.
@@ -32,8 +44,8 @@ class PrivacyTest extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		WP_CLI::reset();
-		delete_option( self::OPTION );
-		delete_option( 'text-to-audio_tracking_last_send' );
+		delete_option( self::tracker_name( 'allow_tracking' ) );
+		delete_option( self::tracker_name( 'tracking_last_send' ) );
 		$this->requests = array();
 		add_filter( 'pre_http_request', array( $this, 'answer_request' ), 10, 3 );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -44,7 +56,7 @@ class PrivacyTest extends WP_UnitTestCase {
 
 	public function tear_down() {
 		remove_filter( 'pre_http_request', array( $this, 'answer_request' ), 10 );
-		wp_clear_scheduled_hook( 'text-to-audio_tracker_send_event' );
+		wp_clear_scheduled_hook( self::tracker_name( 'tracker_send_event' ) );
 		parent::tear_down();
 	}
 
@@ -128,7 +140,7 @@ class PrivacyTest extends WP_UnitTestCase {
 	}
 
 	public function test_it_reads_the_choice_made_in_the_install_notice() {
-		update_option( self::OPTION, 'yes', false );
+		update_option( self::tracker_name( 'allow_tracking' ), 'yes', false );
 
 		$this->assertTrue( Privacy::get()['usage_sharing']['allowed'] );
 	}
@@ -139,8 +151,8 @@ class PrivacyTest extends WP_UnitTestCase {
 		$saved = Privacy::save( array( 'usage_sharing' => true ) );
 
 		$this->assertTrue( $saved['usage_sharing']['allowed'] );
-		$this->assertSame( 'yes', get_option( self::OPTION ) );
-		$this->assertNotFalse( wp_next_scheduled( 'text-to-audio_tracker_send_event' ) );
+		$this->assertSame( 'yes', get_option( self::tracker_name( 'allow_tracking' ) ) );
+		$this->assertNotFalse( wp_next_scheduled( self::tracker_name( 'tracker_send_event' ) ) );
 	}
 
 	public function test_turning_it_off_stores_no_and_stops_the_weekly_report() {
@@ -150,8 +162,8 @@ class PrivacyTest extends WP_UnitTestCase {
 		$saved = Privacy::save( array( 'usage_sharing' => 'off' ) );
 
 		$this->assertFalse( $saved['usage_sharing']['allowed'] );
-		$this->assertSame( 'no', get_option( self::OPTION ) );
-		$this->assertFalse( wp_next_scheduled( 'text-to-audio_tracker_send_event' ) );
+		$this->assertSame( 'no', get_option( self::tracker_name( 'allow_tracking' ) ) );
+		$this->assertFalse( wp_next_scheduled( self::tracker_name( 'tracker_send_event' ) ) );
 		$this->assertSame( array(), $this->tracker_requests() );
 	}
 
@@ -179,7 +191,7 @@ class PrivacyTest extends WP_UnitTestCase {
 
 		$this->assertWPError( $result );
 		$this->assertSame( $status, $result->get_error_data()['status'] );
-		$this->assertFalse( get_option( self::OPTION ) );
+		$this->assertFalse( get_option( self::tracker_name( 'allow_tracking' ) ) );
 		$this->assertSame( array(), $this->requests );
 	}
 
@@ -217,12 +229,12 @@ class PrivacyTest extends WP_UnitTestCase {
 		$response = $this->rest( 'POST', array( 'usage_sharing' => false ) );
 
 		$this->assertFalse( $response->get_data()['usage_sharing']['allowed'] );
-		$this->assertSame( 'no', get_option( self::OPTION ) );
+		$this->assertSame( 'no', get_option( self::tracker_name( 'allow_tracking' ) ) );
 	}
 
 	public function test_post_refuses_a_value_that_is_not_on_or_off() {
 		$this->assertSame( 400, $this->rest( 'POST', array( 'usage_sharing' => 'maybe' ) )->get_status() );
-		$this->assertFalse( get_option( self::OPTION ) );
+		$this->assertFalse( get_option( self::tracker_name( 'allow_tracking' ) ) );
 	}
 
 	public function test_each_method_describes_itself_and_what_is_shared() {
@@ -245,7 +257,7 @@ class PrivacyTest extends WP_UnitTestCase {
 
 		$this->assertContains( $this->rest()->get_status(), array( 401, 403 ) );
 		$this->assertContains( $this->rest( 'POST', array( 'usage_sharing' => true ) )->get_status(), array( 401, 403 ) );
-		$this->assertFalse( get_option( self::OPTION ) );
+		$this->assertFalse( get_option( self::tracker_name( 'allow_tracking' ) ) );
 		$this->assertSame( array(), $this->requests );
 	}
 
@@ -285,7 +297,7 @@ class PrivacyTest extends WP_UnitTestCase {
 
 		( new Privacy_Command() )->usage_sharing( array( 'off' ), array() );
 		$this->assertSame( array( 'success', 'Usage sharing is off. Nothing more is sent.' ), end( WP_CLI::$log ) );
-		$this->assertSame( 'no', get_option( self::OPTION ) );
+		$this->assertSame( 'no', get_option( self::tracker_name( 'allow_tracking' ) ) );
 	}
 
 	public function test_the_command_says_why_it_was_refused() {
