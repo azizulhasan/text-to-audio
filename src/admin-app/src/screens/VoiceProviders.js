@@ -248,9 +248,12 @@ export default function VoiceProviders() {
 						</span>
 					</div>
 				) : (
-					<ProNote onSeePro={ () => go( 'account:plans' ) }>
+					<ProNote
+						from="voice_providers"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
 						{ __(
-							'Connecting your own Google Cloud, OpenAI or ElevenLabs account is part of AtlasVoice Pro.',
+							'Pro adds premium voices from Google Cloud, ElevenLabs and more, used with your own account: the provider bills you at its own price and AtlasVoice adds nothing on top.',
 							'text-to-audio'
 						) }
 					</ProNote>

@@ -246,7 +246,10 @@ export default function ContentText() {
 				</Card>
 
 				{ ! values.extras_available && (
-					<ProNote onSeePro={ () => go( 'account:plans' ) }>
+					<ProNote
+						from="content_text"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
 						{ __(
 							'Saying numbers as words, and reading the page as the visitor sees it, are part of AtlasVoice Pro.',
 							'text-to-audio'

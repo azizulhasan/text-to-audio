@@ -501,7 +501,10 @@ function Listeners( { report, isPro, go } ) {
 						) }
 					</p>
 				) : (
-					<ProNote onSeePro={ () => go( 'account:plans' ) }>
+					<ProNote
+						from="insights_report"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
 						{ __(
 							'Which devices, browsers, systems and countries your listeners use is part of AtlasVoice Pro.',
 							'text-to-audio'

@@ -599,7 +599,10 @@ export default function LibraryAll() {
 
 				{ ! isPro && (
 					<div className="atlasvoice-section">
-						<ProNote onSeePro={ () => go( 'account:plans' ) }>
+						<ProNote
+							from="library_all"
+							onSeePro={ () => go( 'account:plans' ) }
+						>
 							{ __(
 								'Making the audio for many posts at once is part of AtlasVoice Pro.',
 								'text-to-audio'

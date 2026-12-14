@@ -411,7 +411,10 @@ export default function ContentAreas() {
 				) }
 
 				{ ! values.types_applied && (
-					<ProNote onSeePro={ () => go( 'account:plans' ) }>
+					<ProNote
+						from="content_areas"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
 						{ __(
 							'A rule of its own for one content type or one post is part of AtlasVoice Pro.',
 							'text-to-audio'

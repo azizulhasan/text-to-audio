@@ -24,7 +24,10 @@ export function explain( kind ) {
 	switch ( kind ) {
 		case KIND_NOT_JSON:
 			return {
-				title: __( 'AtlasVoice can’t read your site’s answer', 'text-to-audio' ),
+				title: __(
+					'AtlasVoice can’t read your site’s answer',
+					'text-to-audio'
+				),
 				cause: __(
 					'WordPress answered with a page instead of data. This usually happens when another plugin or the theme prints a PHP notice, or when a login or firewall page is shown instead.',
 					'text-to-audio'
@@ -48,7 +51,10 @@ export function explain( kind ) {
 			};
 		case KIND_ROUTE_MISSING:
 			return {
-				title: __( 'Your site’s REST API address doesn’t answer', 'text-to-audio' ),
+				title: __(
+					'Your site’s REST API address doesn’t answer',
+					'text-to-audio'
+				),
 				cause: __(
 					'The address WordPress uses for its REST API was not found. The permalink rules may need saving again, or a plugin removed the API.',
 					'text-to-audio'
@@ -134,7 +140,10 @@ export default function ApiError( { failure, onRetry } ) {
 											rel="noopener noreferrer"
 											__next40pxDefaultSize
 										>
-											{ __( 'Log in again', 'text-to-audio' ) }
+											{ __(
+												'Log in again',
+												'text-to-audio'
+											) }
 										</Button>
 									) }
 								{ boot.classicUrl && (
@@ -143,7 +152,10 @@ export default function ApiError( { failure, onRetry } ) {
 										href={ boot.classicUrl }
 										__next40pxDefaultSize
 									>
-										{ __( 'Use the classic screens', 'text-to-audio' ) }
+										{ __(
+											'Use the classic screens',
+											'text-to-audio'
+										) }
 									</Button>
 								) }
 							</div>

@@ -46,6 +46,15 @@ class HelpTopicsTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** TTS-347: connecting your own provider and cloud storage are Pro (owner, 2026-12-12). */
+	public function test_own_provider_topics_are_marked_pro() {
+		$all = Help_Topics::all();
+
+		$this->assertTrue( $all['voice:providers']['pro'] );
+		$this->assertTrue( $all['voice:providers#gcs']['pro'] );
+		$this->assertFalse( $all['voice:pronunciation']['pro'] );
+	}
+
 	public function test_for_route_exact_match() {
 		$topic = Help_Topics::for_route( 'voice:providers#gcs' );
 

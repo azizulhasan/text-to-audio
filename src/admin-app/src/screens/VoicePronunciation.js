@@ -472,7 +472,10 @@ export default function VoicePronunciation() {
 					</Card>
 					{ full && (
 						<div className="atlasvoice-pronote-wrap">
-							<ProNote onSeePro={ () => go( 'account:plans' ) }>
+							<ProNote
+								from="voice_pronunciation"
+								onSeePro={ () => go( 'account:plans' ) }
+							>
 								{ sprintf(
 									/* translators: %d: number of words. */
 									__(

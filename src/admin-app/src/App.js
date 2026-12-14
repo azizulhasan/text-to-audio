@@ -226,7 +226,9 @@ export default function App( { boot } ) {
 										} }
 									/>
 								) : (
-									<Screen key={ `${ route.id }:${ attempt }` } />
+									<Screen
+										key={ `${ route.id }:${ attempt }` }
+									/>
 								) }
 							</Suspense>
 						</div>

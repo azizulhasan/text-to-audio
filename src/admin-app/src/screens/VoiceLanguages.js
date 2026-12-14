@@ -230,6 +230,7 @@ export default function VoiceLanguages() {
 								{ ! isPro && pagePlugins.length > 0 && (
 									<div className="atlasvoice-pronote-wrap">
 										<ProNote
+											from="voice_languages"
 											onSeePro={ () =>
 												go( 'account:plans' )
 											}

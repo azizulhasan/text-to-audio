@@ -157,7 +157,8 @@ class Help_Topics {
 					__( 'Click Test, then Save changes.', 'text-to-audio' ),
 				),
 				'voice-own-provider',
-				'4:00'
+				'4:00',
+				true
 			),
 			'voice:providers#gcs' => self::topic(
 				__( 'Keep a copy of audio files in cloud storage', 'text-to-audio' ),

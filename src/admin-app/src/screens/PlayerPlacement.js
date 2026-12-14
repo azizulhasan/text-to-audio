@@ -422,7 +422,10 @@ export default function PlayerPlacement() {
 				</Section>
 
 				{ ! values.download_available && ! isPro && (
-					<ProNote onSeePro={ () => go( 'account:plans' ) }>
+					<ProNote
+						from="player_placement"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
 						{ __(
 							'A download button for the audio file, and who may use it, is part of AtlasVoice Pro.',
 							'text-to-audio'

@@ -40,14 +40,20 @@ describe( 'buildUrl with a query inside the route', () => {
 	// TTS-347: "route?range=7" on plain permalinks gave "?rest_route=/route?range=7", a 404.
 	it( 'moves the query out of the route on plain permalinks', () => {
 		expect(
-			buildUrl( 'https://a.test/index.php?rest_route=/', 'tta/v1/x?range=7&b=1', { c: 2 } )
-		).toBe( 'https://a.test/index.php?rest_route=/tta/v1/x&range=7&b=1&c=2' );
+			buildUrl(
+				'https://a.test/index.php?rest_route=/',
+				'tta/v1/x?range=7&b=1',
+				{ c: 2 }
+			)
+		).toBe(
+			'https://a.test/index.php?rest_route=/tta/v1/x&range=7&b=1&c=2'
+		);
 	} );
 
 	it( 'keeps it working on pretty permalinks', () => {
-		expect( buildUrl( 'https://a.test/wp-json/', 'tta/v1/x?range=7' ) ).toBe(
-			'https://a.test/wp-json/tta/v1/x?range=7'
-		);
+		expect(
+			buildUrl( 'https://a.test/wp-json/', 'tta/v1/x?range=7' )
+		).toBe( 'https://a.test/wp-json/tta/v1/x?range=7' );
 	} );
 } );
 
@@ -144,7 +150,9 @@ describe( 'request failure kinds', () => {
 	} );
 
 	it( 'marks a request that got no answer at all', async () => {
-		window.fetch = jest.fn().mockRejectedValue( new TypeError( 'Failed to fetch' ) );
+		window.fetch = jest
+			.fn()
+			.mockRejectedValue( new TypeError( 'Failed to fetch' ) );
 
 		await expect( request( boot, 'tta/v1/mode' ) ).rejects.toMatchObject( {
 			kind: KIND_NO_ANSWER,
@@ -156,16 +164,23 @@ describe( 'request failure kinds', () => {
 		window.fetch = jest
 			.fn()
 			.mockResolvedValueOnce(
-				answer( 403, { code: 'rest_cookie_invalid_nonce', message: 'Cookie check failed' } )
+				answer( 403, {
+					code: 'rest_cookie_invalid_nonce',
+					message: 'Cookie check failed',
+				} )
 			)
 			.mockResolvedValueOnce( answer( 200, null, 'a1b2c3d4e5' ) )
 			.mockResolvedValueOnce( answer( 200, { ok: 1 } ) );
 
-		await expect( request( boot, 'tta/v1/mode' ) ).resolves.toEqual( { ok: 1 } );
+		await expect( request( boot, 'tta/v1/mode' ) ).resolves.toEqual( {
+			ok: 1,
+		} );
 		expect( window.fetch.mock.calls[ 1 ][ 0 ] ).toBe(
 			'https://a.test/wp-admin/admin-ajax.php?action=rest-nonce'
 		);
-		expect( window.fetch.mock.calls[ 2 ][ 1 ].headers[ 'X-WP-Nonce' ] ).toBe( 'a1b2c3d4e5' );
+		expect(
+			window.fetch.mock.calls[ 2 ][ 1 ].headers[ 'X-WP-Nonce' ]
+		).toBe( 'a1b2c3d4e5' );
 		expect( boot.restNonce ).toBe( 'a1b2c3d4e5' );
 	} );
 
@@ -173,7 +188,10 @@ describe( 'request failure kinds', () => {
 		window.fetch = jest
 			.fn()
 			.mockResolvedValueOnce(
-				answer( 403, { code: 'rest_cookie_invalid_nonce', message: 'Cookie check failed' } )
+				answer( 403, {
+					code: 'rest_cookie_invalid_nonce',
+					message: 'Cookie check failed',
+				} )
 			)
 			.mockResolvedValueOnce( answer( 200, null, '0' ) );
 
@@ -185,7 +203,9 @@ describe( 'request failure kinds', () => {
 	it( 'sorts refusals and missing routes', async () => {
 		window.fetch = jest
 			.fn()
-			.mockResolvedValue( answer( 401, { code: 'rest_cannot_access', message: 'No.' } ) );
+			.mockResolvedValue(
+				answer( 401, { code: 'rest_cannot_access', message: 'No.' } )
+			);
 		await expect( request( boot, 'tta/v1/mode' ) ).rejects.toMatchObject( {
 			kind: KIND_BLOCKED,
 			message: 'No.',
@@ -193,7 +213,9 @@ describe( 'request failure kinds', () => {
 
 		window.fetch = jest
 			.fn()
-			.mockResolvedValue( answer( 404, { code: 'rest_no_route', message: 'No route' } ) );
+			.mockResolvedValue(
+				answer( 404, { code: 'rest_no_route', message: 'No route' } )
+			);
 		await expect( request( boot, 'tta/v1/mode' ) ).rejects.toMatchObject( {
 			kind: KIND_ROUTE_MISSING,
 		} );
@@ -202,20 +224,29 @@ describe( 'request failure kinds', () => {
 	it( 'leaves an ordinary refusal (a bad value) to the screen', async () => {
 		window.fetch = jest
 			.fn()
-			.mockResolvedValue( answer( 400, { code: 'rest_invalid_param', message: 'Bad.' } ) );
+			.mockResolvedValue(
+				answer( 400, { code: 'rest_invalid_param', message: 'Bad.' } )
+			);
 
-		const failure = await request( boot, 'tta/v1/mode' ).catch( ( error ) => error );
+		const failure = await request( boot, 'tta/v1/mode' ).catch(
+			( error ) => error
+		);
 		expect( failure.kind ).toBe( '' );
 		expect( isSiteWide( failure ) ).toBe( false );
 	} );
 
 	it( 'tells listeners about a site-wide failure of a read, not of a save', async () => {
 		const heard = [];
-		const stop = onSiteWideFailure( ( failure ) => heard.push( failure.kind ) );
+		const stop = onSiteWideFailure( ( failure ) =>
+			heard.push( failure.kind )
+		);
 		window.fetch = jest.fn().mockResolvedValue( answer( 200, null ) );
 
 		await request( boot, 'tta/v1/mode' ).catch( () => {} );
-		await request( boot, 'tta/v1/mode', { method: 'POST', data: { a: 1 } } ).catch( () => {} );
+		await request( boot, 'tta/v1/mode', {
+			method: 'POST',
+			data: { a: 1 },
+		} ).catch( () => {} );
 		stop();
 		await request( boot, 'tta/v1/mode' ).catch( () => {} );
 

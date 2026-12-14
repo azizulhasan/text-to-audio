@@ -23,6 +23,7 @@ import { useCallback, useEffect, useState } from '@wordpress/element';
 
 import { request } from '../api';
 import { useApp } from '../app-context';
+import { withProSource } from '../util/pro-source';
 import Slot from '../extend/Slot';
 import { Chip, Pane, Scroll, Section } from '../shell/parts';
 import {
@@ -166,7 +167,7 @@ export default function AccountPlans() {
 	}
 
 	const tiers = Array.isArray( plans?.tiers ) ? plans.tiers : [];
-	const pricing = safePlanLink( plans?.links?.pricing );
+	const pricing = withProSource( safePlanLink( plans?.links?.pricing ) );
 	const demo = safePlanLink( plans?.links?.demo );
 	const refund = safePlanLink( plans?.links?.refund );
 	const compareLabel = __( 'Free and Pro compared', 'text-to-audio' );

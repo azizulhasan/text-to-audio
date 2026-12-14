@@ -256,6 +256,24 @@ describe( 'Account & plans › Plans', () => {
 		).toHaveAttribute( 'href', PLANS.links.refund );
 	} );
 
+	// TTS-347 gap 2: the Pro line that sent the admin here is named in utm_content.
+	it( 'names the Pro line that led here in the pricing link', async () => {
+		window.sessionStorage.setItem(
+			'atlasvoice_pro_from',
+			'voice_providers'
+		);
+		fakeSite();
+		renderWithApp( <AccountPlans /> );
+		await screen.findByRole( 'heading', { name: '1 site' } );
+
+		expect(
+			screen
+				.getByRole( 'link', { name: /Compare Free and Pro in full/ } )
+				.getAttribute( 'href' )
+		).toContain( 'utm_content=voice_providers' );
+		window.sessionStorage.clear();
+	} );
+
 	it( 'never renders an address that is not ours', async () => {
 		fakeSite( {
 			...PLANS,

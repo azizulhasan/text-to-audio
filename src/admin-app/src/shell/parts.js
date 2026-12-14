@@ -7,6 +7,7 @@ import { Button } from '@wordpress/components';
 import { Icon } from '@wordpress/icons';
 
 import { ICONS } from './icons';
+import { rememberProSource } from '../util/pro-source';
 
 /**
  * An icon from the shell's set.
@@ -162,12 +163,20 @@ export function Section( { title, description, end, children } ) {
  * @param {Function} props.onSeePro Opens the Plans tab.
  * @return {*} The note.
  */
-export function ProNote( { children, onSeePro } ) {
+export function ProNote( { children, onSeePro, from } ) {
 	return (
 		<div className="atlasvoice-pronote">
 			<ProBadge />
 			<span>{ children }</span>
-			<Button variant="link" onClick={ onSeePro }>
+			<Button
+				variant="link"
+				onClick={ () => {
+					if ( from ) {
+						rememberProSource( from );
+					}
+					onSeePro();
+				} }
+			>
 				{ __( 'See Pro', 'text-to-audio' ) }
 			</Button>
 		</div>
