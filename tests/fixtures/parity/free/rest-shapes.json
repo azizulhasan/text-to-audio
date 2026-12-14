@@ -128,7 +128,20 @@
                     "list",
                     "string"
                 ],
-                "types": "empty",
+                "types": [
+                    "list",
+                    {
+                        "name": "string",
+                        "post_type": "string",
+                        "selector": "string",
+                        "skip_areas": "empty",
+                        "skip_phrases": "empty",
+                        "skip_tags": [
+                            "list",
+                            "string"
+                        ]
+                    }
+                ],
                 "types_applied": "bool"
             }
         }
@@ -436,9 +449,15 @@
             "shape": {
                 "content": {
                     "automatic": "bool",
-                    "post_types": "empty"
+                    "post_types": [
+                        "list",
+                        "string"
+                    ]
                 },
-                "hidden": "empty",
+                "hidden": [
+                    "list",
+                    "string"
+                ],
                 "is_pro": "bool",
                 "links": {
                     "demo": "string",
@@ -922,7 +941,14 @@
             "shape": {
                 "applied": "number",
                 "max": "number",
-                "rules": "empty"
+                "rules": [
+                    "list",
+                    {
+                        "actual_text": "string",
+                        "apply_to_numbers": "bool",
+                        "to_read": "string"
+                    }
+                ]
             }
         }
     },
@@ -1338,14 +1364,41 @@
                             "name": "string"
                         }
                     ],
-                    "tags": "empty"
+                    "tags": [
+                        "list",
+                        {
+                            "id": "string",
+                            "name": "string"
+                        }
+                    ]
                 },
-                "post_types": "empty",
-                "skip_categories": "empty",
-                "skip_posts": "empty",
-                "skip_tags": "empty",
-                "skipped_posts": "empty",
-                "statuses": "empty"
+                "post_types": [
+                    "list",
+                    "string"
+                ],
+                "skip_categories": [
+                    "list",
+                    "string"
+                ],
+                "skip_posts": [
+                    "list",
+                    "number"
+                ],
+                "skip_tags": [
+                    "list",
+                    "string"
+                ],
+                "skipped_posts": [
+                    "list",
+                    {
+                        "id": "number",
+                        "title": "string"
+                    }
+                ],
+                "statuses": [
+                    "list",
+                    "string"
+                ]
             }
         }
     },

@@ -71,8 +71,42 @@ class RestShapeParityTest extends WP_UnitTestCase {
 				\TTA\Content\Areas::FIELDS['skip_areas']   => '.parity-skip',
 				\TTA\Content\Areas::FIELDS['skip_tags']    => 'aside',
 				\TTA\Content\Areas::FIELDS['skip_phrases'] => 'Parity phrase',
+				// One per-type override, so the item type of `types` is recorded.
+				\TTA\Content\Areas::OVERRIDES              => array(
+					'post' => array( \TTA\Content\Areas::FIELDS['skip_tags'] => 'nav' ),
+				),
 			)
 		);
+
+		// One item in each list that comes from the site's settings or content
+		// (TTS-378 N4), so the goldens pin the item types, not only "empty".
+		// Saved through the plugin's own writers; the test's transaction rolls
+		// it back.
+		$category = self::factory()->category->create( array( 'name' => 'Parity category' ) );
+		$tag      = self::factory()->tag->create( array( 'name' => 'Parity tag' ) );
+		wp_set_post_terms( $this->post_id, array( $category ), 'category' );
+		wp_set_post_terms( $this->post_id, array( $tag ), 'post_tag' );
+		$skipped = self::factory()->post->create( array( 'post_title' => 'Parity skipped post' ) );
+		$saved   = \TTA\Content\Where::save(
+			array(
+				'post_types'      => array( 'post' ),
+				'statuses'        => array( 'publish' ),
+				'skip_categories' => array( get_term( $category )->slug ),
+				'skip_tags'       => array( get_term( $tag )->slug ),
+				'skip_posts'      => array( $skipped ),
+			)
+		);
+		$this->assertNotWPError( $saved, 'the where settings are saved' );
+		\TTA\Pronunciation\Rules::store(
+			array(
+				array(
+					'actual_text' => 'WP',
+					'to_read'     => 'WordPress',
+				),
+			)
+		);
+		$this->assertNotWPError( \TTA\Home\Summary::dismiss( 'pro_card' ), 'the Pro card is hidden' );
+		wp_cache_flush();
 	}
 
 	/** No request leaves the test: every outgoing call fails the same way. */
