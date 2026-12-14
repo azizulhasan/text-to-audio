@@ -403,6 +403,8 @@ class Admin_App {
 			// TTS-347: the header's "View your newest post" and the help menu's voice demo.
 			'visitorUrl'    => esc_url_raw( (string) \TTA\TTA_Helper::get_latest_post_preview_url() ),
 			'demoUrl'       => esc_url_raw( \TTA\TTA_Helper::get_pro_url( 'admin', 'help_menu', 'demo' ) ),
+			// TTS-403: the site's own date, so day charts count days in the site's time zone, not the browser's.
+			'siteToday'     => wp_date( 'Y-m-d' ),
 			'showWelcome'   => self::welcome_pending(),
 			// TTS-347: the free natural-voice allowance; one source, never written into a string.
 			'freeChars'     => \TTA\TTA_AtlasVoice_Service::free_monthly_chars(),

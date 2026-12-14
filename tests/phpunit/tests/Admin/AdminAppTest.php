@@ -136,7 +136,7 @@ class AdminAppTest extends WP_UnitTestCase {
 		$json = wp_json_encode( $data );
 
 		$this->assertSame(
-			array( 'version', 'restUrl', 'restNonce', 'ajaxUrl', 'loginUrl', 'logoUrl', 'classicUrl', 'isPro', 'proVersion', 'mode', 'setupFinished', 'helpTopics', 'docsUrl', 'supportUrl', 'whatsNew', 'changelogUrl', 'visitorUrl', 'demoUrl', 'showWelcome', 'freeChars', 'usage', 'upgrade' ),
+			array( 'version', 'restUrl', 'restNonce', 'ajaxUrl', 'loginUrl', 'logoUrl', 'classicUrl', 'isPro', 'proVersion', 'mode', 'setupFinished', 'helpTopics', 'docsUrl', 'supportUrl', 'whatsNew', 'changelogUrl', 'visitorUrl', 'demoUrl', 'siteToday', 'showWelcome', 'freeChars', 'usage', 'upgrade' ),
 			array_keys( $data )
 		);
 		$this->assertStringNotContainsString( 'sk_secret_eleven_123', $json );
@@ -210,5 +210,16 @@ class AdminAppTest extends WP_UnitTestCase {
 
 	public function return_new() {
 		return 'new';
+	}
+
+	public function test_boot_data_gives_the_date_in_the_site_time_zone() {
+		$saved = get_option( 'timezone_string' );
+		// Far from UTC, so the site's date differs from the server's for part of every day.
+		update_option( 'timezone_string', 'Pacific/Kiritimati' );
+
+		$data = Admin_App::boot_data();
+
+		update_option( 'timezone_string', $saved );
+		$this->assertSame( wp_date( 'Y-m-d', null, new DateTimeZone( 'Pacific/Kiritimati' ) ), $data['siteToday'] );
 	}
 }
