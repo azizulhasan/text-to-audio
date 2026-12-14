@@ -5,6 +5,7 @@ import { useState } from '@wordpress/element';
 import { useApp } from '../app-context';
 import Drawer, { DrawerSection } from '../shell/Drawer';
 import { AppIcon } from '../shell/parts';
+import { helpPlace, useHelpPlace } from './place';
 import { helpFor, safeLink } from './topics';
 
 /**
@@ -148,6 +149,7 @@ export function HelpDrawer( { route, onClose } ) {
  */
 export function HelpButton() {
 	const { route } = useApp();
+	const named = useHelpPlace();
 	const [ open, setOpen ] = useState( false );
 
 	return (
@@ -162,9 +164,47 @@ export function HelpButton() {
 			</Button>
 			{ open && (
 				<HelpDrawer
-					route={ route.id }
+					route={ helpPlace( route, named ) }
 					onClose={ () => setOpen( false ) }
 				/>
+			) }
+		</>
+	);
+}
+
+/**
+ * The "?" beside a section that has a help topic of its own.
+ *
+ * @param {Object} props
+ * @param {string} props.topic Topic key, e.g. "voice:providers#gcs".
+ * @param {string} props.title The section's title, for the button's name.
+ * @return {*} The button and, when open, its drawer.
+ */
+export function SectionHelp( { topic, title } ) {
+	const { boot } = useApp();
+	const [ open, setOpen ] = useState( false );
+
+	// Only a topic of its own: the screen's topic is under "How to" already.
+	if ( ! boot.helpTopics || ! boot.helpTopics[ topic ] ) {
+		return null;
+	}
+
+	return (
+		<>
+			<Button
+				className="atlasvoice-section-help"
+				size="small"
+				icon={ <AppIcon name="help" /> }
+				label={ sprintf(
+					/* translators: %s: a section title. */
+					__( 'How to: %s', 'text-to-audio' ),
+					title
+				) }
+				aria-haspopup="dialog"
+				onClick={ () => setOpen( true ) }
+			/>
+			{ open && (
+				<HelpDrawer route={ topic } onClose={ () => setOpen( false ) } />
 			) }
 		</>
 	);

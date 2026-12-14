@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
 
 import { HelpButton, HelpDrawer } from '../help/HelpDrawer';
+import { setHelpPlace } from '../help/place';
+import { Section } from './parts';
 import { renderWithApp } from '../test-utils';
 import Drawer, { DrawerSection } from './Drawer';
 import Header from './Header';
@@ -292,6 +294,46 @@ describe( 'Help on every screen', () => {
 		expect(
 			screen.queryByRole( 'link', { name: /Watch the video/ } )
 		).toBeNull();
+	} );
+
+	// TTS-347 gap 11: help follows the place inside a screen.
+	const STEP_TOPICS = {
+		setup: { title: 'Set up AtlasVoice', steps: [ 'a' ], docUrl: '', pro: false },
+		'setup:voice': { title: 'Choose the voice', steps: [ 'b' ], docUrl: '', pro: false },
+		'voice:providers#gcs': { title: 'Keep audio in Google Cloud', steps: [ 'c' ], docUrl: '', pro: true },
+	};
+
+	it( 'follows the setup step the screen names', () => {
+		renderWithApp( <HelpButton />, { hash: '#/setup', boot: { helpTopics: STEP_TOPICS } } );
+		act( () => setHelpPlace( 'setup:voice' ) );
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'How to' } ) );
+		expect( screen.getByRole( 'dialog', { name: 'Choose the voice' } ) ).toBeVisible();
+		act( () => setHelpPlace( '' ) );
+	} );
+
+	it( 'ignores a place left from another screen', () => {
+		renderWithApp( <HelpButton />, { hash: '#/voice/pronunciation' } );
+		act( () => setHelpPlace( 'setup:voice' ) );
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'How to' } ) );
+		expect( screen.getByRole( 'dialog', { name: 'Fix how a word is said' } ) ).toBeVisible();
+		act( () => setHelpPlace( '' ) );
+	} );
+
+	it( 'puts a ? beside a section that has its own topic, and opens it', () => {
+		renderWithApp(
+			<Section title="Storage" help="voice:providers#gcs">x</Section>,
+			{ boot: { helpTopics: STEP_TOPICS } }
+		);
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'How to: Storage' } ) );
+		expect( screen.getByRole( 'dialog', { name: 'Keep audio in Google Cloud' } ) ).toBeVisible();
+	} );
+
+	it( 'puts no ? beside a section without a topic of its own', () => {
+		renderWithApp( <Section title="Storage">x</Section> );
+		expect( screen.queryByRole( 'button', { name: 'How to: Storage' } ) ).toBeNull();
 	} );
 
 	it( 'opens from the How to button for the screen you are on', () => {

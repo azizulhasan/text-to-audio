@@ -40,6 +40,7 @@ import Tiles from '../shell/Tiles';
 import { MODE_LIVE, MODE_STAGING } from '../shell/use-mode-switch';
 import { SHAPES, shapeOf, stylePresets } from './PlayerLook';
 import { rememberProSource } from '../util/pro-source';
+import { setHelpPlace } from '../help/place';
 
 const ROUTE = 'tta/v1/setup';
 
@@ -292,6 +293,13 @@ export default function Setup() {
 
 	const steps = setup ? shownSteps( setup.steps ) : [];
 	const step = steps[ index ];
+
+	// "How to" explains the step in front (help topics "setup:<step>").
+	useEffect( () => {
+		setHelpPlace( step && ! done ? 'setup:' + step : '' );
+
+		return () => setHelpPlace( '' );
+	}, [ step, done ] );
 
 	// A step's settings are read when the step is opened, from its own service.
 	const sources = {

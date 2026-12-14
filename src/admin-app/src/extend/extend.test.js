@@ -43,6 +43,7 @@ describe( 'the extension surface (window.atlasvoice.ui)', () => {
 			'SaveBar',
 			'Scroll',
 			'Section',
+			'SectionHelp',
 		] );
 		for ( const part of Object.values( kit.parts ) ) {
 			expect( typeof part ).toBe( 'function' );

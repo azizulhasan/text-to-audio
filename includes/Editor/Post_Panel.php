@@ -533,6 +533,8 @@ class Post_Panel {
 					'postId'    => $post_id,
 					// Links to the settings screens are for those who can open them.
 					'appUrl'    => current_user_can( 'manage_options' ) ? esc_url_raw( admin_url( 'admin.php?page=text-to-audio' ) ) : '',
+					// TTS-347: the guide of this panel (the "editor" help topic).
+					'helpUrl'   => self::help_url(),
 				)
 			) . ';',
 			'before'
@@ -634,5 +636,16 @@ class Post_Panel {
 	 */
 	private static function build_url( $file ) {
 		return TTA_PLUGIN_URL . 'build/admin-app/' . $file;
+	}
+
+	/**
+	 * The guide of the editor panel, from the help topics (filterable there).
+	 *
+	 * @return string A web address, or '' when there is none.
+	 */
+	private static function help_url() {
+		$topics = \TTA\Help\Help_Topics::all();
+
+		return isset( $topics['editor']['docUrl'] ) ? esc_url_raw( $topics['editor']['docUrl'] ) : '';
 	}
 }

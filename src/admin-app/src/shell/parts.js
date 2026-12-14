@@ -8,6 +8,8 @@ import { Icon } from '@wordpress/icons';
 
 import { ICONS } from './icons';
 import { rememberProSource } from '../util/pro-source';
+// eslint-disable-next-line import/no-cycle -- the help drawer is drawn with these parts.
+import { SectionHelp } from '../help/HelpDrawer';
 
 /**
  * An icon from the shell's set.
@@ -134,15 +136,19 @@ export function Empty( { title, children, action } ) {
  * @param {string} props.title       Section heading.
  * @param {string} props.description One line under the heading.
  * @param {*}      props.end         Actions at the end of the heading row.
+ * @param {string} props.help        A help topic of its own: a "?" opens it.
  * @param {*}      props.children    Content.
  * @return {*} The section.
  */
-export function Section( { title, description, end, children } ) {
+export function Section( { title, description, end, help, children } ) {
 	return (
 		<section className="atlasvoice-section">
 			<div className="atlasvoice-section-head">
 				<div>
-					<h2>{ title }</h2>
+					<h2>
+						{ title }
+						{ help && <SectionHelp topic={ help } title={ title } /> }
+					</h2>
 					{ description && <p>{ description }</p> }
 				</div>
 				{ end && <div className="atlasvoice-section-end">{ end }</div> }

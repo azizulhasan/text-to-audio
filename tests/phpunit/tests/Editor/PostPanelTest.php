@@ -642,4 +642,31 @@ class PostPanelTest extends WP_UnitTestCase {
 		Post_Panel::enqueue();
 		$this->assertFalse( wp_script_is( Post_Panel::HANDLE, 'enqueued' ) );
 	}
+
+	/**
+	 * TTS-347: the editor panel links to its guide, taken from the "editor"
+	 * help topic, so a filter that changes the topic changes the link too.
+	 */
+	public function test_the_panel_links_to_the_guide_of_the_editor_topic() {
+		$help_url = new \ReflectionMethod( Post_Panel::class, 'help_url' );
+		$help_url->setAccessible( true );
+
+		$this->assertStringEndsWith( '/editor-panel/', $help_url->invoke( null ) );
+
+		$moved = static function ( $topics ) {
+			$topics['editor']['docUrl'] = 'https://example.com/guide/';
+			return $topics;
+		};
+		add_filter( 'atlasvoice_help_topics', $moved );
+		$this->assertSame( 'https://example.com/guide/', $help_url->invoke( null ) );
+
+		$gone = static function ( $topics ) {
+			unset( $topics['editor'] );
+			return $topics;
+		};
+		add_filter( 'atlasvoice_help_topics', $gone, 20 );
+		$this->assertSame( '', $help_url->invoke( null ) );
+		remove_filter( 'atlasvoice_help_topics', $moved );
+		remove_filter( 'atlasvoice_help_topics', $gone, 20 );
+	}
 }

@@ -24,6 +24,7 @@
  */
 import { request } from '../api';
 import { useApp } from '../app-context';
+import { SectionHelp } from '../help/HelpDrawer';
 import Drawer, { DrawerSection } from '../shell/Drawer';
 import {
 	AppIcon,
@@ -64,6 +65,7 @@ export function createKit() {
 			ProBadge,
 			ProNote,
 			SaveBar,
+			SectionHelp,
 			Scroll,
 			Section,
 		} ),

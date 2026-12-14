@@ -13,6 +13,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Button,
+	ExternalLink,
 	Notice,
 	PanelBody,
 	RadioControl,
@@ -24,6 +25,7 @@ import { useCallback, useEffect, useState } from '@wordpress/element';
 
 import { Panel as AudioFiles } from '../../../metabox/index';
 import { request } from '../api';
+import { safeLink } from '../help/topics';
 
 /** How often a post whose audio is being made is asked about again. */
 export const POLL_MS = 5000;
@@ -536,6 +538,14 @@ export default function PostPanel( { boot, refresh = 0 } ) {
 					{ __( 'Copy', 'text-to-audio' ) }
 				</Button>
 			</PanelBody>
+
+			{ safeLink( boot.helpUrl ) && (
+				<p className="atlasvoice-editor-help">
+					<ExternalLink href={ safeLink( boot.helpUrl ) }>
+						{ __( 'How this panel works', 'text-to-audio' ) }
+					</ExternalLink>
+				</p>
+			) }
 		</div>
 	);
 }

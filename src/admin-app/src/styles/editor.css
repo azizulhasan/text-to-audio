@@ -89,3 +89,8 @@
 .atlasvoice-editor-panel .components-radio-control {
 	margin: 0 0 12px;
 }
+
+/* TTS-347: the link to the panel's guide, under its sections. */
+.atlasvoice-editor-panel .atlasvoice-editor-help {
+	margin: 12px 16px;
+}

@@ -2624,3 +2624,10 @@ body.atlasvoice-app-page #atlasvoice-app {
 	}
 }
 
+/* TTS-347: the "?" beside a section with a help topic of its own. */
+.atlasvoice-root .atlasvoice-section-head h2 .atlasvoice-section-help {
+	margin-left: 4px;
+	vertical-align: middle;
+	color: var(--atlasvoice-muted, #757575);
+}
+
