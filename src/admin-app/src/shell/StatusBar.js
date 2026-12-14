@@ -2,6 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { FormToggle } from '@wordpress/components';
 
 import { useApp } from '../app-context';
+import { UsageMeter } from './Usage';
 import useModeSwitch, { MODE_LIVE, MODE_STAGING } from './use-mode-switch';
 
 // The two words the site stores for the mode; kept here for the code that
@@ -60,6 +61,7 @@ export default function StatusBar() {
 							boot.version
 					  ) }
 			</span>
+			<UsageMeter />
 			<span className="atlasvoice-status-end">
 				<label htmlFor="atlasvoice-live">
 					{ __( 'Live for visitors', 'text-to-audio' ) }

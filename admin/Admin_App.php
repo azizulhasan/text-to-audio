@@ -356,6 +356,23 @@ class Admin_App {
 	}
 
 	/**
+	 * TTS-347: the saved natural-voice usage for the app. Character counts only.
+	 *
+	 * @return array
+	 */
+	private static function usage_for_app() {
+		$usage = \TTA\TTA_AtlasVoice_Service::usage_summary();
+
+		return array(
+			'band'      => $usage['band'],
+			'used'      => $usage['used'],
+			'limit'     => $usage['limit'],
+			'left'      => $usage['left'],
+			'resets_at' => $usage['resets_at'],
+		);
+	}
+
+	/**
 	 * The data the app needs before its first request. No secret belongs here:
 	 * everything in it is visible in the page source.
 	 *
@@ -384,6 +401,10 @@ class Admin_App {
 			'showWelcome'   => self::welcome_pending(),
 			// TTS-347: the free natural-voice allowance; one source, never written into a string.
 			'freeChars'     => \TTA\TTA_AtlasVoice_Service::free_monthly_chars(),
+			// TTS-347: the saved natural-voice usage (no call to the service) and
+			// the upgrade link, for the status-bar meter and the 95%/100% warnings.
+			'usage'         => self::usage_for_app(),
+			'upgrade'       => \TTA\TTA_AtlasVoice_Service::upgrade_cta(),
 		);
 
 		/**

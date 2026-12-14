@@ -28,11 +28,24 @@ export function withProSource( url ) {
 		return url;
 	}
 
-	if ( ! url || ! /^[a-z0-9_]{1,40}$/.test( from ) ) {
+	return tagPlace( url, from );
+}
+
+/**
+ * @param {string} url   A link on our own site.
+ * @param {string} place A short name such as "voice_usage_low".
+ * @return {string} The link with utm_content set to the place; unchanged for odd input.
+ */
+export function tagPlace( url, place ) {
+	if ( ! url || ! /^[a-z0-9_]{1,40}$/.test( String( place ) ) ) {
 		return url;
 	}
 
-	const link = new URL( url );
-	link.searchParams.set( 'utm_content', from );
-	return link.href;
+	try {
+		const link = new URL( url );
+		link.searchParams.set( 'utm_content', place );
+		return link.href;
+	} catch ( error ) {
+		return url;
+	}
 }

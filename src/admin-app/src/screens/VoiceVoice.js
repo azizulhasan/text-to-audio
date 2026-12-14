@@ -33,6 +33,7 @@ import SaveBar from '../shell/SaveBar';
 import { safeWebLink } from './home-words';
 import VoiceChoice from './VoiceChoice';
 import { freeMonthlyCharsText } from '../util/free-allowance';
+import { UsageNotice } from '../shell/Usage';
 
 const CONNECTION = 'tta/v1/cloud/connection';
 const CHOICE = 'tta/v1/voice';
@@ -491,6 +492,7 @@ export default function VoiceVoice() {
 			}
 		>
 			<Scroll width={ 860 }>
+				<UsageNotice place="voice" />
 				{ form.values ? (
 					<VoiceChoice
 						form={ form }
