@@ -36,6 +36,8 @@ const productionSrc = [
 	// Additional CSS still overrides plugin styles as before.
 	'!admin/css/*.css',
 	'!admin/js/tts/**',
+	// TTS-378: the JS core copy is bundled into admin/js/build like admin/js/tts; its sources stay in the repo.
+	'!admin/js/sdk/**',
 	'!admin/js/blocks/**',
 	'!freemius/**',
 	'!admin/js/build/*.LICENSE.txt',
