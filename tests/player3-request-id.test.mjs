@@ -5,10 +5,7 @@
  *   characters, new per request), so one request can be followed in logs.
  * - A request sent again after the nonce is renewed keeps its id.
  * - The job and nonce requests are unchanged (no id).
- * - The audio file (atlasvoice-sdk-audio.min.js) gives TextToSpeech.SDK its
- *   audio part (sdk.use(audio)); player 3 makes audio through it.
- * - Without that file (blocked or delayed) player 3 asks the site nothing and
- *   falls back to the device's voice (code service_unreachable).
+ * - Loading player 3 gives TextToSpeech.SDK its audio part (sdk.use(audio)).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,7 +51,7 @@ test('request id: the request sent again after a nonce renewal keeps its id', as
     assert.equal(requestIds[0], requestIds[1]);
 });
 
-test('SDK: the audio file gives TextToSpeech.SDK the audio part, once', () => {
+test('SDK: player 3 gives TextToSpeech.SDK the audio part, once', () => {
     assert.equal(TextToSpeech.SDK, lean, 'the same object, not a new one');
     assert.ok(lean.has('atlasvoice/audio'));
     assert.equal(typeof lean.audio.generate, 'function');
@@ -62,13 +59,3 @@ test('SDK: the audio file gives TextToSpeech.SDK the audio part, once', () => {
     assert.deepEqual(lean.transportNames(), ['host']);
 });
 
-test('SDK: without the audio part player 3 asks the site nothing and falls back', async () => {
-    TextToSpeech.SDK = createTextSDK();
-    try {
-        const { requests, result } = await run({ content: TEXT, answers: [NO_JOB] });
-        assert.deepEqual(result, { code: 'service_unreachable' });
-        assert.deepEqual(requests.map((r) => r.url.replace('https://site.test/wp-json/tta/v1/', '')), ['audio/first-play'], 'only the job request, no batch');
-    } finally {
-        TextToSpeech.SDK = lean;
-    }
-});

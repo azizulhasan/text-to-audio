@@ -18,6 +18,13 @@ import EditorNote from './tts/AtlasVoiceEditorNote';
 import StatusMeter from './tts/AtlasVoiceStatusMeter';
 import AudioJob from './tts/AtlasVoiceAudioJob';
 import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
+// TTS-378 step 4: the batch loop is the JS core's generator (admin/js/sdk, a
+// checked copy of text-to-speech-tts). Its defaults are this player's rules:
+// a lock wait of 10 s, at most 12 times, total_chars as string length. The
+// audio part lives in this bundle only (player 3's pages), not in TextToSpeech.min.js.
+import { generate as generateAudio } from './sdk/audio/generator.js';
+import { hostTransport } from './sdk/transport/host-transport.js';
+import { audio as sdkAudio } from './sdk/sdk-audio.js';
 
 const { __, sprintf } = wp.i18n;
 
@@ -286,22 +293,13 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
             return { code: job.code };
         }
 
-        // TTS-378 step 4: batch by batch through the JS core's generator, which
-        // the audio file (atlasvoice-sdk-audio.min.js, loaded before this one)
-        // put on TextToSpeech.SDK. Its defaults are this player's rules: a lock
-        // wait of 10 s, at most 12 times, total_chars as string length. The body
+        // TTS-378 step 4: batch by batch through the core's generator. The body
         // is built exactly as before; each request carries an X-Request-Id.
-        const sdk = textToSpeechSdk();
-        if (!sdk?.audio) {
-            // The audio file did not load (blocked or delayed): the visitor is
-            // read the post with the device's voice, as for any other failure.
-            return { code: 'service_unreachable' };
-        }
-        const transport = sdk.transports.hostTransport({
+        const transport = hostTransport({
             send: (body, { requestId }) => this.send(body, false, requestId),
         });
 
-        return sdk.audio.generate({
+        return generateAudio({
             batches,
             body: (batch, { index, count, isLast, totalChars }) => ({
                 ...base,
@@ -539,15 +537,19 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
 window.AtlasVoiceMp3Player = AtlasVoiceMp3Player;
 
 /**
- * TTS-378 step 4: the SDK object the TextToSpeech bundle sets (the lean one,
- * with the audio part once atlasvoice-sdk-audio.min.js ran). window.TextToSpeech
- * is the class, or at times an instance of it. Null with an older bundle.
+ * TTS-378 step 4: the audio part of the JS core joins TextToSpeech.SDK on the
+ * pages where player 3 runs, so TextToSpeech.min.js (every player's page) stays
+ * small. The TextToSpeech bundle loads first (a dependency of this script).
+ * window.TextToSpeech is the class, or at times an instance of it. With an older
+ * TextToSpeech bundle (no SDK) nothing is added; this player does not need it.
  */
 function textToSpeechSdk() {
     const tts = window.TextToSpeech;
     const sdk = tts?.SDK || tts?.constructor?.SDK;
     return sdk && typeof sdk.use === 'function' ? sdk : null;
 }
+
+textToSpeechSdk()?.use(sdkAudio);
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => AtlasVoiceMp3Player.mountAll());

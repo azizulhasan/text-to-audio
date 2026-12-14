@@ -25,15 +25,6 @@ globalThis.ttsObj = { api_url: 'https://site.test/wp-json/', rest_nonce: 'nonce-
 // The lock wait (10 s) and the job's waits run at once in tests.
 globalThis.setTimeout = (fn) => { queueMicrotask(fn); return 0; };
 
-// The page's order: TextToSpeech.min.js sets the lean SDK (unless a test set
-// its own), then atlasvoice-sdk-audio.min.js adds the audio part, then player 3.
-if (!globalThis.TextToSpeech) {
-    const { createTextSDK } = await import('../../admin/js/sdk/sdk-text.js');
-    globalThis.TextToSpeech = class TextToSpeech {};
-    globalThis.TextToSpeech.SDK = createTextSDK();
-}
-await import('../../admin/js/atlasvoice-sdk-audio.js');
-
 /** The player module, loaded after the stubs above (a static import would load it first). */
 export const playerModule = await import('../../admin/js/AtlasVoiceMp3Player.js');
 export const { AtlasVoiceMp3Player } = playerModule;

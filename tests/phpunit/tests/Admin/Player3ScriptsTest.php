@@ -2,10 +2,10 @@
 /**
  * Tests for the scripts player 3 loads (TTS-378 step 4).
  *
- * Player 3 makes audio through the JS core's audio part, which ships as its own
- * file (atlasvoice-sdk-audio.min.js) so TextToSpeech.min.js stays small on every
- * other player's page. The order must be: TextToSpeech, then the audio file,
- * then player 3. The handles player 3 already had stay as they were.
+ * Player 3 makes audio through the JS core's audio part, which ships inside its
+ * own bundle (atlasvoice-mp3-player.min.js). No new script handle is added, so
+ * existing sites' caching and optimisation plugins (delay-JS, combine lists,
+ * dependency order) see exactly the scripts they saw before.
  *
  * @package TTA
  */
@@ -17,7 +17,7 @@ use TTA_Admin\TTA_Admin;
  */
 class Player3ScriptsTest extends WP_UnitTestCase {
 
-	private const HANDLES = array( 'atlasvoice-mp3-player', 'atlasvoice-sdk-audio', 'text-to-audio-button' );
+	private const HANDLES = array( 'atlasvoice-mp3-player', 'text-to-audio-button' );
 
 	public function tear_down() {
 		foreach ( self::HANDLES as $handle ) {
@@ -36,22 +36,22 @@ class Player3ScriptsTest extends WP_UnitTestCase {
 		$method->invoke( new TTA_Admin( 'text-to-audio', '1' ) );
 	}
 
-	public function test_player_3_loads_after_the_audio_file_and_the_text_to_speech_bundle() {
+	public function test_player_3_keeps_its_handle_file_and_dependencies() {
 		$this->enqueue_player_3();
 
 		$player = wp_scripts()->registered['atlasvoice-mp3-player'];
-		$this->assertSame( array( 'TextToSpeech', 'atlasvoice-sdk-audio', 'wp-hooks', 'wp-i18n' ), $player->deps );
-		$this->assertStringEndsWith( 'js/build/atlasvoice-mp3-player.min.js', $player->src, 'player 3 keeps its file name' );
+		$this->assertSame( array( 'TextToSpeech', 'wp-hooks', 'wp-i18n' ), $player->deps );
+		$this->assertStringEndsWith( 'js/build/atlasvoice-mp3-player.min.js', $player->src );
 		$this->assertTrue( wp_script_is( 'atlasvoice-mp3-player', 'enqueued' ) );
 	}
 
-	public function test_the_audio_file_loads_after_the_text_to_speech_bundle_in_the_footer() {
+	public function test_no_separate_audio_script_is_added() {
 		$this->enqueue_player_3();
 
-		$audio = wp_scripts()->registered['atlasvoice-sdk-audio'];
-		$this->assertSame( array( 'TextToSpeech' ), $audio->deps );
-		$this->assertStringEndsWith( 'js/build/atlasvoice-sdk-audio.min.js', $audio->src );
-		$this->assertSame( 1, $audio->extra['group'] ?? 0, 'in the footer, like player 3' );
-		$this->assertFileExists( dirname( __DIR__, 4 ) . '/admin/js/build/atlasvoice-sdk-audio.min.js', 'the built file ships' );
+		$this->assertFalse( wp_script_is( 'atlasvoice-sdk-audio', 'registered' ) );
+		$ours = array_filter( array_keys( wp_scripts()->registered ), static function ( $handle ) {
+			return 0 === strpos( $handle, 'atlasvoice-' );
+		} );
+		$this->assertSame( array( 'atlasvoice-mp3-player' ), array_values( $ours ), 'the only atlasvoice-* script on a player 3 page' );
 	}
 }

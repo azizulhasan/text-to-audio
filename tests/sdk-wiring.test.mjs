@@ -75,12 +75,12 @@ test('TextToSpeech.SDK: the built TextToSpeech.min.js sets it', () => {
 
 // TTS-378 step 4 changed this guard on purpose. Step 3 said only that the
 // TextToSpeech bundle does not carry the audio core. Step 4 puts that core in
-// exactly one file, atlasvoice-sdk-audio.js, loaded only with player 3: no
-// player bundle may import it, player 3's included (it reads it from
-// TextToSpeech.SDK), so no visitor downloads the cutters twice.
+// exactly one bundle, player 3's (only its pages need it; no new script
+// handle): TextToSpeech.min.js and player 1 still carry none of it, and player
+// 3 carries all of it and registers it with TextToSpeech.SDK.use(audio).
 const AUDIO_CORE = ['admin/js/sdk/audio/generator.js', 'admin/js/sdk/audio/batch-cutters.js', 'admin/js/sdk/transport/host-transport.js', 'admin/js/sdk/sdk-audio.js'];
 
-for (const entry of ['admin/js/TextToSpeech.bundle.js', 'admin/js/text-to-audio-button.js', 'admin/js/AtlasVoiceMp3Player.js']) {
+for (const entry of ['admin/js/TextToSpeech.bundle.js', 'admin/js/text-to-audio-button.js']) {
     test(`audio core: ${entry} does not carry it (generator, cutters, transports)`, () => {
         const files = reach(entry);
         for (const f of AUDIO_CORE) {
@@ -89,12 +89,12 @@ for (const entry of ['admin/js/TextToSpeech.bundle.js', 'admin/js/text-to-audio-
     });
 }
 
-test('audio core: atlasvoice-sdk-audio.js carries all of it and registers it with TextToSpeech.SDK.use(audio)', () => {
-    const files = reach('admin/js/atlasvoice-sdk-audio.js');
+test('audio core: player 3 carries all of it and registers it with TextToSpeech.SDK.use(audio)', () => {
+    const files = reach('admin/js/AtlasVoiceMp3Player.js');
     for (const f of AUDIO_CORE) {
-        assert.ok(files.includes(f), `atlasvoice-sdk-audio.js does not reach ${f}`);
+        assert.ok(files.includes(f), `AtlasVoiceMp3Player.js does not reach ${f}`);
     }
-    assert.match(readFileSync(root + 'admin/js/atlasvoice-sdk-audio.js', 'utf8'), /sdk\.use\(audio\)/);
+    assert.match(readFileSync(root + 'admin/js/AtlasVoiceMp3Player.js', 'utf8'), /\.use\(sdkAudio\)/);
 });
 
 test('package: the zip build leaves the core sources (admin/js/sdk) out', () => {

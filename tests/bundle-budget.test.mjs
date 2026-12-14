@@ -16,7 +16,12 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export const BASELINE_BYTES = {
     'admin/js/build/TextToSpeech.min.js': 218881, // players 2-7 base, TextToSpeech.SDK
     'admin/js/build/text-to-audio-button.min.js': 245741, // player 1
-    'admin/js/build/atlasvoice-mp3-player.min.js': 218218, // player 3
+    // Player 3: 218,218 before the SDK work. TTS-378 step 4 puts the core's audio
+    // part in this bundle (only player 3's pages load it), measured 230,773. The
+    // core's batch cutters sit next to player 3's own splitIntoBatches until the
+    // step 0 parity test checks behaviour, not source; then drop the copy and
+    // lower this again.
+    'admin/js/build/atlasvoice-mp3-player.min.js': 230773, // player 3 + the audio core
 };
 export const MAX_GROWTH = 0.05;
 
@@ -30,17 +35,3 @@ for (const [rel, before] of Object.entries(BASELINE_BYTES)) {
     });
 }
 
-/**
- * TTS-378 step 4: the JS core's audio part (generator, batch cutters, host
- * transport) ships as its own file, loaded only with player 3. It had no size
- * before step 4, so its baseline is its first build (2026-12-14, core 94c5a0d);
- * the same 5% rule holds it there.
- */
-export const AUDIO_FILE = 'admin/js/build/atlasvoice-sdk-audio.min.js';
-export const AUDIO_FILE_BASELINE = 21764;
-
-test(`bundle budget: ${AUDIO_FILE} (player 3 only) stays within +5% of ${AUDIO_FILE_BASELINE} bytes`, () => {
-    const now = sizeOf(AUDIO_FILE);
-    const limit = Math.floor(AUDIO_FILE_BASELINE * (1 + MAX_GROWTH));
-    assert.ok(now <= limit, `${AUDIO_FILE} is ${now} bytes, over the limit of ${limit}`);
-});
