@@ -20,20 +20,27 @@ const cfg =
             (window.ttsObj && window.ttsObj.pro))) ||
     {};
 
+// TTS-405: the pages and the site address come from PHP
+// (TTA_Helper::get_pro_url_config); this fallback is only for a page that
+// did not localize the config.
 const BASES = cfg.bases || {
     pricing: 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/',
     product: 'https://atlasaidev.com/plugins/text-to-speech-pro/',
     demo: 'https://atlasaidev.com/plugins/text-to-speech-pro/demo/',
 };
 
+// TTS-405: the plans a Buy link may name; the pricing page opens its popup.
+const PLANS = cfg.plans || [];
+
 /**
  * Build a UTM-tagged Pro link.
  *
  * @param {string} content - utm_content slug for this call site (optional).
- * @param {'pricing'|'product'|'demo'} [page='pricing'] - which Pro page.
+ * @param {'pricing'|'product'|'demo'|'refund'} [page='pricing'] - which Pro page.
+ * @param {string} [plan] - TTS-405: e.g. '5-lifetime'; left out when unknown.
  * @returns {string}
  */
-export const proUrl = (content = '', page = 'pricing') => {
+export const proUrl = (content = '', page = 'pricing', plan = '') => {
     const base = BASES[page] || BASES.pricing;
     const params = new URLSearchParams({
         utm_source: cfg.source || 'text-to-audio',
@@ -42,6 +49,9 @@ export const proUrl = (content = '', page = 'pricing') => {
     });
     if (content) {
         params.set('utm_content', content);
+    }
+    if (plan && PLANS.indexOf(plan) !== -1) {
+        params.set('plan', plan);
     }
     return base + (base.indexOf('?') === -1 ? '?' : '&') + params.toString();
 };
@@ -63,5 +73,18 @@ export const pricingPageUrl = (content = '') => {
         {};
     return o.pricing_url || proUrl(content, 'pricing');
 };
+
+/*
+ * TTS-405: Pro's screens build their links with this same function, through
+ * the shared WordPress hooks (no global of our own):
+ *   wp.hooks.applyFilters('atlasvoice_pro_url', fallback, content, page, plan)
+ */
+if (typeof window !== 'undefined' && window.wp && window.wp.hooks) {
+    window.wp.hooks.addFilter(
+        'atlasvoice_pro_url',
+        'text-to-audio/pro-url',
+        (url, content = '', page = 'pricing', plan = '') => proUrl(content, page, plan)
+    );
+}
 
 export default proUrl;

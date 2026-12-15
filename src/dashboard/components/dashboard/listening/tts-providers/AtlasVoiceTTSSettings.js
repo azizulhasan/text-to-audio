@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Row, Col, Form, Button, Alert, Spinner } from "react-bootstrap";
 import { __, sprintf } from "@wordpress/i18n";
+import { proUrl } from "../../../../proUrl";
 
 import { GTTS_LANGUAGES } from "../gttsLanguages";
 import { codeInList, readServiceLanguages } from "../serviceLanguages";
@@ -259,7 +260,7 @@ export default function AtlasVoiceTTSSettings({ listeningSettings, handleChange,
                 <div className="mt-2">
                   <a href={`${String(state.dashboardUrl || `${String(state.serviceUrl || "").replace(/\/+$/, "")}/app`).replace(/\/+$/, "")}/projects`} target="_blank" rel="noopener noreferrer">{__("Manage your sites", "text-to-audio")}</a>
                   {" · "}
-                  <a href="https://atlasaidev.com/text-to-speech-pro/" target="_blank" rel="noopener noreferrer">{__("Upgrade the licence", "text-to-audio")}</a>
+                  <a href={proUrl("atlasvoice_licence_seats")} target="_blank" rel="noopener noreferrer">{__("Upgrade the licence", "text-to-audio")}</a>
                 </div>
               </Alert>
             )}

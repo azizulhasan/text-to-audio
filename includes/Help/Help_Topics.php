@@ -379,7 +379,7 @@ class Help_Topics {
 				array(
 					__( 'The table shows what each plan includes.', 'text-to-audio' ),
 					__( 'Choose yearly or lifetime.', 'text-to-audio' ),
-					__( 'Upgrade to Pro opens the checkout on atlasaidev.com.', 'text-to-audio' ),
+					__( 'Upgrade to Pro opens the chosen plan on our pricing page, where you pay.', 'text-to-audio' ),
 				),
 				'plans',
 				'2:00'

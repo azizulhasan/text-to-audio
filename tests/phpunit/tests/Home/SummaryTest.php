@@ -176,7 +176,7 @@ class SummaryTest extends WP_UnitTestCase {
 	public function test_the_demo_link_names_the_home_card() {
 		$demo = Summary::get()['links']['demo'];
 
-		$this->assertStringStartsWith( 'https://atlasaidev.com/plugins/text-to-speech-pro/demo/?', $demo );
+		$this->assertStringStartsWith( \TTA\TTA_Helper::get_marketing_site() . '/plugins/text-to-speech-pro/demo/?', $demo );
 		$this->assertStringContainsString( 'utm_content=home_card', $demo );
 	}
 

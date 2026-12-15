@@ -72,7 +72,8 @@ function BillingToggle( { cycle, onChange } ) {
 }
 
 /**
- * One plan with its price and its link to the checkout.
+ * One plan with its price and its Buy link: our pricing page, which opens
+ * the buy popup of this plan (TTS-405).
  *
  * @param {Object} props
  * @param {Object} props.tier  The plan.
@@ -119,7 +120,7 @@ function PlanCard( { tier, cycle } ) {
 							) }
 							<span className="screen-reader-text">
 								{ __(
-									'(opens the checkout in a new tab)',
+									'(opens the pricing page in a new tab)',
 									'text-to-audio'
 								) }
 							</span>

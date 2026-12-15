@@ -1701,7 +1701,7 @@ class TTA_Notices {
 				<code style="font-size: 14px; padding: 4px 8px;">ATLASNEWYEAR26</code>
 			</p>
 			<p>
-				<a href="https://atlasaidev.com/plugins/text-to-speech-pro/pricing/?utm_source=plugin&utm_medium=user_dashboard&utm_campaign=new_year_26"
+				<a href="<?php echo esc_url( TTA_Helper::get_pro_url( 'admin', 'new_year_26' ) ); ?>"
 				   class="button button-primary tta-notice-url-btn" data-notice-id="<?php echo esc_attr( $notice_id ); ?>" data-dismiss-on-click="true" data-new-tab="true"
 				   target="_blank"><?php esc_html_e( 'View Pricing', 'text-to-audio' ); ?></a>
 			</p>

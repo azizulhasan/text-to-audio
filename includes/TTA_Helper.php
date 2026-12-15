@@ -1248,26 +1248,70 @@ class TTA_Helper
     }
 
     /**
+     * TTS-405: the one address of our website behind every Buy, Upgrade,
+     * Compare, Demo and refund link in Free and Pro. The new site is built on
+     * staging first; before the release this line becomes https://atlasaidev.com
+     * (release checklist in atlasvoice/plan/tickets/TTS-405-link-contract.md).
+     */
+    const MARKETING_SITE = 'https://staging.atlasaidev.com';
+
+    /**
+     * TTS-405: hosts the site address may point to, so a filter cannot send a
+     * buyer anywhere else.
+     */
+    const MARKETING_HOSTS = array('atlasaidev.com', 'staging.atlasaidev.com');
+
+    /**
+     * TTS-405: the plans a Buy link can name (sites-cycle). The pricing page
+     * opens this plan's buy popup when the link carries plan=<id>. Values are
+     * a contract with the website: only ever add to this list.
+     */
+    const PLAN_IDS = array('1-yearly', '1-lifetime', '5-yearly', '5-lifetime', '10-yearly', '10-lifetime');
+
+    /**
+     * TTS-405: our website's address, without a trailing slash.
+     *
+     * @return string
+     */
+    public static function get_marketing_site()
+    {
+        $site = apply_filters('tts_marketing_site', self::MARKETING_SITE);
+        $host = is_string($site) ? strtolower((string) wp_parse_url($site, PHP_URL_HOST)) : '';
+        $safe = is_string($site)
+            && 'https' === wp_parse_url($site, PHP_URL_SCHEME)
+            && in_array($host, self::MARKETING_HOSTS, true);
+
+        return untrailingslashit($safe ? $site : self::MARKETING_SITE);
+    }
+
+    /**
      * TTS-258: Campaign config for Pro marketing links. `medium` differs by
      * context so the setup wizard and the rest of the admin are attributable
      * separately in analytics. Localized to JS (window.tta_obj.pro /
      * window.ttsWizardData.pro) so the React proUrl() helper can build links
      * with the same scheme PHP uses.
      *
-     * @param string $context 'wizard' | 'admin'
+     * TTS-405: the pages hang off one site address, and the 'pro' context is
+     * Pro's own upsells (more sites, lifetime), told apart in analytics.
+     *
+     * @param string $context 'wizard' | 'admin' | 'pro'
      * @return array
      */
     public static function get_pro_url_config($context = 'admin')
     {
+        $site = self::get_marketing_site();
+
         return array(
-            'source'   => 'text-to-audio',
+            'source'   => ('pro' === $context) ? 'text-to-audio-pro' : 'text-to-audio',
             'medium'   => ('wizard' === $context) ? 'onboarding' : 'plugin_admin',
-            'campaign' => 'free_to_pro',
+            'campaign' => ('pro' === $context) ? 'pro_upgrade' : 'free_to_pro',
             'bases'    => array(
-                'pricing' => 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/',
-                'product' => 'https://atlasaidev.com/plugins/text-to-speech-pro/',
-                'demo'    => 'https://atlasaidev.com/plugins/text-to-speech-pro/demo/',
+                'pricing' => $site . '/plugins/text-to-speech-pro/pricing/',
+                'product' => $site . '/plugins/text-to-speech-pro/',
+                'demo'    => $site . '/plugins/text-to-speech-pro/demo/',
+                'refund'  => $site . '/refund-policy/',
             ),
+            'plans'    => self::PLAN_IDS,
         );
     }
 
@@ -1276,12 +1320,14 @@ class TTA_Helper
      * source of truth for PHP-rendered links (notices, dashboard widget,
      * step-rail). React uses the JS proUrl() helper fed by get_pro_url_config().
      *
-     * @param string $context 'wizard' | 'admin'
+     * @param string $context 'wizard' | 'admin' | 'pro'
      * @param string $content utm_content slug identifying the exact call site.
-     * @param string $page    'pricing' | 'product' | 'demo'
+     * @param string $page    'pricing' | 'product' | 'demo' | 'refund'
+     * @param string $plan    TTS-405: one of PLAN_IDS; the pricing page opens
+     *                        that plan's buy popup. Ignored when unknown.
      * @return string
      */
-    public static function get_pro_url($context = 'admin', $content = '', $page = 'pricing')
+    public static function get_pro_url($context = 'admin', $content = '', $page = 'pricing', $plan = '')
     {
         $cfg  = self::get_pro_url_config($context);
         $base = isset($cfg['bases'][$page]) ? $cfg['bases'][$page] : $cfg['bases']['pricing'];
@@ -1293,7 +1339,10 @@ class TTA_Helper
         if ('' !== $content) {
             $args['utm_content'] = sanitize_key($content);
         }
-        return apply_filters('tts_pro_url', add_query_arg($args, $base), $context, $content, $page);
+        if (in_array($plan, self::PLAN_IDS, true)) {
+            $args['plan'] = $plan;
+        }
+        return apply_filters('tts_pro_url', add_query_arg($args, $base), $context, $content, $page, $plan);
     }
 
     /**

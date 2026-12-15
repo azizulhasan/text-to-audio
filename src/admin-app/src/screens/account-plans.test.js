@@ -18,6 +18,9 @@ expect.extend( toHaveNoViolations );
 
 const CHECKOUT =
 	'https://checkout.freemius.com/plugin/13388/plan/22449/licenses/';
+// TTS-405: a Buy link opens our pricing page with the plan named.
+const BUY =
+	'https://staging.atlasaidev.com/plugins/text-to-speech-pro/pricing/?utm_source=text-to-audio&utm_medium=plugin_admin&utm_campaign=free_to_pro&utm_content=plans_tab_buy&plan=';
 const tier = ( sites, yearly, lifetime, popular = false ) => ( {
 	id: String( sites ),
 	sites,
@@ -25,8 +28,8 @@ const tier = ( sites, yearly, lifetime, popular = false ) => ( {
 	lifetime,
 	popular,
 	checkout: {
-		yearly: CHECKOUT + sites + '/',
-		lifetime: CHECKOUT + sites + '/?billing_cycle=lifetime',
+		yearly: BUY + sites + '-yearly',
+		lifetime: BUY + sites + '-lifetime',
 	},
 } );
 
@@ -173,13 +176,13 @@ describe( 'Account & plans › Plans', () => {
 		expect( screen.queryByText( '/ year' ) ).not.toBeInTheDocument();
 		expect(
 			screen.getByRole( 'link', { name: /Choose 5 sites/ } )
-		).toHaveAttribute( 'href', CHECKOUT + '5/?billing_cycle=lifetime' );
+		).toHaveAttribute( 'href', BUY + '5-lifetime' );
 		expect(
 			screen.getByRole( 'button', { name: 'Lifetime' } )
 		).toHaveAttribute( 'aria-pressed', 'true' );
 	} );
 
-	it( 'opens the checkout of each plan in a new tab, safely', async () => {
+	it( 'opens the pricing page of each plan in a new tab, safely', async () => {
 		fakeSite();
 		renderWithApp( <AccountPlans /> );
 		await screen.findByRole( 'heading', { name: '1 site' } );
@@ -187,10 +190,10 @@ describe( 'Account & plans › Plans', () => {
 		for ( const sites of [ 1, 5, 10 ] ) {
 			const link = screen.getByRole( 'link', {
 				name: new RegExp(
-					`Choose ${ sites } sites?.*opens the checkout in a new tab`
+					`Choose ${ sites } sites?.*opens the pricing page in a new tab`
 				),
 			} );
-			expect( link ).toHaveAttribute( 'href', CHECKOUT + sites + '/' );
+			expect( link ).toHaveAttribute( 'href', BUY + sites + '-yearly' );
 			expect( link ).toHaveAttribute( 'target', '_blank' );
 			expect( link ).toHaveAttribute( 'rel', 'noopener noreferrer' );
 		}

@@ -58,28 +58,39 @@ class PlansTest extends WP_UnitTestCase {
 				$classic
 			);
 		}
-		$this->assertStringContainsString( Plans::CHECKOUT_BASE, $classic );
+		// TTS-405: the classic page buys through the same pricing-page links.
+		$this->assertStringContainsString( 'DATA.buy_urls', $classic );
+		$this->assertStringNotContainsString( 'checkout.freemius.com', $classic );
 	}
 
-	public function test_each_plan_has_a_yearly_and_a_lifetime_checkout_link_on_freemius() {
+	public function test_each_plan_buys_on_the_pricing_page_with_its_plan_named() {
+		// TTS-405: the pricing page opens the buy popup of the plan in the link.
+		$site = \TTA\TTA_Helper::get_marketing_site();
 		foreach ( Plans::all()['tiers'] as $tier ) {
-			$this->assertSame( 'https://checkout.freemius.com/plugin/13388/plan/22449/licenses/' . $tier['sites'] . '/', $tier['checkout']['yearly'] );
-			$this->assertSame( $tier['checkout']['yearly'] . '?billing_cycle=lifetime', $tier['checkout']['lifetime'] );
+			foreach ( array( 'yearly', 'lifetime' ) as $cycle ) {
+				$link = $tier['checkout'][ $cycle ];
+				$this->assertStringStartsWith( $site . '/plugins/text-to-speech-pro/pricing/?', $link );
+				$this->assertStringContainsString( 'plan=' . $tier['sites'] . '-' . $cycle, $link );
+				$this->assertStringContainsString( 'utm_campaign=free_to_pro', $link );
+				$this->assertStringContainsString( 'utm_content=plans_tab_buy', $link );
+				$this->assertStringNotContainsString( 'checkout.freemius.com', $link );
+			}
 		}
 	}
 
 	public function test_the_links_carry_the_campaign_and_name_the_plans_tab() {
 		$links = Plans::all()['links'];
 
-		$this->assertStringStartsWith( 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/?', $links['pricing'] );
-		$this->assertStringStartsWith( 'https://atlasaidev.com/plugins/text-to-speech-pro/demo/?', $links['demo'] );
+		$site = \TTA\TTA_Helper::get_marketing_site();
+		$this->assertStringStartsWith( $site . '/plugins/text-to-speech-pro/pricing/?', $links['pricing'] );
+		$this->assertStringStartsWith( $site . '/plugins/text-to-speech-pro/demo/?', $links['demo'] );
 		foreach ( array( $links['pricing'], $links['demo'] ) as $link ) {
 			$this->assertStringContainsString( 'utm_source=text-to-audio', $link );
 			$this->assertStringContainsString( 'utm_medium=plugin_admin', $link );
 			$this->assertStringContainsString( 'utm_campaign=free_to_pro', $link );
 			$this->assertStringContainsString( 'utm_content=plans_tab', $link );
 		}
-		$this->assertSame( 'https://atlasaidev.com/refund-policy/', $links['refund'] );
+		$this->assertSame( $site . '/refund-policy/', $links['refund'] );
 		$this->assertSame( 14, Plans::all()['refund_days'] );
 	}
 
@@ -221,7 +232,8 @@ class PlansTest extends WP_UnitTestCase {
 
 		$lines = wp_list_pluck( WP_CLI::$log, 1 );
 
-		$this->assertSame( '5 site(s): $149 a year, or $249 once. Buy: https://checkout.freemius.com/plugin/13388/plan/22449/licenses/5/', $lines[1] );
+		$this->assertSame( '5 site(s): $149 a year, or $249 once. Buy: ' . Plans::all()['tiers'][1]['checkout']['yearly'], $lines[1] );
+		$this->assertStringContainsString( 'plan=5-yearly', $lines[1] );
 		$this->assertCount( 5, $lines );
 		$this->assertStringStartsWith( '14-day money-back guarantee: ', $lines[3] );
 	}

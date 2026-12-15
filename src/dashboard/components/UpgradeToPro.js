@@ -345,7 +345,7 @@ export default function UpgradeToPro({ promotionType = "general", showDemoCard =
                   <br /> There is no issue related to browser on{" "}
                   <a
                     target="_blank"
-                    href="https://atlasaidev.com/text-to-speech-pro/"
+                    href={proUrl('upgrade_tab', 'product')}
                   >
                     pro version.
                   </a>
@@ -381,7 +381,7 @@ export default function UpgradeToPro({ promotionType = "general", showDemoCard =
                   <br /> There is no issue releated to voices on{" "}
                   <a
                     target="_blank"
-                    href="https://atlasaidev.com/text-to-speech-pro/"
+                    href={proUrl('upgrade_tab', 'product')}
                   >
                     pro version.
                   </a>
@@ -405,7 +405,7 @@ export default function UpgradeToPro({ promotionType = "general", showDemoCard =
                     in the{" "}
                     <a
                       target="_blank"
-                      href="https://atlasaidev.com/text-to-speech-pro/"
+                      href={proUrl('upgrade_tab', 'product')}
                     >
                       pro version.
                     </a>{" "}
@@ -454,7 +454,7 @@ export default function UpgradeToPro({ promotionType = "general", showDemoCard =
                     Of course! With the{" "}
                     <a
                       target="_blank"
-                      href="https://atlasaidev.com/text-to-speech-pro/"
+                      href={proUrl('upgrade_tab', 'product')}
                     >
                       pro version.
                     </a>{" "}

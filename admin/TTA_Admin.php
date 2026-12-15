@@ -1489,18 +1489,20 @@ class TTA_Admin
             // @wordpress/components styling (Card, Button, etc.).
             wp_enqueue_style('wp-components');
 
-            $pricing_utm = array(
-                'utm_source'   => 'atlasvoice_free',
-                'utm_medium'   => 'plugin',
-                'utm_campaign' => 'pricing',
-                'utm_content'  => 'pricing_page',
-            );
+            // TTS-405: every link of this page comes from the one link builder,
+            // so it follows the site address and carries the same UTM scheme.
+            $buy_urls = array();
+            foreach (TTA_Helper::PLAN_IDS as $plan) {
+                $buy_urls[$plan] = TTA_Helper::get_pro_url('admin', 'pricing_page_buy', 'pricing', $plan);
+            }
             wp_localize_script('tta-pricing', 'ttsPricingData', array(
                 'is_pro_active' => TTA_Helper::is_atlasvoice_addon_functional(),
-                'demo_url'      => add_query_arg($pricing_utm, 'https://atlasaidev.com/plugins/text-to-speech-pro/demo/'),
+                'demo_url'      => TTA_Helper::get_pro_url('admin', 'pricing_page', 'demo'),
                 // Link out to the full marketing page (reviews, FAQ, comparison
                 // table) for users who want the deeper pitch before buying.
-                'compare_url'   => add_query_arg($pricing_utm, 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/'),
+                'compare_url'   => TTA_Helper::get_pro_url('admin', 'pricing_page', 'pricing'),
+                'buy_urls'      => $buy_urls,
+                'refund_url'    => TTA_Helper::get_marketing_site() . '/refund-policy/',
             ));
         }
         add_submenu_page(

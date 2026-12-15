@@ -22,15 +22,22 @@ defined( 'ABSPATH' ) || exit;
  * all read this class, so they can never disagree.
  *
  * Only links and text: the free plugin sells nothing and unlocks nothing
- * (WordPress.org guideline 5). Buying happens on Freemius' checkout page.
+ * (WordPress.org guideline 5). TTS-405: a Buy link opens our pricing page
+ * with the plan named, and the page opens that plan's buy popup; paying
+ * happens there, through the Freemius checkout.
  */
 class Plans {
 
 	/**
-	 * Where a plan is bought. The number of sites and a slash are added.
+	 * Where a plan was bought before TTS-405. Kept so code that reads the
+	 * constant keeps working; the links now open the pricing page.
 	 */
 	const CHECKOUT_BASE = 'https://checkout.freemius.com/plugin/13388/plan/22449/licenses/';
 
+	/**
+	 * Before TTS-405 the refund page; the link now follows the site address
+	 * of TTA_Helper::get_marketing_site().
+	 */
 	const REFUND_URL = 'https://atlasaidev.com/refund-policy/';
 
 	/**
@@ -64,8 +71,8 @@ class Plans {
 				'lifetime' => (int) $price[1],
 				'popular'  => 5 === $sites,
 				'checkout' => array(
-					'yearly'   => self::CHECKOUT_BASE . $sites . '/',
-					'lifetime' => self::CHECKOUT_BASE . $sites . '/?billing_cycle=lifetime',
+					'yearly'   => TTA_Helper::get_pro_url( 'admin', 'plans_tab_buy', 'pricing', $sites . '-yearly' ),
+					'lifetime' => TTA_Helper::get_pro_url( 'admin', 'plans_tab_buy', 'pricing', $sites . '-lifetime' ),
 				),
 			);
 		}
@@ -77,7 +84,7 @@ class Plans {
 			'links'       => array(
 				'pricing' => TTA_Helper::get_pro_url( 'admin', 'plans_tab', 'pricing' ),
 				'demo'    => TTA_Helper::get_pro_url( 'admin', 'plans_tab', 'demo' ),
-				'refund'  => self::REFUND_URL,
+				'refund'  => TTA_Helper::get_marketing_site() . '/refund-policy/',
 			),
 		);
 

@@ -8,14 +8,17 @@
  *
  * Prices/URLs mirror the Freemius plan (plugin 13388, plan 22449): annual +
  * lifetime, for 1 / 5 / 10 sites (no monthly, no trial). The yearly/lifetime
- * toggle swaps the price and appends ?billing_cycle=lifetime to the checkout URL.
+ * toggle swaps the price and the Buy link.
+ *
+ * TTS-405: a Buy link opens our pricing page with the plan named (built in PHP
+ * by TTA_Helper::get_pro_url, passed as DATA.buy_urls); the page opens that
+ * plan's buy popup. The refund link follows the same site address.
  */
 import { createRoot, render, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Card, CardBody, Button, Flex, FlexItem } from '@wordpress/components';
 
 const DATA = (typeof window !== 'undefined' && window.ttsPricingData) || {};
-const CHECKOUT_BASE = 'https://checkout.freemius.com/plugin/13388/plan/22449/licenses/';
 const BRAND = '#184c53';
 
 // Small inline check — @wordpress/icons isn't externalized by this wp-scripts
@@ -56,11 +59,12 @@ const PROVIDER_NOTE = __( 'Bring your own provider keys: AtlasVoice AI voices ar
 
 // Honest one-line summary of the refund conditions (see refund-policy link).
 const REFUND_NOTE = __( 'Refunds cover an unresolved bug that leaves the plugin inoperable, requested within 14 days of purchase, after giving us a chance to fix it. Not covered: missing features, third-party plugin conflicts, change of mind, or subscription renewals.', 'text-to-audio' );
-const REFUND_URL = 'https://atlasaidev.com/refund-policy/';
+const REFUND_URL = DATA.refund_url || '';
 
 function checkoutUrl( licenses, cycle ) {
-	const base = CHECKOUT_BASE + licenses + '/';
-	return cycle === 'lifetime' ? base + '?billing_cycle=lifetime' : base;
+	const plan = licenses + '-' + ( cycle === 'lifetime' ? 'lifetime' : 'yearly' );
+	const urls = DATA.buy_urls || {};
+	return urls[ plan ] || DATA.compare_url || '';
 }
 
 function CycleToggle( { cycle, setCycle } ) {
