@@ -55,7 +55,7 @@ export function sameValue( a, b ) {
  *
  * @param {string} route        REST route, e.g. "tta/v1/read-along".
  * @param {string} savedMessage Shown in the snackbar after a save.
- * @return {Object} { values, saved, set, dirty, saving, save, loading, failure, reload }
+ * @return {Object} { values, saved, set, settle, dirty, saving, save, loading, failure, reload }
  */
 export default function useSettingsForm( route, savedMessage ) {
 	const { boot, notify } = useApp();
@@ -96,6 +96,15 @@ export default function useSettingsForm( route, savedMessage ) {
 		setValues( ( current ) => ( { ...current, [ key ]: value } ) );
 	}, [] );
 
+	// A stored value the screen tidies on its own, into what the site already
+	// uses when it reads it (a voice left by another engine, a language code
+	// in another case). It is shown, and it counts as saved: the screen must
+	// not open as "Unsaved changes" when the owner changed nothing.
+	const settle = useCallback( ( key, value ) => {
+		setSaved( ( current ) => ( { ...current, [ key ]: value } ) );
+		setValues( ( current ) => ( { ...current, [ key ]: value } ) );
+	}, [] );
+
 	const save = useCallback( async () => {
 		if ( ! Object.keys( changed ).length ) {
 			return;
@@ -128,6 +137,7 @@ export default function useSettingsForm( route, savedMessage ) {
 		// What the site has stored, for a screen that offers to go back to it.
 		saved,
 		set,
+		settle,
 		dirty: Object.keys( changed ).length > 0,
 		saving,
 		save,
