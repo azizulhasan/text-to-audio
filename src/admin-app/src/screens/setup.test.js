@@ -475,6 +475,31 @@ describe( 'Setup', () => {
 		expect( site.sent ).toEqual( [] );
 	} );
 
+	// A Free site that was set to several content types keeps them all when
+	// its owner only presses Continue (nothing is picked, nothing is saved).
+	it( 'without Pro: keeps several saved content types when nothing is picked', async () => {
+		const site = fakeSite( {
+			where: {
+				...SITE.where,
+				post_types: [ 'post', 'page' ],
+			},
+		} );
+		fakeVoice();
+		renderWithApp( <Setup />, { hash: '#/setup' } );
+		await goTo( 'Where should people be able to listen?' );
+
+		expect(
+			screen.getByRole( 'combobox', { name: 'Content type' } )
+		).toHaveDisplayValue( 'Saved: Posts, Pages' );
+		fireEvent.click( next() );
+		await stepTitle( 'How should your posts sound?' );
+		fireEvent.click( next() );
+		await stepTitle( 'Hear the difference' );
+		expect( site.sent.filter( ( [ path ] ) => path === 'where' ) ).toEqual(
+			[]
+		);
+	} );
+
 	it( 'without Pro: one content type from a dropdown, with a Pro line', async () => {
 		const site = fakeSite();
 		fakeVoice();
