@@ -15,7 +15,7 @@ import {
 	ExternalLink,
 	Notice,
 } from '@wordpress/components';
-import { useEffect, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import qrcode from 'qrcode-generator';
 
 import { request } from '../api';
@@ -24,36 +24,8 @@ import Slot, { getSlotFills } from '../extend/Slot';
 import { safeLink } from '../help/topics';
 import { Chip, Count } from '../shell/parts';
 import PlayerPicture from '../shell/PlayerPicture';
+import useRead from '../shell/use-read';
 import { listeningTime, percentOf, Stat } from './InsightsReport';
-
-/**
- * Reads a route once when the card opens.
- *
- * @param {string}   route Route path.
- * @param {Function} fits  True when the answer has the shape the card needs.
- * @param {Object}   query Query arguments.
- * @return {Object|null} The answer, or null while loading or when it failed.
- */
-function useRead( route, fits, query ) {
-	const { boot } = useApp();
-	const [ answer, setAnswer ] = useState( null );
-
-	useEffect( () => {
-		let open = true;
-		request( boot, route, { query } ).then(
-			( data ) => open && fits( data ) && setAnswer( data ),
-			// The card stays out; the screen that owns the data shows the error.
-			() => {}
-		);
-
-		return () => {
-			open = false;
-		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- read once.
-	}, [ boot, route ] );
-
-	return answer;
-}
 
 /**
  * The numbers of the last 7 days, the same as Insights shows.

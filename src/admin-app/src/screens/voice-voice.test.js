@@ -5,6 +5,7 @@ import {
 	fireEvent,
 	screen,
 	waitFor,
+	within,
 } from '@testing-library/react';
 import { addFilter, removeFilter } from '@wordpress/hooks';
 import { axe, toHaveNoViolations } from 'jest-axe';
@@ -225,6 +226,8 @@ describe( 'Voice › Voice', () => {
 			site.calls.map( ( c ) => c.method + ' ' + c.url ).sort()
 		).toEqual( [
 			'GET https://site.test/wp-json/tta/v1/cloud/connection?refresh=true',
+			// The sample column shows the player with its saved look.
+			'GET https://site.test/wp-json/tta/v1/look',
 			'GET https://site.test/wp-json/tta/v1/voice',
 		] );
 	} );
@@ -1358,5 +1361,140 @@ describe( 'Voice › Voice › the languages AtlasVoice Cloud lists (TTS-378)', 
 			screen.queryByRole( 'option', { name: 'Klingon' } )
 		).not.toBeInTheDocument();
 		expect( language.options.length ).toBeGreaterThan( 50 );
+	} );
+} );
+
+describe( 'Voice › Voice: the sample column (TTS-347, item 9)', () => {
+	const LOOK = {
+		background: '#184c53',
+		text: '#ffffff',
+		hover_background: '#0f3338',
+		hover_text: '#ffffff',
+		width: 100,
+		height: 44,
+		font_size: 16,
+		border: 0,
+		border_color: '#184c53',
+		radius: 6,
+		margin_top: 0,
+		margin_bottom: 0,
+		margin_left: 0,
+		margin_right: 0,
+	};
+
+	/**
+	 * The fake site, answering the saved look too.
+	 *
+	 * @param {Object} choice The voice choice at the start.
+	 * @return {Object} The site.
+	 */
+	const siteWithLook = ( choice ) => {
+		const site = fakeSite( NOT_CONNECTED, { choice } );
+		const answer = window.fetch;
+		window.fetch = jest.fn( ( url, options ) =>
+			url.includes( 'tta/v1/look' )
+				? Promise.resolve( {
+						ok: true,
+						status: 200,
+						json: async () => LOOK,
+				  } )
+				: answer( url, options )
+		);
+
+		return site;
+	};
+	const column = () =>
+		screen.getByRole( 'complementary', { name: 'Sample of the voice' } );
+
+	it( 'shows the engine, language, voice and speed that are saved', async () => {
+		siteWithLook( {
+			...CHOICE,
+			language: 'en-GB',
+			voice: 'Daniel',
+			rate: 1.25,
+		} );
+		renderWithApp( <VoiceVoice /> );
+
+		await screen.findByRole( 'complementary', {
+			name: 'Sample of the voice',
+		} );
+		const facts = within( column() );
+		expect( facts.getByText( 'Browser voice' ) ).toBeInTheDocument();
+		expect( facts.getByText( 'en-GB' ) ).toBeInTheDocument();
+		expect( facts.getByText( 'Daniel' ) ).toBeInTheDocument();
+		expect( facts.getByText( '1.25×' ) ).toBeInTheDocument();
+	} );
+
+	it( 'draws the player with its saved look', async () => {
+		siteWithLook( CHOICE );
+		renderWithApp( <VoiceVoice /> );
+
+		const picture = await screen.findByRole( 'img', {
+			name: 'Your player with its saved look',
+		} );
+		expect( picture ).toHaveStyle( { background: '#184c53' } );
+	} );
+
+	const giveVoices = () => {
+		window.speechSynthesis = {
+			getVoices: () => [
+				{ name: 'Samantha', lang: 'en-US' },
+				{ name: 'Daniel', lang: 'en-GB' },
+			],
+			addEventListener: jest.fn(),
+			removeEventListener: jest.fn(),
+			cancel: jest.fn(),
+			speak: jest.fn(),
+		};
+		window.SpeechSynthesisUtterance = function ( text ) {
+			this.text = text;
+		};
+	};
+
+	it( 'follows a change on screen before it is saved, and says Save is still needed', async () => {
+		giveVoices();
+		const site = siteWithLook( {
+			...CHOICE,
+			language: 'en-US',
+			voice: 'Samantha',
+		} );
+		renderWithApp( <VoiceVoice /> );
+		await screen.findByRole( 'complementary', {
+			name: 'Sample of the voice',
+		} );
+		expect(
+			within( column() ).queryByText( /Visitors hear it after you save/ )
+		).not.toBeInTheDocument();
+
+		fireEvent.change( screen.getByRole( 'spinbutton', { name: 'Speed' } ), {
+			target: { value: '1.5' },
+		} );
+		await act( async () => {} );
+
+		expect( within( column() ).getByText( '1.5×' ) ).toBeInTheDocument();
+		expect(
+			within( column() ).getByText( /Visitors hear it after you save/ )
+		).toBeInTheDocument();
+		expect( voicePosts( site ) ).toHaveLength( 0 );
+	} );
+
+	it( 'still shows a player when the saved look cannot be read', async () => {
+		fakeSite( NOT_CONNECTED, { choice: CHOICE } );
+		renderWithApp( <VoiceVoice /> );
+
+		await screen.findByRole( 'complementary', {
+			name: 'Sample of the voice',
+		} );
+		expect( within( column() ).getByText( 'Listen' ) ).toBeInTheDocument();
+	} );
+
+	it( 'has no accessibility violations with the column', async () => {
+		siteWithLook( CHOICE );
+		const { container } = renderWithApp( <VoiceVoice /> );
+		await screen.findByRole( 'img', {
+			name: 'Your player with its saved look',
+		} );
+
+		expect( await axe( container ) ).toHaveNoViolations();
 	} );
 } );

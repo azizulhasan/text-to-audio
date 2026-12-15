@@ -28,10 +28,19 @@ import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { request } from '../api';
 import { useApp } from '../app-context';
 import useSettingsForm from '../hooks/use-settings-form';
-import { Chip, Facts, Pane, ProNote, Scroll, Section } from '../shell/parts';
+import {
+	Chip,
+	Facts,
+	Pane,
+	ProNote,
+	Scroll,
+	Section,
+	WithPreview,
+} from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import { safeWebLink } from './home-words';
 import VoiceChoice from './VoiceChoice';
+import VoicePreview from './VoicePreview';
 import { freeMonthlyCharsText } from '../util/free-allowance';
 import { UsageNotice } from '../shell/Usage';
 
@@ -491,218 +500,240 @@ export default function VoiceVoice() {
 				/>
 			}
 		>
-			<Scroll width={ 860 }>
-				<UsageNotice place="voice" />
-				{ form.values ? (
-					<VoiceChoice
-						form={ form }
-						connected={ state.connected }
-						pending={
-							!! state.connected && !! state.pending_approval
-						}
-						onExtensionSave={ onExtensionSave }
-					/>
-				) : (
-					<div className="atlasvoice-section">
-						{ form.failure ? (
-							<Notice
-								status="error"
-								isDismissible={ false }
-								actions={ [
-									{
-										label: __(
-											'Try again',
-											'text-to-audio'
-										),
-										onClick: form.reload,
-									},
-								] }
-							>
-								{ sprintf(
-									/* translators: %s: error message from the site. */
-									__(
-										'The voice could not be loaded: %s',
-										'text-to-audio'
-									),
-									form.failure
-								) }
-							</Notice>
-						) : (
-							<div className="atlasvoice-loading" role="status">
-								<Spinner />
-								{ __( 'Loading…', 'text-to-audio' ) }
-							</div>
-						) }
-					</div>
-				) }
-
-				{ ! isPro && form.values && (
-					<div className="atlasvoice-notice-gap">
-						<ProNote
-							from="voice_cloud"
-							onSeePro={ () => go( 'account:plans' ) }
-						>
-							{ __(
-								'Pro adds AtlasVoice Cloud: premium natural voices and no monthly character limit.',
-								'text-to-audio'
-							) }
-						</ProNote>
-					</div>
-				) }
-
-				<Section
-					title={ __( 'Natural voice', 'text-to-audio' ) }
-					description={ __(
-						'Made by AtlasVoice Cloud and saved on your site, so every visitor hears the same voice.',
-						'text-to-audio'
-					) }
-				>
-					{ state.key_revoked && ! state.connected && (
-						<div className="atlasvoice-notice-gap">
-							<Notice status="error" isDismissible={ false }>
-								<b>
-									{ __(
-										'This site was disconnected.',
-										'text-to-audio'
-									) }
-								</b>{ ' ' }
-								{ __(
-									'Its key was revoked from the AtlasVoice dashboard, so new audio uses the browser voice. Audio already made keeps playing. Connect again below.',
-									'text-to-audio'
-								) }
-							</Notice>
-						</div>
-					) }
-
-					{ state.connected && state.pending_approval && (
-						<div className="atlasvoice-notice-gap">
-							<Notice status="warning" isDismissible={ false }>
-								<b>
-									{ __(
-										'One step left: this site waits for approval.',
-										'text-to-audio'
-									) }
-								</b>{ ' ' }
-								{ sprintf(
-									/* translators: %s: an email address. */
-									__(
-										'%s already has an AtlasVoice account, and its owner has to approve this site. Until then, posts use the browser voice.',
-										'text-to-audio'
-									),
-									state.email
-								) }
-							</Notice>
-						</div>
-					) }
-
-					{ state.connected && state.license_not_on_site && (
-						<div className="atlasvoice-notice-gap">
-							<Notice
-								status="warning"
-								isDismissible={ false }
-								actions={
-									isPro
-										? [
-												{
-													label: __(
-														'Open Licence',
-														'text-to-audio'
-													),
-													onClick: () =>
-														go( 'account:licence' ),
-												},
-										  ]
-										: []
-								}
-							>
-								{ __(
-									'Your AtlasVoice Pro licence is not activated on this site yet. Until it is, this site uses the free allowance.',
-									'text-to-audio'
-								) }
-							</Notice>
-						</div>
-					) }
-
-					{ state.connected && state.license_seats_full && (
-						<div className="atlasvoice-notice-gap">
-							<Notice status="warning" isDismissible={ false }>
-								{ __(
-									'Every site of your AtlasVoice Pro licence is in use, so this site uses the free allowance.',
-									'text-to-audio'
-								) }
-							</Notice>
-						</div>
-					) }
-
-					{ owned && (
-						<div className="atlasvoice-notice-gap">
-							<Notice
-								status="warning"
-								isDismissible={ false }
-								actions={
-									owned.canMove
-										? [
-												{
-													label: __(
-														'Move this site to my email',
-														'text-to-audio'
-													),
-													onClick: askMove,
-												},
-										  ]
-										: []
-								}
-							>
-								<b>
-									{ __(
-										'This site is connected to another AtlasVoice account.',
-										'text-to-audio'
-									) }
-								</b>{ ' ' }
-								{ owned.ownerHint
-									? sprintf(
-											/* translators: %s: a partly hidden email address. */
-											__(
-												'It belongs to %s.',
-												'text-to-audio'
-											),
-											owned.ownerHint
-									  )
-									: owned.message }
-							</Notice>
-						</div>
-					) }
-
-					{ problem && (
-						<div className="atlasvoice-notice-gap">
-							<Notice status="error" isDismissible={ false }>
-								{ sprintf(
-									/* translators: %s: error message from the site. */
-									__(
-										'Could not connect: %s',
-										'text-to-audio'
-									),
-									problem
-								) }
-							</Notice>
-						</div>
-					) }
-
-					{ state.connected ? (
-						<ConnectedCard
-							state={ state }
-							busy={ busy }
-							onDisconnect={ askDisconnect }
+			<WithPreview
+				preview={
+					form.values ? (
+						<VoicePreview
+							values={ form.values }
+							dirty={ form.dirty }
+						/>
+					) : null
+				}
+			>
+				<Scroll width={ 860 }>
+					<UsageNotice place="voice" />
+					{ form.values ? (
+						<VoiceChoice
+							form={ form }
+							connected={ state.connected }
+							pending={
+								!! state.connected && !! state.pending_approval
+							}
+							onExtensionSave={ onExtensionSave }
 						/>
 					) : (
-						<ConnectCard
-							state={ state }
-							busy={ busy }
-							onConnect={ connect }
-						/>
+						<div className="atlasvoice-section">
+							{ form.failure ? (
+								<Notice
+									status="error"
+									isDismissible={ false }
+									actions={ [
+										{
+											label: __(
+												'Try again',
+												'text-to-audio'
+											),
+											onClick: form.reload,
+										},
+									] }
+								>
+									{ sprintf(
+										/* translators: %s: error message from the site. */
+										__(
+											'The voice could not be loaded: %s',
+											'text-to-audio'
+										),
+										form.failure
+									) }
+								</Notice>
+							) : (
+								<div
+									className="atlasvoice-loading"
+									role="status"
+								>
+									<Spinner />
+									{ __( 'Loading…', 'text-to-audio' ) }
+								</div>
+							) }
+						</div>
 					) }
-				</Section>
-			</Scroll>
+
+					{ ! isPro && form.values && (
+						<div className="atlasvoice-notice-gap">
+							<ProNote
+								from="voice_cloud"
+								onSeePro={ () => go( 'account:plans' ) }
+							>
+								{ __(
+									'Pro adds AtlasVoice Cloud: premium natural voices and no monthly character limit.',
+									'text-to-audio'
+								) }
+							</ProNote>
+						</div>
+					) }
+
+					<Section
+						title={ __( 'Natural voice', 'text-to-audio' ) }
+						description={ __(
+							'Made by AtlasVoice Cloud and saved on your site, so every visitor hears the same voice.',
+							'text-to-audio'
+						) }
+					>
+						{ state.key_revoked && ! state.connected && (
+							<div className="atlasvoice-notice-gap">
+								<Notice status="error" isDismissible={ false }>
+									<b>
+										{ __(
+											'This site was disconnected.',
+											'text-to-audio'
+										) }
+									</b>{ ' ' }
+									{ __(
+										'Its key was revoked from the AtlasVoice dashboard, so new audio uses the browser voice. Audio already made keeps playing. Connect again below.',
+										'text-to-audio'
+									) }
+								</Notice>
+							</div>
+						) }
+
+						{ state.connected && state.pending_approval && (
+							<div className="atlasvoice-notice-gap">
+								<Notice
+									status="warning"
+									isDismissible={ false }
+								>
+									<b>
+										{ __(
+											'One step left: this site waits for approval.',
+											'text-to-audio'
+										) }
+									</b>{ ' ' }
+									{ sprintf(
+										/* translators: %s: an email address. */
+										__(
+											'%s already has an AtlasVoice account, and its owner has to approve this site. Until then, posts use the browser voice.',
+											'text-to-audio'
+										),
+										state.email
+									) }
+								</Notice>
+							</div>
+						) }
+
+						{ state.connected && state.license_not_on_site && (
+							<div className="atlasvoice-notice-gap">
+								<Notice
+									status="warning"
+									isDismissible={ false }
+									actions={
+										isPro
+											? [
+													{
+														label: __(
+															'Open Licence',
+															'text-to-audio'
+														),
+														onClick: () =>
+															go(
+																'account:licence'
+															),
+													},
+											  ]
+											: []
+									}
+								>
+									{ __(
+										'Your AtlasVoice Pro licence is not activated on this site yet. Until it is, this site uses the free allowance.',
+										'text-to-audio'
+									) }
+								</Notice>
+							</div>
+						) }
+
+						{ state.connected && state.license_seats_full && (
+							<div className="atlasvoice-notice-gap">
+								<Notice
+									status="warning"
+									isDismissible={ false }
+								>
+									{ __(
+										'Every site of your AtlasVoice Pro licence is in use, so this site uses the free allowance.',
+										'text-to-audio'
+									) }
+								</Notice>
+							</div>
+						) }
+
+						{ owned && (
+							<div className="atlasvoice-notice-gap">
+								<Notice
+									status="warning"
+									isDismissible={ false }
+									actions={
+										owned.canMove
+											? [
+													{
+														label: __(
+															'Move this site to my email',
+															'text-to-audio'
+														),
+														onClick: askMove,
+													},
+											  ]
+											: []
+									}
+								>
+									<b>
+										{ __(
+											'This site is connected to another AtlasVoice account.',
+											'text-to-audio'
+										) }
+									</b>{ ' ' }
+									{ owned.ownerHint
+										? sprintf(
+												/* translators: %s: a partly hidden email address. */
+												__(
+													'It belongs to %s.',
+													'text-to-audio'
+												),
+												owned.ownerHint
+										  )
+										: owned.message }
+								</Notice>
+							</div>
+						) }
+
+						{ problem && (
+							<div className="atlasvoice-notice-gap">
+								<Notice status="error" isDismissible={ false }>
+									{ sprintf(
+										/* translators: %s: error message from the site. */
+										__(
+											'Could not connect: %s',
+											'text-to-audio'
+										),
+										problem
+									) }
+								</Notice>
+							</div>
+						) }
+
+						{ state.connected ? (
+							<ConnectedCard
+								state={ state }
+								busy={ busy }
+								onDisconnect={ askDisconnect }
+							/>
+						) : (
+							<ConnectCard
+								state={ state }
+								busy={ busy }
+								onConnect={ connect }
+							/>
+						) }
+					</Section>
+				</Scroll>
+			</WithPreview>
 		</Pane>
 	);
 }

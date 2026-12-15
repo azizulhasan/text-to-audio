@@ -43,7 +43,7 @@ import {
  * @param {boolean} voicesHere Whether an extension shows its engines' voices on this screen.
  * @return {Object} { title, text }.
  */
-function engineWords( player, natural, voicesHere ) {
+export function engineWords( player, natural, voicesHere ) {
 	if ( player.id === BROWSER_PLAYER ) {
 		return {
 			title: __( 'Browser voice', 'text-to-audio' ),

@@ -213,3 +213,43 @@ export function Facts( { rows } ) {
 		</dl>
 	);
 }
+
+/**
+ * A screen's form with a live preview column beside it (400 px on wide
+ * screens, under the form below 1100 px). The children are the form's
+ * Scroll; the preview is a PreviewColumn.
+ *
+ * @param {Object} props
+ * @param {*}      props.preview  The column.
+ * @param {*}      props.children The form.
+ * @return {*} The layout.
+ */
+export function WithPreview( { preview, children } ) {
+	return (
+		<div className="atlasvoice-withpreview">
+			{ children }
+			{ preview }
+		</div>
+	);
+}
+
+/**
+ * The live preview column: what visitors (or search engines) get with the
+ * values on screen, before they are saved.
+ *
+ * @param {Object} props
+ * @param {string} props.title    The column's heading, e.g. "Preview".
+ * @param {string} props.label    What a screen reader calls the column; the title if not given.
+ * @param {*}      props.note     A line under the preview.
+ * @param {*}      props.children The preview.
+ * @return {*} The column.
+ */
+export function PreviewColumn( { title, label, note, children } ) {
+	return (
+		<aside className="atlasvoice-preview" aria-label={ label || title }>
+			<b className="atlasvoice-preview-title">{ title }</b>
+			{ children }
+			{ note && <p className="atlasvoice-weak">{ note }</p> }
+		</aside>
+	);
+}

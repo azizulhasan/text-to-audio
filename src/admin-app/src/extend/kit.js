@@ -32,10 +32,12 @@ import {
 	Count,
 	Empty,
 	Pane,
+	PreviewColumn,
 	ProBadge,
 	ProNote,
 	Scroll,
 	Section,
+	WithPreview,
 } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import Slot from './Slot';
@@ -62,12 +64,14 @@ export function createKit() {
 			DrawerSection,
 			Empty,
 			Pane,
+			PreviewColumn,
 			ProBadge,
 			ProNote,
 			SaveBar,
 			SectionHelp,
 			Scroll,
 			Section,
+			WithPreview,
 		} ),
 		Slot,
 		useApp,

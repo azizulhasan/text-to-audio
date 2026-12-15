@@ -38,12 +38,14 @@ describe( 'the extension surface (window.atlasvoice.ui)', () => {
 			'DrawerSection',
 			'Empty',
 			'Pane',
+			'PreviewColumn',
 			'ProBadge',
 			'ProNote',
 			'SaveBar',
 			'Scroll',
 			'Section',
 			'SectionHelp',
+			'WithPreview',
 		] );
 		for ( const part of Object.values( kit.parts ) ) {
 			expect( typeof part ).toBe( 'function' );
