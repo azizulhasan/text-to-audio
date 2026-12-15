@@ -1315,7 +1315,7 @@ class TTA_Notices {
 					<?php if ( ! empty( $notice['buttons'] ) ) : ?>
 					<div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
 						<?php foreach ( $notice['buttons'] as $button ) : ?>
-							<?php echo $this->render_button( $notice_id, $button, $border_color ); // phpcs:ignore ?>
+							<?php echo $this->render_button( $notice_id, $button, $border_color ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_button() escapes every value it prints. ?>
 						<?php endforeach; ?>
 					</div>
 					<?php endif; ?>
@@ -1395,7 +1395,7 @@ class TTA_Notices {
 		<a href="<?php echo esc_url( $btn['url'] ); ?>"
 		   class="<?php echo esc_attr( $css_class ); ?>"
 		   data-notice-id="<?php echo esc_attr( $notice_id ); ?>"
-		   <?php echo $data_attrs; // phpcs:ignore ?>
+		   <?php echo $data_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each name and value was passed through esc_attr() above. ?>
 		   style="<?php echo esc_attr( $btn_style ); ?>"
 		   <?php echo ( ! empty( $btn['action'] ) || ! $btn['new_tab'] ) ? '' : 'target="_blank"'; ?>>
 			<?php if ( ! empty( $btn['icon'] ) ) : ?>
@@ -2281,18 +2281,20 @@ class TTA_Notices {
 							/* translators: %s: language name with locale code */
 							: esc_html__( 'Your site language is set to %s. A translation pack is available for AtlasVoice. Click the button below to download and activate it.', 'text-to-audio' );
 
-						printf( $body, '<strong>' . esc_html( $locale_label ) . ' (' . esc_html( $locale ) . ')</strong>' );
+						// TTS-404: $body is already escaped; wp_kses() lets only the <strong> we add through.
+						echo wp_kses( sprintf( $body, '<strong>' . esc_html( $locale_label ) . ' (' . esc_html( $locale ) . ')</strong>' ), array( 'strong' => array() ) );
 						?>
 					</p>
 					<button type="button" class="button button-primary" id="tta-download-translations" data-locale="<?php echo esc_attr( $locale ); ?>">
 						<?php
 						$button_label = $is_update
 							/* translators: %s: language name */
-							? esc_html__( 'Update %s Translation', 'text-to-audio' )
+							? __( 'Update %s Translation', 'text-to-audio' )
 							/* translators: %s: language name */
-							: esc_html__( 'Download %s Translation', 'text-to-audio' );
+							: __( 'Download %s Translation', 'text-to-audio' );
 
-						printf( $button_label, esc_html( $locale_label ) );
+						// TTS-404: escape once, after the language name is filled in.
+						echo esc_html( sprintf( $button_label, $locale_label ) );
 						?>
 					</button>
 					<span id="tta-download-status" style="margin-left: 10px; display: none;"></span>
