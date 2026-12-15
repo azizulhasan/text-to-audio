@@ -2,7 +2,9 @@
 
 namespace TTA;
 
+use TTA\Audio\AtlasVoice_Pipeline;
 use TTA\Audio\Batch_Merger;
+use TTA\Audio\Mp3_Pipeline;
 use TTA\Audio\Part_Claim;
 use TTA\Audio\Text_Gate;
 
@@ -23,10 +25,29 @@ defined( 'ABSPATH' ) || exit;
 class TTA_GTTS_Generation {
 
 	/**
+	 * TTS-378 step 1: the batch goes through the shared MP3 pipeline, unless
+	 * the `atlasvoice_mp3_pipeline_enabled` filter turns it off for player 3.
+	 *
 	 * @param array $body Decoded request body.
 	 * @return array Response in the `{status, data:{url, message, file_already_exists}}` shape.
 	 */
 	public static function handle( $body ) {
+		if ( Mp3_Pipeline::enabled( TTA_AtlasVoice_Service::PLAYER_ID ) ) {
+			return ( new AtlasVoice_Pipeline() )->run( $body );
+		}
+
+		return self::handle_legacy( $body );
+	}
+
+	/**
+	 * The code that served player 3 before the pipeline, unchanged. It runs
+	 * when the rollback switch is off and is removed together with the
+	 * switch (plan: Pro 3.7.0 at the earliest).
+	 *
+	 * @param array $body Decoded request body.
+	 * @return array Response in the `{status, data:{url, message, file_already_exists}}` shape.
+	 */
+	public static function handle_legacy( $body ) {
 		if ( ! is_array( $body ) ) {
 			return self::fail( 'invalid_body' );
 		}
