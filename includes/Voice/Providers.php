@@ -34,6 +34,11 @@ class Providers {
 	const DETAIL_LENGTH = 100;
 
 	/**
+	 * The longest name of an added provider (TTS-378 step 2).
+	 */
+	const NAME_LENGTH = 60;
+
+	/**
 	 * The providers and their state.
 	 *
 	 * @return array {
@@ -81,11 +86,55 @@ class Providers {
 	}
 
 	/**
-	 * The providers the plugin family supports.
+	 * The providers the plugin family supports: the four built in, then any
+	 * that a player added through `atlasvoice_known_providers` (TTS-378 step 2).
+	 *
+	 * A filter may only add rows after the four: it cannot remove, rename or
+	 * move them, so the screens that read this list keep their rows. An added
+	 * row needs an id like a provider id ([a-z][a-z0-9_-], 2 to 32
+	 * characters), a plain name and the kind "voice" or "storage"; anything
+	 * else is left out.
 	 *
 	 * @return array<string, array{name:string, kind:string}>
 	 */
 	private static function known() {
+		$built_in = self::built_in();
+
+		/**
+		 * Adds providers to the list of the site's own voice providers.
+		 *
+		 * @param array $providers Provider id => { name: string, kind: 'voice'|'storage' }.
+		 */
+		$given = apply_filters( 'atlasvoice_known_providers', $built_in );
+		if ( ! is_array( $given ) ) {
+			return $built_in;
+		}
+
+		$known = $built_in;
+		foreach ( $given as $id => $provider ) {
+			if ( isset( $known[ $id ] ) || ! is_string( $id ) || ! preg_match( '/^[a-z][a-z0-9_-]{1,31}$/', $id ) || ! is_array( $provider ) ) {
+				continue;
+			}
+			$name = isset( $provider['name'] ) && is_string( $provider['name'] ) ? mb_substr( sanitize_text_field( $provider['name'] ), 0, self::NAME_LENGTH ) : '';
+			$kind = isset( $provider['kind'] ) ? $provider['kind'] : '';
+			if ( '' === $name || ! in_array( $kind, array( 'voice', 'storage' ), true ) ) {
+				continue;
+			}
+			$known[ $id ] = array(
+				'name' => $name,
+				'kind' => $kind,
+			);
+		}
+
+		return $known;
+	}
+
+	/**
+	 * The four providers the plugin family has always listed.
+	 *
+	 * @return array<string, array{name:string, kind:string}>
+	 */
+	private static function built_in() {
 		return array(
 			'google'     => array(
 				'name' => 'Google Cloud Text-to-Speech',

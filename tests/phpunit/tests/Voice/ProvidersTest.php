@@ -31,6 +31,7 @@ class ProvidersTest extends WP_UnitTestCase {
 
 	public function tear_down() {
 		remove_all_filters( 'atlasvoice_own_providers' );
+		remove_all_filters( 'atlasvoice_known_providers' );
 		parent::tear_down();
 	}
 
@@ -269,5 +270,101 @@ class ProvidersTest extends WP_UnitTestCase {
 		( new Providers_Command() )( array(), array( 'format' => 'json' ) );
 
 		$this->assertSame( Providers::get(), json_decode( end( WP_CLI::$log )[1], true ) );
+	}
+
+	/* ----- TTS-378 step 2: atlasvoice_known_providers ----- */
+
+	/**
+	 * Adds a provider list filter that returns $list.
+	 *
+	 * @param mixed $list What the filter returns.
+	 */
+	private function known( $list ) {
+		add_filter(
+			'atlasvoice_known_providers',
+			static function ( $known ) use ( $list ) {
+				return is_callable( $list ) ? $list( $known ) : $list;
+			}
+		);
+	}
+
+	public function test_without_the_filter_the_answer_is_exactly_the_four_rows_of_today() {
+		$this->assertSame(
+			array(
+				'available' => false,
+				'providers' => array(
+					array( 'id' => 'google', 'name' => 'Google Cloud Text-to-Speech', 'kind' => 'voice', 'available' => false, 'connected' => false, 'detail' => '' ),
+					array( 'id' => 'openai', 'name' => 'OpenAI', 'kind' => 'voice', 'available' => false, 'connected' => false, 'detail' => '' ),
+					array( 'id' => 'elevenlabs', 'name' => 'ElevenLabs', 'kind' => 'voice', 'available' => false, 'connected' => false, 'detail' => '' ),
+					array( 'id' => 'gcs', 'name' => 'Google Cloud Storage', 'kind' => 'storage', 'available' => false, 'connected' => false, 'detail' => '' ),
+				),
+			),
+			Providers::get()
+		);
+	}
+
+	public function test_a_provider_added_by_the_filter_is_one_more_row_of_the_same_shape() {
+		$this->known(
+			static function ( $known ) {
+				$known['my-voices'] = array( 'name' => 'My Voices', 'kind' => 'voice' );
+				return $known;
+			}
+		);
+		$this->report( array( 'my-voices' => array( 'available' => true, 'connected' => true, 'detail' => 'studio account' ) ) );
+
+		$data = Providers::get();
+
+		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs', 'my-voices' ), wp_list_pluck( $data['providers'], 'id' ) );
+		$this->assertTrue( $data['available'] );
+		$this->assertSame(
+			array( 'id' => 'my-voices', 'name' => 'My Voices', 'kind' => 'voice', 'available' => true, 'connected' => true, 'detail' => 'studio account' ),
+			end( $data['providers'] )
+		);
+		foreach ( $data['providers'] as $row ) {
+			$this->assertSame( array( 'id', 'name', 'kind', 'available', 'connected', 'detail' ), array_keys( $row ) );
+		}
+		$this->assertSame( $data, $this->rest()->get_data(), 'The REST answer carries the added row too.' );
+	}
+
+	public function test_the_filter_cannot_remove_rename_or_move_the_four_rows() {
+		$this->known(
+			array(
+				'gcs'       => array( 'name' => 'Renamed storage', 'kind' => 'voice' ),
+				'new-voice' => array( 'name' => 'New voice', 'kind' => 'voice' ),
+			)
+		);
+
+		$providers = Providers::get()['providers'];
+
+		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs', 'new-voice' ), wp_list_pluck( $providers, 'id' ) );
+		$this->assertSame( 'Google Cloud Storage', $providers[3]['name'] );
+		$this->assertSame( 'storage', $providers[3]['kind'] );
+	}
+
+	public function test_rows_that_do_not_fit_are_left_out() {
+		$this->known(
+			static function ( $known ) {
+				$known['x']              = array( 'name' => 'Too short', 'kind' => 'voice' );
+				$known['Upper']          = array( 'name' => 'Capitals', 'kind' => 'voice' );
+				$known['no-name']        = array( 'name' => '', 'kind' => 'voice' );
+				$known['bad-kind']       = array( 'name' => 'Bad kind', 'kind' => 'video' );
+				$known['not-an-array']   = 'Some text';
+				$known[7]                = array( 'name' => 'A number', 'kind' => 'voice' );
+				$known['tagged']         = array( 'name' => '<b>Tagged</b> ' . str_repeat( 'x', 100 ), 'kind' => 'storage' );
+				return $known;
+			}
+		);
+
+		$providers = array_column( Providers::get()['providers'], null, 'id' );
+
+		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs', 'tagged' ), array_keys( $providers ) );
+		$this->assertSame( 60, mb_strlen( $providers['tagged']['name'] ) );
+		$this->assertStringNotContainsString( '<b>', $providers['tagged']['name'] );
+	}
+
+	public function test_a_filter_that_returns_no_list_keeps_the_four_rows() {
+		$this->known( 'not a list' );
+
+		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs' ), wp_list_pluck( Providers::get()['providers'], 'id' ) );
 	}
 }
