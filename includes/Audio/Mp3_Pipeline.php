@@ -41,8 +41,8 @@ abstract class Mp3_Pipeline {
 	const SWITCH_FILTER = 'atlasvoice_mp3_pipeline_enabled';
 
 	/**
-	 * One place to change the finished audio (TTS-401: the AI mark), for this
-	 * runner and for the audio jobs.
+	 * One place to change the finished audio (TTS-401: the AI mark). Step 1
+	 * runs it in this runner only; TTS-401 adds the audio jobs (Tess's area).
 	 */
 	const FINAL_BYTES_FILTER = 'atlasvoice_final_audio_bytes';
 
@@ -81,7 +81,7 @@ abstract class Mp3_Pipeline {
 	 * callback can never empty a post's audio.
 	 *
 	 * @param string $bytes   The finished MP3.
-	 * @param array  $context Where it comes from: `source` ('pipeline' or 'job'), `post_id`, `language`, `player_id`.
+	 * @param array  $context Where it comes from: `source` ('pipeline'; TTS-401 adds 'job'), `post_id`, `language`, `player_id`.
 	 * @return string
 	 */
 	public static function final_audio_bytes( $bytes, array $context ) {

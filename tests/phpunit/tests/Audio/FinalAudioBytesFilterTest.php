@@ -2,8 +2,8 @@
 /**
  * TTS-378 step 1: `atlasvoice_final_audio_bytes`, the one place for the AI mark (TTS-401).
  *
- * Runs once per finished file in both runners (the MP3 pipeline and the audio
- * jobs), never on a part. With nothing hooked the bytes do not change (the
+ * Runs once per finished file of the MP3 pipeline, never on a part (the audio
+ * jobs get it in TTS-401). With nothing hooked the bytes do not change (the
  * step 0 recordings, run without a filter, pin that end to end).
  *
  * @package TTA
@@ -38,7 +38,7 @@ class FinalAudioBytesFilterTest extends WP_UnitTestCase {
 	public function test_with_nothing_hooked_the_same_string_comes_back() {
 		$bytes = "ID3\x03" . random_bytes( 64 );
 
-		$this->assertSame( $bytes, Mp3_Pipeline::final_audio_bytes( $bytes, array( 'source' => 'job' ) ) );
+		$this->assertSame( $bytes, Mp3_Pipeline::final_audio_bytes( $bytes, array( 'source' => 'pipeline' ) ) );
 	}
 
 	public function test_a_filter_that_returns_nothing_useful_is_ignored() {

@@ -475,7 +475,6 @@ class Jobs {
 
 		$name = 'post-' . $post_id . '-' . sanitize_file_name( strtolower( $language ) ) . '-' . substr( $sha256, 0, 12 ) . '.mp3';
 		$path = TTA_AtlasVoice_Service::audio_dir() . 'jobs/' . $name;
-		$bytes = \TTA\Audio\Mp3_Pipeline::final_audio_bytes( $bytes, array( 'source' => 'job', 'post_id' => (int) $post_id, 'language' => (string) $language, 'player_id' => TTA_AtlasVoice_Service::PLAYER_ID ) );
 
 		if ( ! TTA_Audio_Storage::put_contents( $path, $bytes ) ) {
 			$record = self::failed( $record, 'not_writable' );
