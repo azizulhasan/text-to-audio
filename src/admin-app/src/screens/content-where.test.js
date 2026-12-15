@@ -9,6 +9,9 @@ import { getScreenComponent } from './registry';
 
 expect.extend( toHaveNoViolations );
 
+/** Renders as on a site where Pro is active. */
+const PRO = { boot: { isPro: true } };
+
 const CHOICES = {
 	post_types: [
 		{ id: 'post', name: 'Posts' },
@@ -156,7 +159,7 @@ describe( 'What is read › Where it appears', () => {
 				{ id: 128, title: '' },
 			],
 		} );
-		renderWithApp( <ContentWhere /> );
+		renderWithApp( <ContentWhere />, PRO );
 
 		expect( await ready() ).toBeChecked();
 		expect(
@@ -177,7 +180,7 @@ describe( 'What is read › Where it appears', () => {
 
 	it( 'writes nothing until Save, and then only what changed', async () => {
 		const site = fakeSite();
-		renderWithApp( <ContentWhere /> );
+		renderWithApp( <ContentWhere />, PRO );
 		await ready();
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Pages' } ) );
@@ -221,7 +224,7 @@ describe( 'What is read › Where it appears', () => {
 
 	it( 'keeps content types in the order of the site, whatever the order of the clicks', async () => {
 		const site = fakeSite();
-		renderWithApp( <ContentWhere /> );
+		renderWithApp( <ContentWhere />, PRO );
 		await ready();
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Products' } ) );
@@ -237,7 +240,7 @@ describe( 'What is read › Where it appears', () => {
 
 	it( 'cannot be saved without a content type, and says why', async () => {
 		const site = fakeSite();
-		renderWithApp( <ContentWhere /> );
+		renderWithApp( <ContentWhere />, PRO );
 		await ready();
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Posts' } ) );
@@ -251,7 +254,7 @@ describe( 'What is read › Where it appears', () => {
 
 	it( 'has nothing to save when a box is ticked and unticked again', async () => {
 		fakeSite();
-		renderWithApp( <ContentWhere /> );
+		renderWithApp( <ContentWhere />, PRO );
 		await ready();
 
 		const pages = screen.getByRole( 'checkbox', { name: 'Pages' } );
@@ -358,9 +361,9 @@ describe( 'What is read › Where it appears', () => {
 		);
 	} );
 
-	it( 'is the same with and without Pro: no limit, no Pro line, no disabled control', async () => {
+	it( 'with Pro: several content types, no Pro line, no disabled control', async () => {
 		fakeSite();
-		const { container } = renderWithApp( <ContentWhere /> );
+		const { container } = renderWithApp( <ContentWhere />, PRO );
 		await ready();
 
 		expect(
@@ -370,12 +373,70 @@ describe( 'What is read › Where it appears', () => {
 		).toHaveLength( 0 );
 	} );
 
+	describe( 'without Pro', () => {
+		const typeSelect = () =>
+			screen.getByRole( 'combobox', { name: 'Content type' } );
+
+		it( 'offers one content type in a dropdown, with one Pro line and no disabled control', async () => {
+			fakeSite();
+			const { container } = renderWithApp( <ContentWhere /> );
+			await ready();
+
+			expect( typeSelect() ).toHaveValue( 'post' );
+			expect(
+				screen.queryByRole( 'checkbox', { name: 'Pages' } )
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelectorAll( '.atlasvoice-pronote' )
+			).toHaveLength( 1 );
+			expect(
+				container.querySelectorAll(
+					'input[disabled], select[disabled], [aria-disabled="true"]'
+				)
+			).toHaveLength( 0 );
+		} );
+
+		it( 'saves only the content type that was picked', async () => {
+			const site = fakeSite();
+			renderWithApp( <ContentWhere /> );
+			await ready();
+
+			fireEvent.change( typeSelect(), { target: { value: 'page' } } );
+			fireEvent.click( saveButton() );
+
+			await waitFor( () =>
+				expect( site.posts ).toEqual( [ { post_types: [ 'page' ] } ] )
+			);
+		} );
+
+		it( 'keeps several saved content types until the owner picks one', async () => {
+			const site = fakeSite( { post_types: [ 'post', 'product' ] } );
+			renderWithApp( <ContentWhere /> );
+			await ready();
+
+			expect( typeSelect() ).toHaveValue( '__saved__' );
+			expect(
+				screen.getByRole( 'option', { name: 'Saved: Posts, Products' } )
+			).toBeInTheDocument();
+			expect( saveButton() ).toBeDisabled();
+
+			fireEvent.change( typeSelect(), { target: { value: 'product' } } );
+			fireEvent.click( saveButton() );
+
+			await waitFor( () =>
+				expect( site.posts ).toEqual( [
+					{ post_types: [ 'product' ] },
+				] )
+			);
+		} );
+	} );
+
 	it( 'says why a save was refused and keeps the choice on screen', async () => {
 		fakeSite(
 			{},
 			{ failPost: { status: 400, message: 'Choose at least one.' } }
 		);
-		const { context } = renderWithApp( <ContentWhere /> );
+		const { context } = renderWithApp( <ContentWhere />, PRO );
 		await ready();
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Pages' } ) );

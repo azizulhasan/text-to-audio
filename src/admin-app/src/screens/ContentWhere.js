@@ -15,12 +15,15 @@ import {
 	CardBody,
 	CheckboxControl,
 	Notice,
+	SelectControl,
 	Spinner,
 	ToggleControl,
 } from '@wordpress/components';
 
+import { useApp } from '../app-context';
+
 import useSettingsForm from '../hooks/use-settings-form';
-import { Pane, Scroll, Section } from '../shell/parts';
+import { Pane, ProNote, Scroll, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import TokenField from '../shell/TokenField';
 import { isPostNumber } from '../util/post-number';
@@ -48,6 +51,7 @@ export default function ContentWhere() {
 		)
 	);
 	const { values, set } = form;
+	const { isPro, go } = useApp();
 
 	if ( form.failure ) {
 		return (
@@ -113,6 +117,32 @@ export default function ContentWhere() {
 				)
 		);
 
+	// Free picks one content type, as the classic screen always allowed;
+	// several are a Pro feature. A site that saved several keeps them until
+	// its owner picks one here.
+	const SAVED = '__saved__';
+	const typeName = ( id ) =>
+		( choices( 'post_types' ).find( ( type ) => type.id === id ) || {} )
+			.name || id;
+	const typeOptions = [
+		...( postTypes.length > 1
+			? [
+					{
+						value: SAVED,
+						label: sprintf(
+							/* translators: %s: the saved content types, for example "Posts, Pages". */
+							__( 'Saved: %s', 'text-to-audio' ),
+							postTypes.map( typeName ).join( ', ' )
+						),
+					},
+			  ]
+			: [] ),
+		...choices( 'post_types' ).map( ( type ) => ( {
+			value: type.id,
+			label: type.name,
+		} ) ),
+	];
+
 	return (
 		<Pane
 			canvas
@@ -150,39 +180,87 @@ export default function ContentWhere() {
 										set( 'automatic', value )
 									}
 								/>
-								<fieldset className="atlasvoice-checks atlasvoice-checks-flush">
-									<legend className="atlasvoice-legend">
-										{ __(
-											'Content types',
-											'text-to-audio'
-										) }
-									</legend>
-									{ choices( 'post_types' ).map( ( type ) => (
-										<CheckboxControl
-											key={ type.id }
+								{ ! isPro && (
+									<>
+										<SelectControl
+											__next40pxDefaultSize
 											__nextHasNoMarginBottom
-											id={
-												'atlasvoice-where-type-' +
-												type.id
-											}
-											label={ type.name }
-											checked={ postTypes.includes(
-												type.id
-											) }
-											onChange={ ( on ) =>
-												toggleType( type.id, on )
-											}
-										/>
-									) ) }
-									{ ! postTypes.length && (
-										<p className="atlasvoice-weak atlasvoice-checks-help">
-											{ __(
-												'Choose at least one content type.',
+											label={ __(
+												'Content type',
 												'text-to-audio'
 											) }
-										</p>
-									) }
-								</fieldset>
+											help={
+												postTypes.length > 1
+													? __(
+															'This site was set to several content types, and they keep their player. Picking one here keeps only that one.',
+															'text-to-audio'
+													  )
+													: ''
+											}
+											value={
+												postTypes.length > 1
+													? SAVED
+													: postTypes[ 0 ] || ''
+											}
+											options={ typeOptions }
+											onChange={ ( id ) =>
+												id !== SAVED &&
+												set( 'post_types', [ id ] )
+											}
+										/>
+										<ProNote
+											from="content_types"
+											onSeePro={ () =>
+												go( 'account:plans' )
+											}
+										>
+											{ __(
+												'Add the player to several content types at once.',
+												'text-to-audio'
+											) }
+										</ProNote>
+									</>
+								) }
+								{ isPro && (
+									<fieldset className="atlasvoice-checks atlasvoice-checks-flush">
+										<legend className="atlasvoice-legend">
+											{ __(
+												'Content types',
+												'text-to-audio'
+											) }
+										</legend>
+										{ choices( 'post_types' ).map(
+											( type ) => (
+												<CheckboxControl
+													key={ type.id }
+													__nextHasNoMarginBottom
+													id={
+														'atlasvoice-where-type-' +
+														type.id
+													}
+													label={ type.name }
+													checked={ postTypes.includes(
+														type.id
+													) }
+													onChange={ ( on ) =>
+														toggleType(
+															type.id,
+															on
+														)
+													}
+												/>
+											)
+										) }
+										{ ! postTypes.length && (
+											<p className="atlasvoice-weak atlasvoice-checks-help">
+												{ __(
+													'Choose at least one content type.',
+													'text-to-audio'
+												) }
+											</p>
+										) }
+									</fieldset>
+								) }
 								<TokenChoice
 									label={ __(
 										'Post statuses',
