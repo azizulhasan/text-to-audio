@@ -113,7 +113,9 @@ if ( getenv( 'UPDATE_FIXTURE' ) ) {
 
 tts404_check( 'fixture exists', file_exists( $fixture ), $fixture );
 if ( file_exists( $fixture ) ) {
-	$expected = file_get_contents( $fixture );
+	// Git may check the fixture out with CRLF line endings; compare the text, not the line endings.
+	$expected = str_replace( "\r\n", "\n", file_get_contents( $fixture ) );
+	$markup   = str_replace( "\r\n", "\n", $markup );
 	$same     = ( $expected === $markup );
 	$detail   = '';
 	if ( ! $same ) {
