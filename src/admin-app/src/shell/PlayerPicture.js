@@ -1,8 +1,42 @@
 /**
  * A picture of the player with a look (TTS-347): Player › Look shows the
- * look being edited, Home the saved one. It plays nothing.
+ * look being edited, Home and Voice the saved one. It plays nothing.
+ *
+ * Its first button word, its icon and whether the icon shows come from the
+ * saved button words (tta/v1/words), as on the site: a picture that ignored
+ * them showed an icon the owner had turned off.
  */
 import { __ } from '@wordpress/i18n';
+
+import useRead from './use-read';
+
+/**
+ * What the button shows before it is pressed, from tta/v1/words.
+ *
+ * @param {Object|null} words The answer of tta/v1/words, or null.
+ * @return {{text: string, svg: string, showIcon: boolean}} The first state.
+ */
+export function listenParts( words ) {
+	const fallback = {
+		text: __( 'Listen', 'text-to-audio' ),
+		svg: '',
+		showIcon: true,
+	};
+	// Players that play an audio file have no button with words.
+	if ( ! words || ! words.applies || ! words.players ) {
+		return fallback;
+	}
+	const listen = ( words.players[ words.player_id ] || {} ).listen || {};
+	const icon = ( words.icons || [] ).find(
+		( item ) => item.id === listen.icon
+	);
+
+	return {
+		text: listen.text || fallback.text,
+		svg: icon && typeof icon.svg === 'string' ? icon.svg : '',
+		showIcon: !! words.show_icon,
+	};
+}
 
 /**
  * The player as visitors see it.
@@ -20,6 +54,12 @@ export default function PlayerPicture( {
 	label,
 	...rest
 } ) {
+	const words = useRead(
+		'tta/v1/words',
+		( data ) => !! data && typeof data.show_icon === 'boolean'
+	);
+	const parts = listenParts( words );
+
 	return (
 		<div
 			className="atlasvoice-look-player"
@@ -41,8 +81,20 @@ export default function PlayerPicture( {
 				marginRight: values.margin_right,
 			} }
 		>
-			<span aria-hidden="true">▶</span>
-			<span>{ __( 'Listen', 'text-to-audio' ) }</span>
+			{ parts.showIcon &&
+				( parts.svg ? (
+					<span
+						className="atlasvoice-look-icon"
+						aria-hidden="true"
+						// An icon the plugin ships (TTA_Player_Icons::presets()),
+						// never one a person typed in, as Player › Words shows it.
+						// eslint-disable-next-line react/no-danger
+						dangerouslySetInnerHTML={ { __html: parts.svg } }
+					/>
+				) : (
+					<span aria-hidden="true">▶</span>
+				) ) }
+			<span>{ parts.text }</span>
 		</div>
 	);
 }

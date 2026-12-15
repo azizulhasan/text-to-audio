@@ -296,6 +296,34 @@ describe( 'Voice › Voice', () => {
 			);
 		} );
 
+		it( 'brings the owner to the Connect card from the locked natural voice', async () => {
+			fakeSite();
+			renderWithApp( <VoiceVoice /> );
+			const natural = await screen.findByRole( 'radio', {
+				name: /Natural voice/,
+			} );
+			const scrolled = jest.fn();
+			window.Element.prototype.scrollIntoView = scrolled;
+			const email = screen.getByLabelText( 'Email for usage notices' );
+
+			// A click anywhere on the tile, as a mouse user does.
+			fireEvent.click( natural.closest( '.atlasvoice-tile' ) );
+			expect( scrolled ).toHaveBeenCalledTimes( 1 );
+			expect( email ).toHaveFocus();
+			expect( natural ).not.toBeChecked();
+
+			// The button in its text, as a keyboard user does.
+			email.blur();
+			fireEvent.click(
+				screen.getByRole( 'button', {
+					name: 'Connect it below to choose it.',
+				} )
+			);
+			expect( scrolled ).toHaveBeenCalledTimes( 2 );
+			expect( email ).toHaveFocus();
+			delete window.Element.prototype.scrollIntoView;
+		} );
+
 		it( 'follows the connection made on this screen, not the first answer', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
@@ -1433,6 +1461,62 @@ describe( 'Voice › Voice: the sample column (TTS-347, item 9)', () => {
 			name: 'Your player with its saved look',
 		} );
 		expect( picture ).toHaveStyle( { background: '#184c53' } );
+	} );
+
+	/**
+	 * The fake site, answering the saved look and the button words too.
+	 *
+	 * @param {Object} words What tta/v1/words answers.
+	 */
+	const siteWithWords = ( words ) => {
+		siteWithLook( CHOICE );
+		const answer = window.fetch;
+		window.fetch = jest.fn( ( url, options ) =>
+			url.includes( 'tta/v1/words' )
+				? Promise.resolve( {
+						ok: true,
+						status: 200,
+						json: async () => words,
+				  } )
+				: answer( url, options )
+		);
+	};
+	const WORDS = {
+		show_icon: true,
+		player_id: 1,
+		applies: true,
+		players: {
+			1: {
+				listen: { text: 'Hear it', tooltip: '', icon: 'preset:play' },
+			},
+		},
+		icons: [ { id: 'preset:play', svg: '<svg data-icon="play"></svg>' } ],
+	};
+
+	it( 'draws the button word and icon that are saved', async () => {
+		siteWithWords( WORDS );
+		renderWithApp( <VoiceVoice /> );
+
+		const picture = await screen.findByRole( 'img', {
+			name: 'Your player with its saved look',
+		} );
+		await within( picture ).findByText( 'Hear it' );
+		expect(
+			picture.querySelector( 'svg[data-icon="play"]' )
+		).not.toBeNull();
+		expect( picture ).not.toHaveTextContent( '▶' );
+	} );
+
+	it( 'leaves the icon out when the owner turned it off', async () => {
+		siteWithWords( { ...WORDS, show_icon: false } );
+		renderWithApp( <VoiceVoice /> );
+
+		const picture = await screen.findByRole( 'img', {
+			name: 'Your player with its saved look',
+		} );
+		await within( picture ).findByText( 'Hear it' );
+		expect( picture.querySelector( 'svg' ) ).toBeNull();
+		expect( picture ).not.toHaveTextContent( '▶' );
 	} );
 
 	const giveVoices = () => {

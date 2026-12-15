@@ -49,7 +49,12 @@ function fakeSite( start = {}, { failGet, failPost } = {} ) {
 	const reply = ( body, ok = true, status = 200 ) =>
 		Promise.resolve( { ok, status, json: async () => body } );
 
-	window.fetch = jest.fn( ( _url, options = {} ) => {
+	window.fetch = jest.fn( ( url, options = {} ) => {
+		// The player picture also reads the button words (TTS-347): only the
+		// look's own reads are counted, and the words keep their defaults.
+		if ( ! String( url ).includes( 'tta/v1/look' ) ) {
+			return reply( {} );
+		}
 		if ( options.method === 'POST' ) {
 			if ( failPost ) {
 				return reply(

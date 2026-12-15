@@ -39,7 +39,7 @@ import {
 } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import { safeWebLink } from './home-words';
-import VoiceChoice from './VoiceChoice';
+import VoiceChoice, { CONNECT_CARD_ID } from './VoiceChoice';
 import VoicePreview from './VoicePreview';
 import { freeMonthlyCharsText } from '../util/free-allowance';
 import { UsageNotice } from '../shell/Usage';
@@ -83,7 +83,7 @@ function ConnectCard( { state, busy, onConnect } ) {
 	}
 
 	return (
-		<Card>
+		<Card id={ CONNECT_CARD_ID }>
 			<CardHeader>
 				<h2 className="atlasvoice-card-title">
 					{ __( 'Connect the natural voice', 'text-to-audio' ) }

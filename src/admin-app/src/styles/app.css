@@ -1303,6 +1303,18 @@ body.atlasvoice-app-page #atlasvoice-app {
 	font-weight: 600;
 }
 
+.atlasvoice-root .atlasvoice-tile.is-locked,
+.atlasvoice-root .atlasvoice-tile.is-locked label {
+	cursor: pointer;
+}
+
+.atlasvoice-root .atlasvoice-tile .atlasvoice-tile-connect {
+	font-weight: 600;
+	height: auto;
+	padding: 0;
+	vertical-align: baseline;
+}
+
 .atlasvoice-root .atlasvoice-tile-text {
 	grid-column: 2;
 	margin: 0;
@@ -1402,6 +1414,10 @@ body.atlasvoice-app-page #atlasvoice-app {
 	font-weight: 600;
 	line-height: 1;
 	overflow: hidden;
+}
+
+.atlasvoice-root .atlasvoice-look-icon {
+	display: inline-flex;
 }
 
 .atlasvoice-root .atlasvoice-look-player:focus-visible {

@@ -43,6 +43,35 @@ import {
  * @param {boolean} voicesHere Whether an extension shows its engines' voices on this screen.
  * @return {Object} { title, text }.
  */
+/**
+ * Id of the card that connects the natural voice (VoiceVoice's ConnectCard).
+ */
+export const CONNECT_CARD_ID = 'atlasvoice-connect-card';
+
+/**
+ * Brings the owner to the card that connects the natural voice and puts the
+ * cursor in its email field, so the locked Natural voice tile leads somewhere.
+ */
+export function goToConnect() {
+	const card = document.getElementById( CONNECT_CARD_ID );
+	if ( ! card ) {
+		return;
+	}
+	const still =
+		window.matchMedia &&
+		window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	if ( card.scrollIntoView ) {
+		card.scrollIntoView( {
+			behavior: still ? 'auto' : 'smooth',
+			block: 'start',
+		} );
+	}
+	const email = card.querySelector( 'input[type="email"]' );
+	if ( email ) {
+		email.focus( { preventScroll: true } );
+	}
+}
+
 export function engineWords( player, natural, voicesHere ) {
 	if ( player.id === BROWSER_PLAYER ) {
 		return {
@@ -234,11 +263,19 @@ export default function VoiceChoice( {
 						const id = 'atlasvoice-engine-' + player.id;
 
 						return (
+							// A locked tile is a way to the Connect card: a click
+							// anywhere on it goes there. Keyboard users get the
+							// same through the button in its text.
+							// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 							<div
 								key={ player.id }
 								className={
 									'atlasvoice-tile' +
-									( player.id === playerId ? ' is-on' : '' )
+									( player.id === playerId ? ' is-on' : '' ) +
+									( needsConnection ? ' is-locked' : '' )
+								}
+								onClick={
+									needsConnection ? goToConnect : undefined
 								}
 							>
 								<input
@@ -284,12 +321,15 @@ export default function VoiceChoice( {
 									{ needsConnection && (
 										<>
 											{ ' ' }
-											<b>
+											<Button
+												variant="link"
+												className="atlasvoice-tile-connect"
+											>
 												{ __(
 													'Connect it below to choose it.',
 													'text-to-audio'
 												) }
-											</b>
+											</Button>
 										</>
 									) }
 								</p>
