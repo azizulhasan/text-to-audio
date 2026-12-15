@@ -61,6 +61,15 @@ final class Error_Codes {
 	const LICENSE_CHECK_UNAVAILABLE  = 'license_check_unavailable';
 	const PROJECT_EXISTS             = 'project_exists';
 
+	// A speech provider with the customer's own account (Google, OpenAI,
+	// ElevenLabs, ...), set by the provider classes, not by the service.
+	const PROVIDER_AUTH_FAILED     = 'provider_auth_failed';
+	const PROVIDER_QUOTA           = 'provider_quota';
+	const PROVIDER_TEXT_TOO_LONG   = 'provider_text_too_long';
+	const PROVIDER_UNAVAILABLE     = 'provider_unavailable';
+	const PROVIDER_REJECTED        = 'provider_rejected';
+	const UNSUPPORTED_AUDIO_FORMAT = 'unsupported_audio_format';
+
 	/**
 	 * Set by the SDK, not by the service: no answer came (network, DNS, TLS,
 	 * timeout), or the answer could not be read.

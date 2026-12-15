@@ -1,0 +1,1491 @@
+{
+    "tta/v1/admin-ui": {
+        "route": "/tta/v1/admin-ui",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "ui": "string",
+                    "welcome": "string"
+                }
+            }
+        ]
+    },
+    "tta/v1/advanced": {
+        "route": "/tta/v1/advanced",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "dashboard_widget": "boolean",
+                    "delete_on_uninstall": "boolean",
+                    "keep_reading": "boolean",
+                    "mode_bar": "boolean",
+                    "no_auto_play": "boolean",
+                    "picker": "boolean",
+                    "post_toggle": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "dashboard_widget": "bool",
+                "delete_on_uninstall": "bool",
+                "keep_reading": "bool",
+                "mode_bar": "bool",
+                "no_auto_play": "bool",
+                "picker": "bool",
+                "post_toggle": "bool"
+            }
+        }
+    },
+    "tta/v1/advanced/clear-cache": {
+        "route": "/tta/v1/advanced/clear-cache",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": []
+            }
+        ]
+    },
+    "tta/v1/ai-notice": {
+        "route": "/tta/v1/ai-notice",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "enabled": "boolean",
+                    "position": "string",
+                    "text": "string"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "default_text": "string",
+                "enabled": "bool",
+                "position": "string",
+                "text": "string"
+            }
+        }
+    },
+    "tta/v1/areas": {
+        "route": "/tta/v1/areas",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "selector": "string",
+                    "skip_areas": "array",
+                    "skip_phrases": "array",
+                    "skip_tags": "array"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "selector": "string",
+                "skip_areas": [
+                    "list",
+                    "string"
+                ],
+                "skip_phrases": [
+                    "list",
+                    "string"
+                ],
+                "skip_tags": [
+                    "list",
+                    "string"
+                ],
+                "types": [
+                    "list",
+                    {
+                        "name": "string",
+                        "post_type": "string",
+                        "selector": "string",
+                        "skip_areas": "empty",
+                        "skip_phrases": "empty",
+                        "skip_tags": [
+                            "list",
+                            "string"
+                        ]
+                    }
+                ],
+                "types_applied": "bool"
+            }
+        }
+    },
+    "tta/v1/cloud/account": {
+        "route": "/tta/v1/cloud/account",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "refresh": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "connected": "bool",
+                "connection": {
+                    "email": "string",
+                    "key_prefix": "string"
+                },
+                "engines": "empty",
+                "error": "string",
+                "fetched_at": "number",
+                "license": {
+                    "attached": "bool",
+                    "checked_at": "string",
+                    "ended": "null",
+                    "expires_at": "string"
+                },
+                "limits": {
+                    "daily_chars": "null",
+                    "max_chars_per_request": "null",
+                    "requests_per_minute": "null"
+                },
+                "links": {
+                    "dashboard": "string",
+                    "upgrade": "string"
+                },
+                "plan": {
+                    "name": "string",
+                    "slug": "string"
+                },
+                "project": {
+                    "approval": "string",
+                    "domain": "string",
+                    "id": "number",
+                    "platform": "string",
+                    "status": "string"
+                },
+                "request_id": "string",
+                "source": "string",
+                "usage": {
+                    "chars_limit": "null",
+                    "chars_remaining": "null",
+                    "chars_used": "null",
+                    "resets_at": "string"
+                }
+            }
+        }
+    },
+    "tta/v1/cloud/connection": {
+        "route": "/tta/v1/cloud/connection",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "refresh": "boolean"
+                }
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "consent": "boolean",
+                    "email": "string",
+                    "share_diagnostics": "boolean",
+                    "takeover": "boolean"
+                }
+            },
+            {
+                "methods": [
+                    "DELETE"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "connected": "bool",
+                "diagnostics": {
+                    "items": "empty",
+                    "offer": "bool"
+                },
+                "email": "string",
+                "key_prefix": "string",
+                "key_revoked": "bool",
+                "license_not_on_site": "bool",
+                "license_seats_full": "bool",
+                "links": {
+                    "dashboard": "string",
+                    "privacy": "string",
+                    "terms": "string"
+                },
+                "pending_approval": "bool",
+                "plan": "string"
+            }
+        }
+    },
+    "tta/v1/cloud/jobs": {
+        "route": "/tta/v1/cloud/jobs",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "language": "string",
+                    "post_id": "integer"
+                }
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "language": "string",
+                    "post_id": "integer"
+                }
+            },
+            {
+                "methods": [
+                    "DELETE"
+                ],
+                "args": {
+                    "language": "string",
+                    "post_id": "integer"
+                }
+            }
+        ],
+        "get": {
+            "status": 400,
+            "shape": {
+                "code": "string",
+                "data": {
+                    "params": [
+                        "list",
+                        "string"
+                    ],
+                    "status": "number"
+                },
+                "message": "string"
+            }
+        }
+    },
+    "tta/v1/cloud/voices": {
+        "route": "/tta/v1/cloud/voices",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "engine": "string",
+                    "language": "string",
+                    "refresh": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "count": "number",
+                "engine": "string",
+                "error": "string",
+                "fetched_at": "number",
+                "language": "string",
+                "request_id": "string",
+                "source": "string",
+                "voices": "empty"
+            }
+        }
+    },
+    "tta/v1/credit": {
+        "route": "/tta/v1/credit",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "enabled": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "available": "bool",
+                "enabled": "bool",
+                "showing": "bool",
+                "text": "string"
+            }
+        }
+    },
+    "tta/v1/embed": {
+        "route": "/tta/v1/embed",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "block": "string",
+                "legacy_shortcode": "string",
+                "options": [
+                    "list",
+                    {
+                        "description": "string",
+                        "example": "string",
+                        "name": "string"
+                    }
+                ],
+                "shortcode": "string"
+            }
+        }
+    },
+    "tta/v1/health": {
+        "route": "/tta/v1/health",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "checked_at": "number",
+                "checks": [
+                    "list",
+                    {
+                        "detail": "string",
+                        "id": "string",
+                        "route": "string",
+                        "status": "string",
+                        "title": "string"
+                    }
+                ],
+                "needs_attention": "number",
+                "plugins": [
+                    "list",
+                    {
+                        "active": "bool",
+                        "detail": "string",
+                        "name": "string"
+                    }
+                ]
+            }
+        }
+    },
+    "tta/v1/health/cdn-fixed": {
+        "route": "/tta/v1/health/cdn-fixed",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": []
+            }
+        ]
+    },
+    "tta/v1/home": {
+        "route": "/tta/v1/home",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "content": {
+                    "automatic": "bool",
+                    "post_types": [
+                        "list",
+                        "string"
+                    ]
+                },
+                "hidden": [
+                    "list",
+                    "string"
+                ],
+                "is_pro": "bool",
+                "links": {
+                    "demo": "string",
+                    "visitor": "string"
+                },
+                "live": "bool",
+                "mode": "string",
+                "player": {
+                    "position": "string",
+                    "shown_to": [
+                        "list",
+                        "string"
+                    ]
+                },
+                "setup_finished": "bool",
+                "usage": {
+                    "chars_limit": "null",
+                    "chars_used": "null",
+                    "connected": "bool"
+                },
+                "voice": {
+                    "engine": "string",
+                    "language": "string",
+                    "player_id": "number",
+                    "stores_audio": "bool",
+                    "voice": "string"
+                }
+            }
+        }
+    },
+    "tta/v1/home/dismiss": {
+        "route": "/tta/v1/home/dismiss",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "item": "string"
+                }
+            }
+        ]
+    },
+    "tta/v1/languages": {
+        "route": "/tta/v1/languages",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "plugins": "empty",
+                "site_language": "string",
+                "site_language_name": "string"
+            }
+        }
+    },
+    "tta/v1/library": {
+        "route": "/tta/v1/library",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "page": "integer",
+                    "per_page": "integer",
+                    "search": "string",
+                    "status": "string"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "counts": {
+                    "all": "number",
+                    "missing": "number",
+                    "ready": "number"
+                },
+                "jobs": {
+                    "available": "bool",
+                    "reason": "string"
+                },
+                "page": "number",
+                "pages": "number",
+                "posts": "empty",
+                "search": "string",
+                "status": "string",
+                "stores_audio": "bool",
+                "total": "number",
+                "voice": "string"
+            }
+        }
+    },
+    "tta/v1/library/settings": {
+        "route": "/tta/v1/library/settings",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "when": "string"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "available": "bool",
+                "reason": "string",
+                "when": "string"
+            }
+        }
+    },
+    "tta/v1/look": {
+        "route": "/tta/v1/look",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "background": "string",
+                    "border": "integer",
+                    "border_color": "string",
+                    "font_size": "integer",
+                    "height": "integer",
+                    "hover_background": "string",
+                    "hover_text": "string",
+                    "margin_bottom": "integer",
+                    "margin_left": "integer",
+                    "margin_right": "integer",
+                    "margin_top": "integer",
+                    "radius": "integer",
+                    "text": "string",
+                    "width": "integer"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "background": "string",
+                "border": "number",
+                "border_color": "string",
+                "font_size": "number",
+                "height": "number",
+                "hover_background": "string",
+                "hover_text": "string",
+                "margin_bottom": "number",
+                "margin_left": "number",
+                "margin_right": "number",
+                "margin_top": "number",
+                "radius": "number",
+                "text": "string",
+                "width": "number"
+            }
+        }
+    },
+    "tta/v1/mode": {
+        "route": "/tta/v1/mode",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "action": "string",
+                    "confirm": "string"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "display": {
+                    "color": "string",
+                    "label": "string",
+                    "state": "string"
+                },
+                "is_production": "bool",
+                "mode": "string",
+                "opted_in": "bool",
+                "status": "bool"
+            }
+        }
+    },
+    "tta/v1/more-plugins": {
+        "route": "/tta/v1/more-plugins",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "can_install": "bool",
+                "list_url": "string",
+                "plugins": [
+                    "list",
+                    {
+                        "active": "bool",
+                        "description": "string",
+                        "install_url": "string",
+                        "installed": "bool",
+                        "name": "string",
+                        "slug": "string",
+                        "url": "string"
+                    }
+                ]
+            }
+        }
+    },
+    "tta/v1/placement": {
+        "route": "/tta/v1/placement",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "date_from": "string",
+                    "date_to": "string",
+                    "dock": "string",
+                    "download": "array",
+                    "position": "string",
+                    "show_to": "array"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "date_from": "string",
+                "date_to": "string",
+                "dock": "string",
+                "download": [
+                    "list",
+                    "string"
+                ],
+                "download_available": "bool",
+                "position": "string",
+                "roles": [
+                    "list",
+                    {
+                        "id": "string",
+                        "name": "string"
+                    }
+                ],
+                "show_to": [
+                    "list",
+                    "string"
+                ],
+                "stores_audio": "bool"
+            }
+        }
+    },
+    "tta/v1/plans": {
+        "route": "/tta/v1/plans",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "currency": "string",
+                "links": {
+                    "demo": "string",
+                    "pricing": "string",
+                    "refund": "string"
+                },
+                "refund_days": "number",
+                "tiers": [
+                    "list",
+                    {
+                        "checkout": {
+                            "lifetime": "string",
+                            "yearly": "string"
+                        },
+                        "id": "string",
+                        "lifetime": "number",
+                        "popular": "bool",
+                        "sites": "number",
+                        "yearly": "number"
+                    }
+                ]
+            }
+        }
+    },
+    "tta/v1/post-panel/": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "id": "integer"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "audio": {
+                    "can_make": "bool",
+                    "job": "null",
+                    "kind": "string",
+                    "off": "bool",
+                    "reason": "string",
+                    "status": "string",
+                    "visitors": "string",
+                    "when": "string"
+                },
+                "files": "null",
+                "files_key": "string",
+                "listening": {
+                    "counted": "bool",
+                    "days": "number",
+                    "finished": "number",
+                    "listeners": "number",
+                    "plays": "number"
+                },
+                "player": {
+                    "shown": "bool"
+                },
+                "post": {
+                    "id": "number",
+                    "published": "bool"
+                },
+                "shortcode": "string"
+            }
+        }
+    },
+    "tta/v1/post-panel/{id}/audio": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)/audio",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "id": "integer"
+                }
+            }
+        ]
+    },
+    "tta/v1/post-panel/{id}/audio-off": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)/audio-off",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "id": "integer",
+                    "off": "boolean"
+                }
+            }
+        ]
+    },
+    "tta/v1/post-panel/{id}/player": {
+        "route": "/tta/v1/post-panel/(?P<id>\\d+)/player",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "id": "integer",
+                    "shown": "boolean"
+                }
+            }
+        ]
+    },
+    "tta/v1/preview-link": {
+        "route": "/tta/v1/preview-link",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "post_id": "integer"
+                }
+            }
+        ]
+    },
+    "tta/v1/privacy": {
+        "route": "/tta/v1/privacy",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "usage_sharing": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "erase_url": "string",
+                "export_url": "string",
+                "listening_records": "number",
+                "policy_url": "string",
+                "usage_sharing": {
+                    "allowed": "bool",
+                    "managed_here": "bool"
+                }
+            }
+        }
+    },
+    "tta/v1/pronunciation": {
+        "route": "/tta/v1/pronunciation",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "rules": "array"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "applied": "number",
+                "max": "number",
+                "rules": [
+                    "list",
+                    {
+                        "actual_text": "string",
+                        "apply_to_numbers": "bool",
+                        "to_read": "string"
+                    }
+                ]
+            }
+        }
+    },
+    "tta/v1/pronunciation/preview": {
+        "route": "/tta/v1/pronunciation/preview",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "rules": "array",
+                    "text": "string"
+                }
+            }
+        ]
+    },
+    "tta/v1/providers": {
+        "route": "/tta/v1/providers",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "available": "bool",
+                "providers": [
+                    "list",
+                    {
+                        "available": "bool",
+                        "connected": "bool",
+                        "detail": "string",
+                        "id": "string",
+                        "kind": "string",
+                        "name": "string"
+                    }
+                ]
+            }
+        }
+    },
+    "tta/v1/read-along": {
+        "route": "/tta/v1/read-along",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "tta__highlight_autoscroll": "boolean",
+                    "tta__highlight_dim_enabled": "boolean",
+                    "tta__highlight_dim_opacity": "number",
+                    "tta__highlight_enabled": "boolean",
+                    "tta__highlight_mode": "string",
+                    "tta__highlight_sentence_bg": "string",
+                    "tta__highlight_word_bg": "string",
+                    "tta__highlight_word_color": "string",
+                    "tta__selection_announce": "string",
+                    "tta__selection_listen_enabled": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "tta__highlight_autoscroll": "bool",
+                "tta__highlight_dim_enabled": "bool",
+                "tta__highlight_dim_opacity": "number",
+                "tta__highlight_enabled": "bool",
+                "tta__highlight_mode": "string",
+                "tta__highlight_sentence_bg": "string",
+                "tta__highlight_word_bg": "string",
+                "tta__highlight_word_color": "string",
+                "tta__selection_announce": "string",
+                "tta__selection_listen_enabled": "bool"
+            }
+        }
+    },
+    "tta/v1/report": {
+        "route": "/tta/v1/report",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "range": "string"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "breakdowns": "empty",
+                "counting": "bool",
+                "from": "string",
+                "hours": [
+                    "list",
+                    "number"
+                ],
+                "posts": "empty",
+                "progress": {
+                    "finished": "number",
+                    "half": "number",
+                    "quarter": "number",
+                    "started": "number",
+                    "three_quarters": "number"
+                },
+                "range": "string",
+                "totals": {
+                    "downloads": "number",
+                    "finished": "number",
+                    "listeners": "number",
+                    "new_listeners": "number",
+                    "plays": "number",
+                    "returning_listeners": "number",
+                    "seconds": "number"
+                }
+            }
+        }
+    },
+    "tta/v1/setup": {
+        "route": "/tta/v1/setup",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "finished": "bool",
+                "mode": "string",
+                "sample": {
+                    "id": "number",
+                    "language": "string",
+                    "text": "string",
+                    "title": "string",
+                    "url": "string"
+                },
+                "steps": [
+                    "list",
+                    "string"
+                ],
+                "stores_audio": "bool",
+                "voice": "string"
+            }
+        }
+    },
+    "tta/v1/setup/finish": {
+        "route": "/tta/v1/setup/finish",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "go_live": "boolean"
+                }
+            }
+        ]
+    },
+    "tta/v1/step-rail/sample-url?scope=global": {
+        "route": "/tta/v1/step-rail/sample-url",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": {
+                    "language": "string",
+                    "post_id": "integer",
+                    "post_type": "string",
+                    "scope": "string"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "post_id": "number",
+                "post_title": "string",
+                "post_type": "string",
+                "url": "string"
+            }
+        }
+    },
+    "tta/v1/text": {
+        "route": "/tta/v1/text",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "as_seen": "boolean",
+                    "excerpt": "boolean",
+                    "intro": "string",
+                    "numbers": "boolean",
+                    "outro": "string",
+                    "status_column": "boolean",
+                    "title": "boolean",
+                    "wrapper": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "as_seen": "bool",
+                "excerpt": "bool",
+                "extras_available": "bool",
+                "intro": "string",
+                "numbers": "bool",
+                "outro": "string",
+                "status_column": "bool",
+                "title": "bool",
+                "wrapper": "bool"
+            }
+        }
+    },
+    "tta/v1/tracking": {
+        "route": "/tta/v1/tracking",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "count_plays": "boolean",
+                    "listener_location": "boolean",
+                    "posts": "array"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "count_plays": "bool",
+                "listener_location": "bool",
+                "posts": "empty"
+            }
+        }
+    },
+    "tta/v1/versions": {
+        "route": "/tta/v1/versions",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "can_roll_back": "bool",
+                "errors": {
+                    "free": "string"
+                },
+                "installed": {
+                    "free": {
+                        "auto_update": "bool",
+                        "checkout": "bool",
+                        "label": "string",
+                        "version": "string"
+                    }
+                },
+                "modes": {
+                    "free": "empty"
+                },
+                "site": {
+                    "multisite": "bool",
+                    "php": "string",
+                    "wordpress": "string"
+                }
+            }
+        }
+    },
+    "tta/v1/versions/auto-update": {
+        "route": "/tta/v1/versions/auto-update",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "on": "boolean",
+                    "plugin": "string"
+                }
+            }
+        ]
+    },
+    "tta/v1/voice": {
+        "route": "/tta/v1/voice",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "language": "string",
+                    "pitch": "integer",
+                    "player_id": "integer",
+                    "rate": "number",
+                    "voice": "string",
+                    "volume": "number"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "connected": "bool",
+                "language": "string",
+                "natural_player_id": "number",
+                "pitch": "number",
+                "player_id": "number",
+                "players": [
+                    "list",
+                    {
+                        "id": "number",
+                        "name": "string",
+                        "pro": "bool",
+                        "stores_audio": "bool"
+                    }
+                ],
+                "rate": "number",
+                "site_language": "string",
+                "voice": "string",
+                "volume": "number"
+            }
+        }
+    },
+    "tta/v1/where": {
+        "route": "/tta/v1/where",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "automatic": "boolean",
+                    "post_types": "array",
+                    "skip_categories": "array",
+                    "skip_posts": "array",
+                    "skip_tags": "array",
+                    "statuses": "array"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "automatic": "bool",
+                "choices": {
+                    "categories": [
+                        "list",
+                        {
+                            "id": "string",
+                            "name": "string"
+                        }
+                    ],
+                    "post_types": [
+                        "list",
+                        {
+                            "id": "string",
+                            "name": "string"
+                        }
+                    ],
+                    "statuses": [
+                        "list",
+                        {
+                            "id": "string",
+                            "name": "string"
+                        }
+                    ],
+                    "tags": [
+                        "list",
+                        {
+                            "id": "string",
+                            "name": "string"
+                        }
+                    ]
+                },
+                "post_types": [
+                    "list",
+                    "string"
+                ],
+                "skip_categories": [
+                    "list",
+                    "string"
+                ],
+                "skip_posts": [
+                    "list",
+                    "number"
+                ],
+                "skip_tags": [
+                    "list",
+                    "string"
+                ],
+                "skipped_posts": [
+                    "list",
+                    {
+                        "id": "number",
+                        "title": "string"
+                    }
+                ],
+                "statuses": [
+                    "list",
+                    "string"
+                ]
+            }
+        }
+    },
+    "tta/v1/words": {
+        "route": "/tta/v1/words",
+        "endpoints": [
+            {
+                "methods": [
+                    "GET"
+                ],
+                "args": []
+            },
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": {
+                    "players": "object",
+                    "show_icon": "boolean"
+                }
+            }
+        ],
+        "get": {
+            "status": 200,
+            "shape": {
+                "applies": "bool",
+                "defaults": {
+                    "1": {
+                        "listen": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        },
+                        "pause": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        },
+                        "replay": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        },
+                        "resume": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        }
+                    }
+                },
+                "icons": [
+                    "list",
+                    {
+                        "id": "string",
+                        "svg": "string"
+                    }
+                ],
+                "names": {
+                    "1": "string"
+                },
+                "player_id": "number",
+                "players": {
+                    "1": {
+                        "listen": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        },
+                        "pause": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        },
+                        "replay": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        },
+                        "resume": {
+                            "icon": "string",
+                            "text": "string",
+                            "tooltip": "string"
+                        }
+                    }
+                },
+                "show_icon": "bool"
+            }
+        }
+    }
+}

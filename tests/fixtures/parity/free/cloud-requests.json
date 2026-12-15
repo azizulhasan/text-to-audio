@@ -1,0 +1,79 @@
+{
+    "requests": [
+        {
+            "url": "<service>/v1/jobs",
+            "method": "POST",
+            "headers": {
+                "Accept": "application/json",
+                "Authorization": "Bearer <KEY>",
+                "Content-Type": "application/json",
+                "Idempotency-Key": "post:900379:en:4a54e3ae389002fc08776d3cf50b0ba236478df9",
+                "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                "X-Request-Id": "<request id>"
+            },
+            "body": {
+                "text": "The old mill. The mill stands by the river.",
+                "lang": "en",
+                "engine": "gtts",
+                "voice": null,
+                "ref": "post:900379:en"
+            }
+        },
+        {
+            "url": "<service>/v1/jobs/0b9d3c1e-7a52-4f0c-9d1e-2f6a8b7c5d41",
+            "method": "GET",
+            "headers": {
+                "Accept": "application/json",
+                "Authorization": "Bearer <KEY>",
+                "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                "X-Request-Id": "<request id>"
+            },
+            "body": null
+        },
+        {
+            "url": "<service>/v1/health",
+            "method": "GET",
+            "headers": {
+                "Accept": "application/json",
+                "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                "X-Request-Id": "<request id>"
+            },
+            "body": null
+        },
+        {
+            "url": "<service>/files/avj-0123456789abcdef0123456789abcdef.mp3",
+            "method": "GET",
+            "headers": {
+                "Accept": "audio/mpeg",
+                "X-AtlasVoice-Client": "wordpress/<version> sdk/<version>",
+                "X-Request-Id": "<request id>"
+            },
+            "body": null
+        }
+    ],
+    "files": {
+        "post-900379-en-eae7dcc7d865.mp3": "874064f1cb48b3490b0ea7e0c0ddf534"
+    },
+    "meta": {
+        "_atlasvoice_cloud_jobs": {
+            "en": {
+                "id": "0b9d3c1e-7a52-4f0c-9d1e-2f6a8b7c5d41",
+                "status": "done",
+                "key": "post:900379:en:4a54e3ae389002fc08776d3cf50b0ba236478df9",
+                "ref": "post:900379:en",
+                "parts_done": 1,
+                "parts": 1,
+                "chars": 44,
+                "billed": 44,
+                "error": "",
+                "file_url": "<audio url>/jobs/post-900379-en-eae7dcc7d865.mp3",
+                "file_path": "<audio dir>/jobs/post-900379-en-eae7dcc7d865.mp3",
+                "bytes": 26,
+                "download_tries": 0,
+                "request_id": "<request id>",
+                "created": "<time>",
+                "updated": "<time>"
+            }
+        }
+    }
+}

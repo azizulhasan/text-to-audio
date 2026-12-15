@@ -13,8 +13,8 @@ use AtlasVoice\Sdk\Response;
 /**
  * Sends one HTTP request and returns the answer.
  *
- * The host platform implements this with its own HTTP functions (WordPress:
- * wp_remote_request). The implementation must keep TLS certificate checks on
+ * The host platform implements this with its own HTTP functions (in
+ * WordPress, its HTTP API). The implementation must keep TLS certificate checks on
  * and must not follow a redirect to another host.
  */
 interface Http_Transport {
