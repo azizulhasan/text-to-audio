@@ -143,15 +143,26 @@ class Advanced {
 	 * @return array{cleared:bool}
 	 */
 	public static function clear_cache() {
-		TTA_Cache::flush();
+		global $wpdb;
 
-		// flush() removes the cached values from the database. WordPress also
-		// keeps them in its object cache, and on a site with Redis or Memcached
-		// they live only there, so those two groups are emptied as well.
-		if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {
-			wp_cache_flush_group( 'transient' );
-			wp_cache_flush_group( 'options' );
+		// Each cached value is removed through delete_transient(), so WordPress
+		// forgets it in its object cache too, on every WordPress version. The
+		// fixed keys are removed by name as well, for sites whose object cache
+		// (Redis, Memcached) keeps transients outside the database.
+		$prefix = '_transient___atlas_voice_cache_';
+		$names  = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like( $prefix ) . '%'
+			)
+		);
+		foreach ( (array) $names as $name ) {
+			delete_transient( substr( $name, strlen( '_transient_' ) ) );
 		}
+		foreach ( TTA_Cache::get_key() as $key ) {
+			TTA_Cache::delete( $key );
+		}
+		TTA_Cache::flush();
 
 		return array( 'cleared' => true );
 	}
