@@ -38,6 +38,69 @@ export const SKIP_POSTS_MAX = 500;
 export { isPostNumber };
 
 /**
+ * Free picks one content type, as the classic screen always allowed; several
+ * are a Pro feature. A site that saved several keeps them until its owner
+ * picks one. Used by Content › Where and by the setup.
+ *
+ * @param {Object}   props
+ * @param {Array}    props.types  The content types that can be chosen: { id, name }.
+ * @param {string[]} props.chosen The saved content types.
+ * @param {Function} props.onPick Receives the id of the one picked.
+ * @return {*} The dropdown and the Pro line.
+ */
+export function OneContentType( { types, chosen, onPick } ) {
+	const { go } = useApp();
+	const SAVED = '__saved__';
+	const typeName = ( id ) =>
+		( types.find( ( type ) => type.id === id ) || {} ).name || id;
+	const options = [
+		...( chosen.length > 1
+			? [
+					{
+						value: SAVED,
+						label: sprintf(
+							/* translators: %s: the saved content types, for example "Posts, Pages". */
+							__( 'Saved: %s', 'text-to-audio' ),
+							chosen.map( typeName ).join( ', ' )
+						),
+					},
+			  ]
+			: [] ),
+		...types.map( ( type ) => ( { value: type.id, label: type.name } ) ),
+	];
+
+	return (
+		<>
+			<SelectControl
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
+				label={ __( 'Content type', 'text-to-audio' ) }
+				help={
+					chosen.length > 1
+						? __(
+								'This site was set to several content types, and they keep their player. Picking one here keeps only that one.',
+								'text-to-audio'
+						  )
+						: ''
+				}
+				value={ chosen.length > 1 ? SAVED : chosen[ 0 ] || '' }
+				options={ options }
+				onChange={ ( id ) => id !== SAVED && onPick( id ) }
+			/>
+			<ProNote
+				from="content_types"
+				onSeePro={ () => go( 'account:plans' ) }
+			>
+				{ __(
+					'Add the player to several content types at once.',
+					'text-to-audio'
+				) }
+			</ProNote>
+		</>
+	);
+}
+
+/**
  * The screen.
  *
  * @return {*} What is read › Where it appears.
@@ -51,7 +114,7 @@ export default function ContentWhere() {
 		)
 	);
 	const { values, set } = form;
-	const { isPro, go } = useApp();
+	const { isPro } = useApp();
 
 	if ( form.failure ) {
 		return (
@@ -117,32 +180,6 @@ export default function ContentWhere() {
 				)
 		);
 
-	// Free picks one content type, as the classic screen always allowed;
-	// several are a Pro feature. A site that saved several keeps them until
-	// its owner picks one here.
-	const SAVED = '__saved__';
-	const typeName = ( id ) =>
-		( choices( 'post_types' ).find( ( type ) => type.id === id ) || {} )
-			.name || id;
-	const typeOptions = [
-		...( postTypes.length > 1
-			? [
-					{
-						value: SAVED,
-						label: sprintf(
-							/* translators: %s: the saved content types, for example "Posts, Pages". */
-							__( 'Saved: %s', 'text-to-audio' ),
-							postTypes.map( typeName ).join( ', ' )
-						),
-					},
-			  ]
-			: [] ),
-		...choices( 'post_types' ).map( ( type ) => ( {
-			value: type.id,
-			label: type.name,
-		} ) ),
-	];
-
 	return (
 		<Pane
 			canvas
@@ -181,45 +218,13 @@ export default function ContentWhere() {
 									}
 								/>
 								{ ! isPro && (
-									<>
-										<SelectControl
-											__next40pxDefaultSize
-											__nextHasNoMarginBottom
-											label={ __(
-												'Content type',
-												'text-to-audio'
-											) }
-											help={
-												postTypes.length > 1
-													? __(
-															'This site was set to several content types, and they keep their player. Picking one here keeps only that one.',
-															'text-to-audio'
-													  )
-													: ''
-											}
-											value={
-												postTypes.length > 1
-													? SAVED
-													: postTypes[ 0 ] || ''
-											}
-											options={ typeOptions }
-											onChange={ ( id ) =>
-												id !== SAVED &&
-												set( 'post_types', [ id ] )
-											}
-										/>
-										<ProNote
-											from="content_types"
-											onSeePro={ () =>
-												go( 'account:plans' )
-											}
-										>
-											{ __(
-												'Add the player to several content types at once.',
-												'text-to-audio'
-											) }
-										</ProNote>
-									</>
+									<OneContentType
+										types={ choices( 'post_types' ) }
+										chosen={ postTypes }
+										onPick={ ( id ) =>
+											set( 'post_types', [ id ] )
+										}
+									/>
 								) }
 								{ isPro && (
 									<fieldset className="atlasvoice-checks atlasvoice-checks-flush">

@@ -281,62 +281,20 @@ function ConnectedCard( { state, busy, onDisconnect } ) {
 }
 
 /**
- * The screen.
+ * The voice choice and the connection to AtlasVoice Cloud, without a screen
+ * around them: Voice › Voice shows them with its Save bar, and Setup shows
+ * them in its voice step, where Continue saves.
  *
- * @return {*} Voice › Voice.
+ * @param {Object}   props
+ * @param {Object}   props.form            What use-settings-form returns for tta/v1/voice.
+ * @param {Function} props.onExtensionSave Registers what an extension's part saves.
+ * @return {*} The voice choice and the connection.
  */
-export default function VoiceVoice() {
+export function VoiceAndConnection( { form, onExtensionSave } ) {
 	const { boot, confirm, go, isPro, notify } = useApp();
 	const [ state, setState ] = useState( null );
-	const form = useSettingsForm(
-		CHOICE,
-		__(
-			'Voice saved. Each post gets audio in the new voice the next time it is played.',
-			'text-to-audio'
-		)
-	);
 	const [ failure, setFailure ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
-	// What an extension's part of the form (the voices of a Pro engine) saves.
-	const extensionSave = useRef( null );
-	const [ extensionDirty, setExtensionDirty ] = useState( false );
-	const [ extensionSaving, setExtensionSaving ] = useState( false );
-
-	const onExtensionSave = useCallback( ( run ) => {
-		extensionSave.current = typeof run === 'function' ? run : null;
-		setExtensionDirty( !! extensionSave.current );
-	}, [] );
-
-	// One Save for the whole screen: the extension's part first, so an engine
-	// is never saved with settings that were refused.
-	const saveAll = async () => {
-		const run = extensionSave.current;
-		if ( run ) {
-			setExtensionSaving( true );
-			try {
-				await run();
-			} catch ( error ) {
-				setExtensionSaving( false );
-				notify(
-					sprintf(
-						/* translators: %s: error message from the site. */
-						__( 'Not saved: %s', 'text-to-audio' ),
-						error.message
-					),
-					'error'
-				);
-
-				return;
-			}
-			setExtensionSaving( false );
-		}
-
-		if ( form.dirty ) {
-			await form.save();
-		} else if ( run ) {
-			notify( __( 'Voice settings saved.', 'text-to-audio' ) );
-		}
-	};
 	// A site that belongs to another email: { email, ownerHint, canMove, message }.
 	const [ owned, setOwned ] = useState( null );
 	const [ problem, setProblem ] = useState( '' );
@@ -453,43 +411,298 @@ export default function VoiceVoice() {
 
 	if ( ! state && ! failure ) {
 		return (
-			<Pane canvas>
-				<div className="atlasvoice-loading" role="status">
-					<Spinner />
-					{ __( 'Loading…', 'text-to-audio' ) }
-				</div>
-			</Pane>
+			<div className="atlasvoice-loading" role="status">
+				<Spinner />
+				{ __( 'Loading…', 'text-to-audio' ) }
+			</div>
 		);
 	}
 
 	if ( ! state ) {
 		return (
-			<Pane canvas>
-				<Scroll width={ 700 }>
-					<Notice
-						status="error"
-						isDismissible={ false }
-						actions={ [
-							{
-								label: __( 'Try again', 'text-to-audio' ),
-								onClick: load,
-							},
-						] }
-					>
-						{ sprintf(
-							/* translators: %s: error message from the site. */
-							__(
-								'The voice settings could not be loaded: %s',
-								'text-to-audio'
-							),
-							failure
-						) }
-					</Notice>
-				</Scroll>
-			</Pane>
+			<Notice
+				status="error"
+				isDismissible={ false }
+				actions={ [
+					{
+						label: __( 'Try again', 'text-to-audio' ),
+						onClick: load,
+					},
+				] }
+			>
+				{ sprintf(
+					/* translators: %s: error message from the site. */
+					__(
+						'The voice settings could not be loaded: %s',
+						'text-to-audio'
+					),
+					failure
+				) }
+			</Notice>
 		);
 	}
 
+	return (
+		<>
+			{ form.values ? (
+				<VoiceChoice
+					form={ form }
+					connected={ state.connected }
+					pending={ !! state.connected && !! state.pending_approval }
+					onExtensionSave={ onExtensionSave }
+				/>
+			) : (
+				<div className="atlasvoice-section">
+					{ form.failure ? (
+						<Notice
+							status="error"
+							isDismissible={ false }
+							actions={ [
+								{
+									label: __( 'Try again', 'text-to-audio' ),
+									onClick: form.reload,
+								},
+							] }
+						>
+							{ sprintf(
+								/* translators: %s: error message from the site. */
+								__(
+									'The voice could not be loaded: %s',
+									'text-to-audio'
+								),
+								form.failure
+							) }
+						</Notice>
+					) : (
+						<div className="atlasvoice-loading" role="status">
+							<Spinner />
+							{ __( 'Loading…', 'text-to-audio' ) }
+						</div>
+					) }
+				</div>
+			) }
+
+			{ ! isPro && form.values && (
+				<div className="atlasvoice-notice-gap">
+					<ProNote
+						from="voice_cloud"
+						onSeePro={ () => go( 'account:plans' ) }
+					>
+						{ __(
+							'Pro adds AtlasVoice Cloud: premium natural voices and no monthly character limit.',
+							'text-to-audio'
+						) }
+					</ProNote>
+				</div>
+			) }
+
+			<Section
+				title={ __( 'Natural voice', 'text-to-audio' ) }
+				description={ __(
+					'Made by AtlasVoice Cloud and saved on your site, so every visitor hears the same voice.',
+					'text-to-audio'
+				) }
+			>
+				{ state.key_revoked && ! state.connected && (
+					<div className="atlasvoice-notice-gap">
+						<Notice status="error" isDismissible={ false }>
+							<b>
+								{ __(
+									'This site was disconnected.',
+									'text-to-audio'
+								) }
+							</b>{ ' ' }
+							{ __(
+								'Its key was revoked from the AtlasVoice dashboard, so new audio uses the browser voice. Audio already made keeps playing. Connect again below.',
+								'text-to-audio'
+							) }
+						</Notice>
+					</div>
+				) }
+
+				{ state.connected && state.pending_approval && (
+					<div className="atlasvoice-notice-gap">
+						<Notice status="warning" isDismissible={ false }>
+							<b>
+								{ __(
+									'One step left: this site waits for approval.',
+									'text-to-audio'
+								) }
+							</b>{ ' ' }
+							{ sprintf(
+								/* translators: %s: an email address. */
+								__(
+									'%s already has an AtlasVoice account, and its owner has to approve this site. Until then, posts use the browser voice.',
+									'text-to-audio'
+								),
+								state.email
+							) }
+						</Notice>
+					</div>
+				) }
+
+				{ state.connected && state.license_not_on_site && (
+					<div className="atlasvoice-notice-gap">
+						<Notice
+							status="warning"
+							isDismissible={ false }
+							actions={
+								isPro
+									? [
+											{
+												label: __(
+													'Open Licence',
+													'text-to-audio'
+												),
+												onClick: () =>
+													go( 'account:licence' ),
+											},
+									  ]
+									: []
+							}
+						>
+							{ __(
+								'Your AtlasVoice Pro licence is not activated on this site yet. Until it is, this site uses the free allowance.',
+								'text-to-audio'
+							) }
+						</Notice>
+					</div>
+				) }
+
+				{ state.connected && state.license_seats_full && (
+					<div className="atlasvoice-notice-gap">
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'Every site of your AtlasVoice Pro licence is in use, so this site uses the free allowance.',
+								'text-to-audio'
+							) }
+						</Notice>
+					</div>
+				) }
+
+				{ owned && (
+					<div className="atlasvoice-notice-gap">
+						<Notice
+							status="warning"
+							isDismissible={ false }
+							actions={
+								owned.canMove
+									? [
+											{
+												label: __(
+													'Move this site to my email',
+													'text-to-audio'
+												),
+												onClick: askMove,
+											},
+									  ]
+									: []
+							}
+						>
+							<b>
+								{ __(
+									'This site is connected to another AtlasVoice account.',
+									'text-to-audio'
+								) }
+							</b>{ ' ' }
+							{ owned.ownerHint
+								? sprintf(
+										/* translators: %s: a partly hidden email address. */
+										__(
+											'It belongs to %s.',
+											'text-to-audio'
+										),
+										owned.ownerHint
+								  )
+								: owned.message }
+						</Notice>
+					</div>
+				) }
+
+				{ problem && (
+					<div className="atlasvoice-notice-gap">
+						<Notice status="error" isDismissible={ false }>
+							{ sprintf(
+								/* translators: %s: error message from the site. */
+								__( 'Could not connect: %s', 'text-to-audio' ),
+								problem
+							) }
+						</Notice>
+					</div>
+				) }
+
+				{ state.connected ? (
+					<ConnectedCard
+						state={ state }
+						busy={ busy }
+						onDisconnect={ askDisconnect }
+					/>
+				) : (
+					<ConnectCard
+						state={ state }
+						busy={ busy }
+						onConnect={ connect }
+					/>
+				) }
+			</Section>
+		</>
+	);
+}
+
+/**
+ * The screen.
+ *
+ * @return {*} Voice › Voice.
+ */
+export default function VoiceVoice() {
+	const { notify } = useApp();
+	const form = useSettingsForm(
+		CHOICE,
+		__(
+			'Voice saved. Each post gets audio in the new voice the next time it is played.',
+			'text-to-audio'
+		)
+	);
+	// What an extension's part of the form (the voices of a Pro engine) saves.
+	const extensionSave = useRef( null );
+	const [ extensionDirty, setExtensionDirty ] = useState( false );
+	const [ extensionSaving, setExtensionSaving ] = useState( false );
+
+	const onExtensionSave = useCallback( ( run ) => {
+		extensionSave.current = typeof run === 'function' ? run : null;
+		setExtensionDirty( !! extensionSave.current );
+	}, [] );
+
+	// One Save for the whole screen: the extension's part first, so an engine
+	// is never saved with settings that were refused.
+	const saveAll = async () => {
+		const run = extensionSave.current;
+		if ( run ) {
+			setExtensionSaving( true );
+			try {
+				await run();
+			} catch ( error ) {
+				setExtensionSaving( false );
+				notify(
+					sprintf(
+						/* translators: %s: error message from the site. */
+						__( 'Not saved: %s', 'text-to-audio' ),
+						error.message
+					),
+					'error'
+				);
+
+				return;
+			}
+			setExtensionSaving( false );
+		}
+
+		if ( form.dirty ) {
+			await form.save();
+		} else if ( run ) {
+			notify( __( 'Voice settings saved.', 'text-to-audio' ) );
+		}
+	};
 	return (
 		<Pane
 			canvas
@@ -513,226 +726,10 @@ export default function VoiceVoice() {
 			>
 				<Scroll width={ 860 }>
 					<UsageNotice place="voice" />
-					{ form.values ? (
-						<VoiceChoice
-							form={ form }
-							connected={ state.connected }
-							pending={
-								!! state.connected && !! state.pending_approval
-							}
-							onExtensionSave={ onExtensionSave }
-						/>
-					) : (
-						<div className="atlasvoice-section">
-							{ form.failure ? (
-								<Notice
-									status="error"
-									isDismissible={ false }
-									actions={ [
-										{
-											label: __(
-												'Try again',
-												'text-to-audio'
-											),
-											onClick: form.reload,
-										},
-									] }
-								>
-									{ sprintf(
-										/* translators: %s: error message from the site. */
-										__(
-											'The voice could not be loaded: %s',
-											'text-to-audio'
-										),
-										form.failure
-									) }
-								</Notice>
-							) : (
-								<div
-									className="atlasvoice-loading"
-									role="status"
-								>
-									<Spinner />
-									{ __( 'Loading…', 'text-to-audio' ) }
-								</div>
-							) }
-						</div>
-					) }
-
-					{ ! isPro && form.values && (
-						<div className="atlasvoice-notice-gap">
-							<ProNote
-								from="voice_cloud"
-								onSeePro={ () => go( 'account:plans' ) }
-							>
-								{ __(
-									'Pro adds AtlasVoice Cloud: premium natural voices and no monthly character limit.',
-									'text-to-audio'
-								) }
-							</ProNote>
-						</div>
-					) }
-
-					<Section
-						title={ __( 'Natural voice', 'text-to-audio' ) }
-						description={ __(
-							'Made by AtlasVoice Cloud and saved on your site, so every visitor hears the same voice.',
-							'text-to-audio'
-						) }
-					>
-						{ state.key_revoked && ! state.connected && (
-							<div className="atlasvoice-notice-gap">
-								<Notice status="error" isDismissible={ false }>
-									<b>
-										{ __(
-											'This site was disconnected.',
-											'text-to-audio'
-										) }
-									</b>{ ' ' }
-									{ __(
-										'Its key was revoked from the AtlasVoice dashboard, so new audio uses the browser voice. Audio already made keeps playing. Connect again below.',
-										'text-to-audio'
-									) }
-								</Notice>
-							</div>
-						) }
-
-						{ state.connected && state.pending_approval && (
-							<div className="atlasvoice-notice-gap">
-								<Notice
-									status="warning"
-									isDismissible={ false }
-								>
-									<b>
-										{ __(
-											'One step left: this site waits for approval.',
-											'text-to-audio'
-										) }
-									</b>{ ' ' }
-									{ sprintf(
-										/* translators: %s: an email address. */
-										__(
-											'%s already has an AtlasVoice account, and its owner has to approve this site. Until then, posts use the browser voice.',
-											'text-to-audio'
-										),
-										state.email
-									) }
-								</Notice>
-							</div>
-						) }
-
-						{ state.connected && state.license_not_on_site && (
-							<div className="atlasvoice-notice-gap">
-								<Notice
-									status="warning"
-									isDismissible={ false }
-									actions={
-										isPro
-											? [
-													{
-														label: __(
-															'Open Licence',
-															'text-to-audio'
-														),
-														onClick: () =>
-															go(
-																'account:licence'
-															),
-													},
-											  ]
-											: []
-									}
-								>
-									{ __(
-										'Your AtlasVoice Pro licence is not activated on this site yet. Until it is, this site uses the free allowance.',
-										'text-to-audio'
-									) }
-								</Notice>
-							</div>
-						) }
-
-						{ state.connected && state.license_seats_full && (
-							<div className="atlasvoice-notice-gap">
-								<Notice
-									status="warning"
-									isDismissible={ false }
-								>
-									{ __(
-										'Every site of your AtlasVoice Pro licence is in use, so this site uses the free allowance.',
-										'text-to-audio'
-									) }
-								</Notice>
-							</div>
-						) }
-
-						{ owned && (
-							<div className="atlasvoice-notice-gap">
-								<Notice
-									status="warning"
-									isDismissible={ false }
-									actions={
-										owned.canMove
-											? [
-													{
-														label: __(
-															'Move this site to my email',
-															'text-to-audio'
-														),
-														onClick: askMove,
-													},
-											  ]
-											: []
-									}
-								>
-									<b>
-										{ __(
-											'This site is connected to another AtlasVoice account.',
-											'text-to-audio'
-										) }
-									</b>{ ' ' }
-									{ owned.ownerHint
-										? sprintf(
-												/* translators: %s: a partly hidden email address. */
-												__(
-													'It belongs to %s.',
-													'text-to-audio'
-												),
-												owned.ownerHint
-										  )
-										: owned.message }
-								</Notice>
-							</div>
-						) }
-
-						{ problem && (
-							<div className="atlasvoice-notice-gap">
-								<Notice status="error" isDismissible={ false }>
-									{ sprintf(
-										/* translators: %s: error message from the site. */
-										__(
-											'Could not connect: %s',
-											'text-to-audio'
-										),
-										problem
-									) }
-								</Notice>
-							</div>
-						) }
-
-						{ state.connected ? (
-							<ConnectedCard
-								state={ state }
-								busy={ busy }
-								onDisconnect={ askDisconnect }
-							/>
-						) : (
-							<ConnectCard
-								state={ state }
-								busy={ busy }
-								onConnect={ connect }
-							/>
-						) }
-					</Section>
+					<VoiceAndConnection
+						form={ form }
+						onExtensionSave={ onExtensionSave }
+					/>
 				</Scroll>
 			</WithPreview>
 		</Pane>

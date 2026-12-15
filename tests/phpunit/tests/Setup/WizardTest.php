@@ -305,4 +305,67 @@ class WizardTest extends WP_UnitTestCase {
 
 		$this->assertFalse( (bool) get_option( Wizard::FINISHED_OPTION ) );
 	}
+
+	public function test_the_setup_gives_the_demo_page_with_its_own_utm_content() {
+		$links = Wizard::get()['links'];
+
+		$this->assertStringContainsString( '/plugins/text-to-speech-pro/demo/', $links['demo'] );
+		$this->assertStringContainsString( 'utm_content=setup_demo', $links['demo'] );
+		$this->assertStringContainsString( 'utm_content=setup_designs', $links['designs'] );
+	}
+
+	public function test_the_setup_says_whether_atlasmcp_can_be_added() {
+		add_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_installed' ) );
+		$state = Wizard::get()['atlasmcp'];
+		remove_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_installed' ) );
+
+		$this->assertSame( 'installed', $state['status'] );
+		$this->assertSame( current_user_can( 'activate_plugins' ), $state['can_add'] );
+		$this->assertSame( 'https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/', $state['wporg_url'] );
+	}
+
+	public function test_adding_atlasmcp_that_is_already_active_changes_nothing() {
+		add_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_active' ) );
+		$response = $this->request( 'POST', '/tta/v1/setup/atlasmcp' );
+		remove_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_active' ) );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'active', $response->get_data()['status'] );
+		$this->assertFalse( $response->get_data()['can_add'] );
+	}
+
+	public function test_a_user_who_may_not_install_plugins_cannot_add_atlasmcp() {
+		add_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_missing' ) );
+		add_filter( 'user_has_cap', array( $this, 'no_plugin_install' ) );
+		$response = $this->request( 'POST', '/tta/v1/setup/atlasmcp' );
+		remove_filter( 'user_has_cap', array( $this, 'no_plugin_install' ) );
+		remove_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_missing' ) );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'atlasvoice_cannot_add_plugin', $response->get_data()['code'] );
+	}
+
+	public function test_only_an_administrator_reaches_the_atlasmcp_route() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$this->assertContains( $this->request( 'POST', '/tta/v1/setup/atlasmcp' )->get_status(), array( 401, 403 ) );
+	}
+
+	public function atlasmcp_missing( $promo ) {
+		return array_merge( (array) $promo, array( 'status' => 'missing' ) );
+	}
+
+	public function atlasmcp_installed( $promo ) {
+		return array_merge( (array) $promo, array( 'status' => 'installed' ) );
+	}
+
+	public function atlasmcp_active( $promo ) {
+		return array_merge( (array) $promo, array( 'status' => 'active' ) );
+	}
+
+	public function no_plugin_install( $caps ) {
+		$caps['install_plugins'] = false;
+
+		return $caps;
+	}
 }

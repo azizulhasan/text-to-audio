@@ -43,7 +43,9 @@ class Wizard {
 	 * @return array {
 	 *     finished: bool, mode: string (staging|production), steps: string[],
 	 *     voice: string, stores_audio: bool,
-	 *     sample: array{id:int, title:string, text:string, url:string, language:string}|null
+	 *     sample: array{id:int, title:string, text:string, url:string, language:string}|null,
+	 *     links: array{demo:string, designs:string},
+	 *     atlasmcp: array{status:string, can_add:bool, wporg_url:string}
 	 * }
 	 */
 	public static function get() {
@@ -57,6 +59,14 @@ class Wizard {
 			'voice'        => isset( $players[ $player_id ]['name'] ) ? sanitize_text_field( (string) $players[ $player_id ]['name'] ) : '',
 			'stores_audio' => TTA_Helper::player_makes_mp3( $player_id ),
 			'sample'       => self::sample(),
+			// Where the setup's "Hear the difference", "See the designs" and
+			// "Hear the live demo" lead: the public demo page, with UTM tags.
+			'links'        => array(
+				'demo'    => esc_url_raw( TTA_Helper::get_pro_url( 'wizard', 'setup_demo', 'demo' ) ),
+				'designs' => esc_url_raw( TTA_Helper::get_pro_url( 'wizard', 'setup_designs', 'demo' ) ),
+			),
+			// The free sister plugin offered on the last step.
+			'atlasmcp'     => Atlasmcp::state(),
 		);
 	}
 

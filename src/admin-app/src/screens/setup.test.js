@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import {
+	cleanup,
 	act,
 	fireEvent,
 	screen,
@@ -32,6 +33,49 @@ const SITE = {
 		voice: 'Default',
 		stores_audio: false,
 		sample: SAMPLE,
+		links: {
+			demo: 'https://atlasaidev.com/plugins/text-to-speech-pro/demo/?utm_content=setup_demo',
+			designs:
+				'https://atlasaidev.com/plugins/text-to-speech-pro/demo/?utm_content=setup_designs',
+		},
+		atlasmcp: {
+			status: 'active',
+			can_add: false,
+			wporg_url:
+				'https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/',
+		},
+	},
+	// Voice › Voice's routes, which the voice step uses.
+	voice: {
+		player_id: 1,
+		language: 'en-GB',
+		voice: '',
+		rate: 1,
+		volume: 1,
+		pitch: 1,
+		connected: false,
+		natural_player_id: 3,
+		site_language: 'en-GB',
+		players: [
+			{ id: 1, name: 'Default', pro: false, stores_audio: false },
+			{ id: 3, name: 'AtlasVoice TTS', pro: false, stores_audio: true },
+		],
+	},
+	connection: {
+		connected: false,
+		pending_approval: false,
+		key_revoked: false,
+		license_not_on_site: false,
+		license_seats_full: false,
+		email: 'admin@site.test',
+		key_prefix: '',
+		plan: '',
+		diagnostics: { offer: false, items: [] },
+		links: {
+			terms: 'https://atlasaidev.com/terms-and-conditions/',
+			privacy: 'https://atlasaidev.com/privacy-policy/',
+			dashboard: 'https://app.atlasvoice.cloud/',
+		},
 	},
 	where: {
 		post_types: [ 'post' ],
@@ -62,11 +106,14 @@ function fakeSite( overrides = {}, { failPost, failGet } = {} ) {
 		Promise.resolve( { ok, status, json: async () => body } );
 
 	window.fetch = jest.fn( ( url, options = {} ) => {
-		const path = String( url ).split( 'tta/v1/' )[ 1 ];
-		const name = path.split( '/' )[ 0 ];
+		const path = String( url ).split( 'tta/v1/' )[ 1 ].split( '?' )[ 0 ];
+		let name = path.split( '/' )[ 0 ];
+		if ( path === 'cloud/connection' ) {
+			name = 'connection';
+		}
 
 		if ( options.method === 'POST' ) {
-			const body = JSON.parse( options.body );
+			const body = options.body ? JSON.parse( options.body ) : {};
 			if ( failPost === name ) {
 				return reply(
 					{ message: 'The database is away.' },
@@ -75,6 +122,26 @@ function fakeSite( overrides = {}, { failPost, failGet } = {} ) {
 				);
 			}
 			site.sent.push( [ path, body ] );
+			if ( path === 'setup/atlasmcp' ) {
+				if ( failPost === 'atlasmcp' ) {
+					site.sent.pop();
+
+					return reply(
+						{ message: 'WordPress.org is away.' },
+						false,
+						500
+					);
+				}
+				site.state.setup = {
+					...site.state.setup,
+					atlasmcp: {
+						...site.state.setup.atlasmcp,
+						status: 'active',
+					},
+				};
+
+				return reply( site.state.setup.atlasmcp );
+			}
 			if ( path === 'setup/finish' ) {
 				site.state.setup = {
 					...site.state.setup,
@@ -112,18 +179,24 @@ function fakeVoice() {
 }
 
 const next = () => screen.getByRole( 'button', { name: 'Continue' } );
+
+/** A site with AtlasVoice Pro: several content types, no Pro prompts. */
+const PRO = { boot: { isPro: true } };
 const stepTitle = ( name ) => screen.findByRole( 'heading', { name } );
 
 /**
  * Presses Continue until a step is open.
  *
- * @param {string} name The heading of the step to reach.
+ * @param {string}  name     The heading of the step to reach.
+ * @param {Object}  opts
+ * @param {boolean} opts.pro The site has Pro: no "Hear the difference" step.
  */
-async function goTo( name ) {
+async function goTo( name, { pro = false } = {} ) {
 	const order = [
 		'Here is your newest post, read aloud',
 		'Where should people be able to listen?',
 		'How should your posts sound?',
+		...( pro ? [] : [ 'Hear the difference' ] ),
 		'Make it look like your site',
 		'Check it, then go live',
 	];
@@ -154,7 +227,7 @@ describe( 'Setup', () => {
 		renderWithApp( <Setup />, { hash: '#/setup' } );
 
 		await stepTitle( 'Here is your newest post, read aloud' );
-		expect( screen.getByText( 'Step 1 of 5' ) ).toBeInTheDocument();
+		expect( screen.getByText( 'Step 1 of 6' ) ).toBeInTheDocument();
 
 		const steps = screen.getByRole( 'navigation', {
 			name: 'Setup steps',
@@ -167,8 +240,9 @@ describe( 'Setup', () => {
 			'1Hear it',
 			'2Where',
 			'3Voice',
-			'4Look',
-			'5Check and go live',
+			'4Hear the difference',
+			'5Look',
+			'6Check and go live',
 		] );
 		expect(
 			within( steps ).getByRole( 'button', { name: /Hear it/ } )
@@ -245,11 +319,13 @@ describe( 'Setup', () => {
 		expect( next() ).toBeEnabled();
 	} );
 
-	it( 'saves the chosen content types when Continue is pressed, not before', async () => {
+	it( 'with Pro: saves the chosen content types when Continue is pressed, not before', async () => {
 		const site = fakeSite();
 		fakeVoice();
-		renderWithApp( <Setup />, { hash: '#/setup' } );
-		await goTo( 'Where should people be able to listen?' );
+		renderWithApp( <Setup />, { hash: '#/setup', ...PRO } );
+		await goTo( 'Where should people be able to listen?', {
+			pro: true,
+		} );
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Pages' } ) );
 		expect( site.sent ).toEqual( [] );
@@ -272,11 +348,13 @@ describe( 'Setup', () => {
 		expect( site.sent ).toEqual( [] );
 	} );
 
-	it( 'does not continue without a content type, and says why', async () => {
+	it( 'with Pro: does not continue without a content type, and says why', async () => {
 		const site = fakeSite();
 		fakeVoice();
-		renderWithApp( <Setup />, { hash: '#/setup' } );
-		await goTo( 'Where should people be able to listen?' );
+		renderWithApp( <Setup />, { hash: '#/setup', ...PRO } );
+		await goTo( 'Where should people be able to listen?', {
+			pro: true,
+		} );
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Posts' } ) );
 
@@ -287,21 +365,159 @@ describe( 'Setup', () => {
 		expect( site.sent ).toEqual( [] );
 	} );
 
-	it( 'shows the voice in use and opens Voice to change it', async () => {
+	// Owner 2026-12-15: the voice is chosen inside the setup, as in the
+	// classic wizard, not on the Voice screen.
+	it( 'chooses the voice in the setup and saves it when Continue is pressed', async () => {
+		const site = fakeSite();
+		const browser = fakeVoice();
+		browser.getVoices = () => [
+			{ name: 'Daniel', lang: 'en-GB' },
+			{ name: 'Samantha', lang: 'en-US' },
+		];
+		renderWithApp( <Setup />, { hash: '#/setup' } );
+		await goTo( 'How should your posts sound?' );
+
+		const engines = await screen.findByRole( 'group', {
+			name: 'What makes the sound',
+		} );
+		expect(
+			within( engines ).getByText( 'Browser voice' )
+		).toBeInTheDocument();
+		expect(
+			within( engines ).getByText( 'Natural voice' )
+		).toBeInTheDocument();
+		// The natural voice is connected right here.
+		expect(
+			screen.getByRole( 'textbox', { name: 'Email for usage notices' } )
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole( 'button', { name: 'Choose another voice' } )
+		).not.toBeInTheDocument();
+
+		fireEvent.change(
+			screen.getByRole( 'combobox', { name: 'Language' } ),
+			{
+				target: { value: 'en-US' },
+			}
+		);
+		expect( site.sent ).toEqual( [] );
+
+		fireEvent.click( next() );
+		await stepTitle( 'Hear the difference' );
+		expect( site.sent ).toEqual( [
+			[ 'voice', expect.objectContaining( { language: 'en-US' } ) ],
+		] );
+	} );
+
+	it( 'shows the Pro voices on the voice step without Pro, with the demo page', async () => {
 		fakeSite();
 		fakeVoice();
 		const { context } = renderWithApp( <Setup />, { hash: '#/setup' } );
 		await goTo( 'How should your posts sound?' );
 
-		expect( screen.getByText( 'Default' ) ).toBeInTheDocument();
 		expect(
-			screen.getByText( /It reads in the visitor’s browser/ )
+			screen.getByRole( 'heading', { name: 'More voices with Pro' } )
 		).toBeInTheDocument();
+		const demo = screen.getAllByRole( 'link', {
+			name: /Hear them on the demo page/,
+		} );
+		expect( demo[ 0 ] ).toHaveAttribute( 'href', SITE.setup.links.demo );
 
 		fireEvent.click(
-			screen.getByRole( 'button', { name: 'Choose another voice' } )
+			screen.getByRole( 'button', { name: 'See Pro plans' } )
 		);
-		expect( context.go ).toHaveBeenCalledWith( 'voice:voice' );
+		expect( context.go ).toHaveBeenCalledWith( 'account:plans' );
+		expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe(
+			'setup_voice'
+		);
+	} );
+
+	it( 'with Pro: no Pro voices card and no "Hear the difference" step', async () => {
+		fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, { hash: '#/setup', ...PRO } );
+		await goTo( 'How should your posts sound?', { pro: true } );
+
+		expect(
+			screen.queryByRole( 'heading', { name: 'More voices with Pro' } )
+		).not.toBeInTheDocument();
+		fireEvent.click( next() );
+		await stepTitle( 'Make it look like your site' );
+		expect(
+			screen.queryByText( /More player designs/ )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'lets a site without Pro hear the Pro voices on the demo page', async () => {
+		const site = fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, { hash: '#/setup' } );
+		await goTo( 'Hear the difference' );
+
+		for ( const name of [
+			'AtlasVoice Cloud',
+			'Google Cloud',
+			'ElevenLabs',
+		] ) {
+			expect(
+				screen.getByRole( 'link', {
+					name: new RegExp( 'Hear ' + name + ' on the demo page' ),
+				} )
+			).toHaveAttribute( 'href', SITE.setup.links.demo );
+		}
+		expect(
+			screen.getByRole( 'link', { name: 'Listen on your newest post' } )
+		).toHaveAttribute( 'href', SAMPLE.url );
+
+		fireEvent.click( next() );
+		await stepTitle( 'Make it look like your site' );
+		expect( site.sent ).toEqual( [] );
+	} );
+
+	it( 'without Pro: one content type from a dropdown, with a Pro line', async () => {
+		const site = fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, { hash: '#/setup' } );
+		await goTo( 'Where should people be able to listen?' );
+
+		expect( screen.queryByRole( 'checkbox' ) ).not.toBeInTheDocument();
+		fireEvent.change(
+			screen.getByRole( 'combobox', { name: 'Content type' } ),
+			{ target: { value: 'page' } }
+		);
+		expect(
+			screen.getByText(
+				'Add the player to several content types at once.'
+			)
+		).toBeInTheDocument();
+
+		fireEvent.click( next() );
+		await stepTitle( 'How should your posts sound?' );
+		expect( site.sent ).toEqual( [
+			[ 'where', { post_types: [ 'page' ] } ],
+		] );
+	} );
+
+	it( 'without Pro: the look shows the Pro designs and the last step the Pro reports', async () => {
+		fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, { hash: '#/setup' } );
+		await goTo( 'Make it look like your site' );
+
+		expect(
+			screen.getByText( /More player designs, a floating player/ )
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole( 'link', { name: /See the designs/ } )
+		).toHaveAttribute( 'href', SITE.setup.links.designs );
+
+		fireEvent.click( next() );
+		await stepTitle( 'Check it, then go live' );
+		await waitFor( () =>
+			expect(
+				screen.getByText( /Pro counts plays on every post/ )
+			).toBeInTheDocument()
+		);
 	} );
 
 	it( 'saves the style and the shape, and nothing else of the look', async () => {
@@ -323,11 +539,13 @@ describe( 'Setup', () => {
 		] );
 	} );
 
-	it( 'goes back without saving and keeps what was chosen', async () => {
+	it( 'with Pro: goes back without saving and keeps what was chosen', async () => {
 		const site = fakeSite();
 		fakeVoice();
-		renderWithApp( <Setup />, { hash: '#/setup' } );
-		await goTo( 'Where should people be able to listen?' );
+		renderWithApp( <Setup />, { hash: '#/setup', ...PRO } );
+		await goTo( 'Where should people be able to listen?', {
+			pro: true,
+		} );
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Pages' } ) );
 		fireEvent.click( screen.getByRole( 'button', { name: 'Back' } ) );
@@ -425,11 +643,16 @@ describe( 'Setup', () => {
 		expect( link ).toHaveAttribute( 'rel', 'noreferrer' );
 	} );
 
-	it( 'stays on the step and shows the site’s message when a save fails', async () => {
+	it( 'with Pro: stays on the step and shows the site’s message when a save fails', async () => {
 		const site = fakeSite( {}, { failPost: 'where' } );
 		fakeVoice();
-		const { context } = renderWithApp( <Setup />, { hash: '#/setup' } );
-		await goTo( 'Where should people be able to listen?' );
+		const { context } = renderWithApp( <Setup />, {
+			hash: '#/setup',
+			...PRO,
+		} );
+		await goTo( 'Where should people be able to listen?', {
+			pro: true,
+		} );
 
 		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Pages' } ) );
 		fireEvent.click( next() );
@@ -522,6 +745,7 @@ describe( 'Setup', () => {
 			'hear',
 			'where',
 			'voice',
+			'compare',
 			'look',
 			'live',
 		] );
@@ -675,5 +899,144 @@ describe( 'Setup', () => {
 		);
 		await stepTitle( 'You are set up, still in staging' );
 		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+
+	describe( 'the last step offers AtlasMCP', () => {
+		const MISSING = {
+			status: 'missing',
+			can_add: true,
+			wporg_url:
+				'https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/',
+		};
+
+		/**
+		 * Opens the setup and finishes it.
+		 *
+		 * @param {Object} atlasmcp The AtlasMCP state the site gives.
+		 * @param {Object} options  Passed to fakeSite.
+		 * @return {Object} { site, context }.
+		 */
+		async function finish( atlasmcp, options = {} ) {
+			const site = fakeSite(
+				{ setup: { ...SITE.setup, atlasmcp } },
+				options
+			);
+			fakeVoice();
+			const { context } = renderWithApp( <Setup />, {
+				hash: '#/setup',
+				setSetupFinished: jest.fn(),
+			} );
+			await goTo( 'Check it, then go live' );
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Finish setup' } )
+			);
+			await stepTitle( 'You are set up, still in staging' );
+
+			return { site, context };
+		}
+
+		it( 'ticks the box from the start and installs it on the way to Home', async () => {
+			const { site, context } = await finish( MISSING );
+
+			expect(
+				screen.getByRole( 'checkbox', {
+					name: /Also install AtlasMCP/,
+				} )
+			).toBeChecked();
+			expect(
+				screen.getByRole( 'link', {
+					name: /Learn more on WordPress.org/,
+				} )
+			).toHaveAttribute( 'href', MISSING.wporg_url );
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Install and go to Home' } )
+			);
+
+			await waitFor( () =>
+				expect( context.go ).toHaveBeenCalledWith( 'overview' )
+			);
+			expect( site.sent ).toContainEqual( [ 'setup/atlasmcp', {} ] );
+			expect( context.notify ).toHaveBeenCalledWith(
+				'AtlasMCP is installed and active.'
+			);
+		} );
+
+		it( 'only goes to Home when the box is unticked', async () => {
+			const { site, context } = await finish( MISSING );
+
+			fireEvent.click(
+				screen.getByRole( 'checkbox', {
+					name: /Also install AtlasMCP/,
+				} )
+			);
+			expect(
+				screen.queryByRole( 'button', {
+					name: 'Install and go to Home',
+				} )
+			).not.toBeInTheDocument();
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Go to Home' } )
+			);
+
+			expect( context.go ).toHaveBeenCalledWith( 'overview' );
+			expect(
+				site.sent.filter( ( [ path ] ) => path === 'setup/atlasmcp' )
+			).toEqual( [] );
+		} );
+
+		it( 'stays and says why when AtlasMCP cannot be added', async () => {
+			const { context } = await finish( MISSING, {
+				failPost: 'atlasmcp',
+			} );
+
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Install and go to Home' } )
+			);
+
+			await waitFor( () =>
+				expect( context.notify ).toHaveBeenCalledWith(
+					'AtlasMCP was not added: WordPress.org is away. Untick it to go on without it.',
+					'error'
+				)
+			);
+			expect( context.go ).not.toHaveBeenCalledWith( 'overview' );
+		} );
+
+		it( 'offers to activate AtlasMCP when it is installed but off', async () => {
+			await finish( { ...MISSING, status: 'installed' } );
+
+			expect(
+				screen.getByRole( 'checkbox', {
+					name: /Also activate AtlasMCP/,
+				} )
+			).toBeChecked();
+		} );
+
+		it( 'offers nothing to a user who may not add plugins, or when it is active', async () => {
+			await finish( { ...MISSING, can_add: false } );
+
+			expect( screen.queryByRole( 'checkbox' ) ).not.toBeInTheDocument();
+			expect(
+				screen.getByRole( 'button', { name: 'Go to Home' } )
+			).toBeInTheDocument();
+			cleanup();
+
+			await finish( SITE.setup.atlasmcp );
+			expect( screen.queryByRole( 'checkbox' ) ).not.toBeInTheDocument();
+		} );
+
+		it( 'links the live demo and all AtlasAiDev plugins without Pro', async () => {
+			const { context } = await finish( SITE.setup.atlasmcp );
+
+			expect(
+				screen.getByRole( 'link', { name: /Hear the live demo/ } )
+			).toHaveAttribute( 'href', SITE.setup.links.demo );
+			fireEvent.click(
+				screen.getByRole( 'button', {
+					name: 'Explore all AtlasAiDev plugins',
+				} )
+			);
+			expect( context.go ).toHaveBeenCalledWith( 'help:more' );
+		} );
 	} );
 } );

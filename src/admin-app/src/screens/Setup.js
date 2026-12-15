@@ -2,7 +2,8 @@
  * Setup: the first-run steps, top to bottom.
  *
  * Hear it, choose where the player appears, the voice, the look, then check
- * a real post and go live. Each step saves through the service of its own
+ * a real post and go live. Without Pro, "Hear the difference" follows the
+ * voice: the Pro voices, played on the public demo page. Each step saves through the service of its own
  * screen when Continue is pressed (tta/v1/where, tta/v1/look,
  * tta/v1/tracking), so the wizard stores nothing of its own; the last step
  * ends the setup (tta/v1/setup/finish, TTA\Setup\Wizard).
@@ -24,7 +25,9 @@ import {
 	Button,
 	Card,
 	CardBody,
+	CardHeader,
 	CheckboxControl,
+	ExternalLink,
 	Notice,
 	RadioControl,
 	Spinner,
@@ -35,17 +38,32 @@ import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { request } from '../api';
 import { useApp } from '../app-context';
 import Slot, { getSlotFills } from '../extend/Slot';
-import { AppIcon, Chip, Facts, Pane, Scroll } from '../shell/parts';
+import useSettingsForm from '../hooks/use-settings-form';
+import {
+	AppIcon,
+	Chip,
+	Facts,
+	Pane,
+	ProBadge,
+	ProNote,
+	Scroll,
+} from '../shell/parts';
 import Tiles from '../shell/Tiles';
 import { MODE_LIVE, MODE_STAGING } from '../shell/use-mode-switch';
 import { SHAPES, shapeOf, stylePresets } from './PlayerLook';
 import { rememberProSource } from '../util/pro-source';
 import { setHelpPlace } from '../help/place';
+import { OneContentType } from './ContentWhere';
+import { safeWebLink } from './home-words';
+import { VoiceAndConnection } from './VoiceVoice';
 
 const ROUTE = 'tta/v1/setup';
 
 /** The steps this screen draws itself. */
-const BUILT_IN = [ 'hear', 'where', 'voice', 'look', 'live' ];
+const BUILT_IN = [ 'hear', 'where', 'voice', 'compare', 'look', 'live' ];
+
+/** The route of the voice choice, the one Voice › Voice saves to. */
+const CHOICE = 'tta/v1/voice';
 
 /**
  * The names of the steps: the built-in ones, and those an extension named.
@@ -57,6 +75,7 @@ export function stepNames() {
 		hear: __( 'Hear it', 'text-to-audio' ),
 		where: __( 'Where', 'text-to-audio' ),
 		voice: __( 'Voice', 'text-to-audio' ),
+		compare: __( 'Hear the difference', 'text-to-audio' ),
 		look: __( 'Look', 'text-to-audio' ),
 		live: __( 'Check and go live', 'text-to-audio' ),
 	};
@@ -70,15 +89,25 @@ export function stepNames() {
  * The steps this screen can show: the built-in ones and those an extension
  * brought a part for. A step nobody draws is left out.
  *
- * @param {string[]} steps Step ids from the site.
+ * Without Pro, "Hear the difference" follows the voice step. It saves
+ * nothing, so the site's own list (and `wp atlasvoice setup`) leaves it out.
+ *
+ * @param {string[]} steps   Step ids from the site.
+ * @param {boolean}  compare Add "Hear the difference" after the voice.
  * @return {string[]} The ids to show, in order.
  */
-export function shownSteps( steps ) {
-	return ( Array.isArray( steps ) ? steps : [] ).filter(
+export function shownSteps( steps, compare = false ) {
+	const shown = ( Array.isArray( steps ) ? steps : [] ).filter(
 		( id ) =>
 			BUILT_IN.includes( id ) ||
 			getSlotFills( 'setup.step.' + id ).length > 0
 	);
+	const voice = shown.indexOf( 'voice' );
+	if ( compare && voice > -1 && ! shown.includes( 'compare' ) ) {
+		shown.splice( voice + 1, 0, 'compare' );
+	}
+
+	return shown;
 }
 
 /**
@@ -241,6 +270,285 @@ function Hear( { sample, voice } ) {
 }
 
 /**
+ * Step: the voice, chosen right here with Voice › Voice's own parts (the
+ * engine, the language, the voice, and the form that connects the natural
+ * voice). Continue saves what changed, through the same route.
+ *
+ * @param {Object} props
+ * @param {Object} props.saveRef Gets what Continue runs while the step is open.
+ * @return {*} The step.
+ */
+function SetupVoice( { saveRef } ) {
+	const form = useSettingsForm(
+		CHOICE,
+		__( 'Voice saved.', 'text-to-audio' )
+	);
+	// What an extension's part (the voices of a Pro engine) saves.
+	const extensionSave = useRef( null );
+	const onExtensionSave = useCallback( ( run ) => {
+		extensionSave.current = typeof run === 'function' ? run : null;
+	}, [] );
+
+	useEffect( () => {
+		saveRef.current = async () => {
+			if ( extensionSave.current ) {
+				await extensionSave.current();
+			}
+			if ( form.dirty ) {
+				await form.save();
+			}
+		};
+
+		return () => {
+			saveRef.current = null;
+		};
+	} );
+
+	return (
+		<VoiceAndConnection form={ form } onExtensionSave={ onExtensionSave } />
+	);
+}
+
+/**
+ * What Pro adds to the voices, for a site without Pro: the voices play on
+ * the public demo page, and the plans open in Account.
+ *
+ * @param {Object}   props
+ * @param {string}   props.demo    Address of the demo page, or ''.
+ * @param {Function} props.onPlans Opens Account › Plans.
+ * @return {*} The card.
+ */
+function MoreVoicesWithPro( { demo, onPlans } ) {
+	const rows = [
+		[
+			__( 'AtlasVoice Cloud premium voices', 'text-to-audio' ),
+			__(
+				'Studio-quality voices in many languages, made for you with your Pro licence, with no monthly character limit.',
+				'text-to-audio'
+			),
+		],
+		[
+			__( 'Google Cloud and ElevenLabs', 'text-to-audio' ),
+			__(
+				'Use your own account with them; they bill you directly.',
+				'text-to-audio'
+			),
+		],
+		[
+			__( 'More player designs', 'text-to-audio' ),
+			__(
+				'A floating player, an MP3 download button and more.',
+				'text-to-audio'
+			),
+		],
+	];
+
+	return (
+		<Card className="atlasvoice-setup-pro">
+			<CardHeader>
+				<h3 className="atlasvoice-card-title">
+					{ __( 'More voices with Pro', 'text-to-audio' ) }
+				</h3>
+				<ProBadge />
+			</CardHeader>
+			<ul className="atlasvoice-rows">
+				{ rows.map( ( [ title, text ] ) => (
+					<li key={ title } className="atlasvoice-row">
+						<span className="atlasvoice-row-text">
+							<b>{ title }</b>
+							<span className="atlasvoice-weak">{ text }</span>
+						</span>
+						{ demo && (
+							<ExternalLink href={ demo }>
+								{ __(
+									'Hear them on the demo page',
+									'text-to-audio'
+								) }
+							</ExternalLink>
+						) }
+					</li>
+				) ) }
+			</ul>
+			<CardBody size="small">
+				<div className="atlasvoice-actions">
+					<Button
+						variant="secondary"
+						onClick={ onPlans }
+						__next40pxDefaultSize
+					>
+						{ __( 'See Pro plans', 'text-to-audio' ) }
+					</Button>
+					<span className="atlasvoice-weak">
+						{ __(
+							'You can finish the setup first.',
+							'text-to-audio'
+						) }
+					</span>
+				</div>
+			</CardBody>
+		</Card>
+	);
+}
+
+/**
+ * Step (without Pro): the voice in use next to the Pro voices. The Pro
+ * voices play on the public demo page; nothing is sent from this site.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.setup   Where the setup stands.
+ * @param {Function} props.onPlans Opens Account › Plans.
+ * @return {*} The step.
+ */
+function Compare( { setup, onPlans } ) {
+	const demo = safeWebLink( setup.links && setup.links.demo );
+	const proVoices = [
+		[ 'AtlasVoice Cloud', __( 'Premium voices', 'text-to-audio' ) ],
+		[ 'Google Cloud', __( 'Your own account', 'text-to-audio' ) ],
+		[ 'ElevenLabs', __( 'Your own account', 'text-to-audio' ) ],
+	];
+
+	return (
+		<>
+			<Card>
+				<ul className="atlasvoice-rows">
+					<li className="atlasvoice-row">
+						<span className="atlasvoice-row-text">
+							<b>{ __( 'Your voice now', 'text-to-audio' ) }</b>
+							<span className="atlasvoice-weak">
+								{ setup.voice }
+							</span>
+						</span>
+						{ setup.sample && (
+							<Button
+								variant="secondary"
+								href={ setup.sample.url }
+								target="_blank"
+								rel="noreferrer"
+								__next40pxDefaultSize
+							>
+								{ __(
+									'Listen on your newest post',
+									'text-to-audio'
+								) }
+							</Button>
+						) }
+					</li>
+					{ proVoices.map( ( [ name, kind ] ) => (
+						<li key={ name } className="atlasvoice-row">
+							<span className="atlasvoice-row-text">
+								<b>
+									{ name } <ProBadge />
+								</b>
+								<span className="atlasvoice-weak">
+									{ kind }
+								</span>
+							</span>
+							{ demo && (
+								<ExternalLink href={ demo }>
+									{ sprintf(
+										/* translators: %s: a voice provider, for example ElevenLabs. */
+										__(
+											'Hear %s on the demo page',
+											'text-to-audio'
+										),
+										name
+									) }
+								</ExternalLink>
+							) }
+						</li>
+					) ) }
+				</ul>
+			</Card>
+			<div className="atlasvoice-section">
+				<Card>
+					<CardBody>
+						<div className="atlasvoice-actions">
+							<span className="atlasvoice-row-text">
+								<b>
+									{ __(
+										'Every visitor hears the same studio voice',
+										'text-to-audio'
+									) }
+								</b>
+								<span className="atlasvoice-weak">
+									{ __(
+										'Pro adds premium voices, more player designs and no monthly character limit.',
+										'text-to-audio'
+									) }
+								</span>
+							</span>
+							<Button
+								variant="secondary"
+								onClick={ onPlans }
+								__next40pxDefaultSize
+							>
+								{ __( 'See Pro plans', 'text-to-audio' ) }
+							</Button>
+						</div>
+					</CardBody>
+				</Card>
+			</div>
+			<p className="atlasvoice-weak">
+				{ __(
+					'Optional. Continue to keep the voice you picked.',
+					'text-to-audio'
+				) }
+			</p>
+		</>
+	);
+}
+
+/**
+ * The offer of AtlasMCP on the last step: a box, ticked from the start, that
+ * makes "Go to Home" install and activate it first. Shown only to a user who
+ * may add plugins, while AtlasMCP is not active.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.state    { status, can_add, wporg_url }.
+ * @param {boolean}  props.checked  Whether the box is ticked.
+ * @param {Function} props.onChange Receives the new value of the box.
+ * @return {*} The offer.
+ */
+function AtlasmcpOffer( { state, checked, onChange } ) {
+	const wporg = safeWebLink( state.wporg_url );
+
+	return (
+		<Card className="atlasvoice-setup-atlasmcp">
+			<CardBody>
+				<p className="atlasvoice-weak">
+					{ __( 'Free plugin · AtlasMCP', 'text-to-audio' ) }
+				</p>
+				<CheckboxControl
+					__nextHasNoMarginBottom
+					label={
+						state.status === 'installed'
+							? __(
+									'Also activate AtlasMCP: run your site from Claude, ChatGPT and more',
+									'text-to-audio'
+							  )
+							: __(
+									'Also install AtlasMCP: run your site from Claude, ChatGPT and more',
+									'text-to-audio'
+							  )
+					}
+					help={ __(
+						'Posts, WooCommerce, media and SEO, by chat. Free, from WordPress.org. Untick to skip it.',
+						'text-to-audio'
+					) }
+					checked={ checked }
+					onChange={ onChange }
+				/>
+				{ wporg && (
+					<ExternalLink href={ wporg }>
+						{ __( 'Learn more on WordPress.org', 'text-to-audio' ) }
+					</ExternalLink>
+				) }
+			</CardBody>
+		</Card>
+	);
+}
+
+/**
  * The style a look stands for, when it is one of the ready-made ones.
  *
  * @param {Object} look { background, text }.
@@ -275,6 +583,11 @@ export default function Setup() {
 	// What an extension's step asked to run on Continue, and why it blocks it.
 	const extensionSave = useRef( null );
 	const [ extensionBlocked, setExtensionBlocked ] = useState( '' );
+	// What the voice step saves on Continue.
+	const voiceSave = useRef( null );
+	// The last step: add AtlasMCP on the way to Home (ticked from the start).
+	const [ addAtlasmcp, setAddAtlasmcp ] = useState( true );
+	const [ leaving, setLeaving ] = useState( false );
 
 	const load = useCallback( async () => {
 		setFailure( '' );
@@ -291,7 +604,7 @@ export default function Setup() {
 		load();
 	}, [ load ] );
 
-	const steps = setup ? shownSteps( setup.steps ) : [];
+	const steps = setup ? shownSteps( setup.steps, ! isPro ) : [];
 	const step = steps[ index ];
 
 	// "How to" explains the step in front (help topics "setup:<step>").
@@ -411,6 +724,7 @@ export default function Setup() {
 	const waiting = !! source && ! part;
 	let blocked = '';
 	if ( step === 'where' && draft && ! draft.post_types.length ) {
+		// Only Pro can untick the last one; without Pro one is always picked.
 		blocked = __( 'Choose at least one content type', 'text-to-audio' );
 	} else if ( ! BUILT_IN.includes( step ) ) {
 		blocked = extensionBlocked;
@@ -456,6 +770,9 @@ export default function Setup() {
 				}[ step ];
 				await saveChanged( keys );
 			}
+			if ( step === 'voice' && voiceSave.current ) {
+				await voiceSave.current();
+			}
 			if ( extensionSave.current ) {
 				await extensionSave.current();
 			}
@@ -487,8 +804,52 @@ export default function Setup() {
 		setBusy( false );
 	};
 
+	const seePlans = ( from ) => {
+		rememberProSource( from );
+		go( 'account:plans' );
+	};
+
 	if ( done ) {
 		const live = setup.mode === MODE_LIVE;
+		const atlasmcp = setup.atlasmcp || {};
+		const offerAtlasmcp =
+			!! atlasmcp.can_add && atlasmcp.status !== 'active';
+		const adding = offerAtlasmcp && addAtlasmcp;
+		const demo = safeWebLink( setup.links && setup.links.demo );
+
+		const goHome = async () => {
+			if ( adding ) {
+				setLeaving( true );
+				try {
+					await request( boot, ROUTE + '/atlasmcp', {
+						method: 'POST',
+					} );
+					notify(
+						__(
+							'AtlasMCP is installed and active.',
+							'text-to-audio'
+						)
+					);
+				} catch ( error ) {
+					setLeaving( false );
+					notify(
+						sprintf(
+							/* translators: %s: error message from the site. */
+							__(
+								'AtlasMCP was not added: %s Untick it to go on without it.',
+								'text-to-audio'
+							),
+							error.message
+						),
+						'error'
+					);
+
+					return;
+				}
+				setLeaving( false );
+			}
+			go( 'overview' );
+		};
 
 		return (
 			<Pane canvas>
@@ -539,10 +900,18 @@ export default function Setup() {
 							<div className="atlasvoice-actions">
 								<Button
 									variant="primary"
-									onClick={ () => go( 'overview' ) }
+									onClick={ goHome }
+									isBusy={ leaving }
+									disabled={ leaving }
+									accessibleWhenDisabled
 									__next40pxDefaultSize
 								>
-									{ __( 'Go to Home', 'text-to-audio' ) }
+									{ adding
+										? __(
+												'Install and go to Home',
+												'text-to-audio'
+										  )
+										: __( 'Go to Home', 'text-to-audio' ) }
 								</Button>
 								{ setup.sample && (
 									<Button
@@ -559,13 +928,27 @@ export default function Setup() {
 										) }
 									</Button>
 								) }
+								{ ! isPro && demo && (
+									<Button
+										variant="secondary"
+										href={ demo }
+										target="_blank"
+										rel="noreferrer"
+										icon={ <AppIcon name="external" /> }
+										__next40pxDefaultSize
+									>
+										{ __(
+											'Hear the live demo',
+											'text-to-audio'
+										) }
+									</Button>
+								) }
 								{ ! isPro && (
 									<Button
 										variant="link"
-										onClick={ () => {
-											rememberProSource( 'setup_done' );
-											go( 'account:plans' );
-										} }
+										onClick={ () =>
+											seePlans( 'setup_done' )
+										}
 									>
 										{ __(
 											'See what Pro adds',
@@ -578,13 +961,22 @@ export default function Setup() {
 									onClick={ () => go( 'help:more' ) }
 								>
 									{ __(
-										'Other free plugins',
+										'Explore all AtlasAiDev plugins',
 										'text-to-audio'
 									) }
 								</Button>
 							</div>
 						</CardBody>
 					</Card>
+					{ offerAtlasmcp && (
+						<div className="atlasvoice-section">
+							<AtlasmcpOffer
+								state={ atlasmcp }
+								checked={ addAtlasmcp }
+								onChange={ setAddAtlasmcp }
+							/>
+						</div>
+					) }
 				</Scroll>
 			</Pane>
 		);
@@ -627,11 +1019,30 @@ export default function Setup() {
 		body = <Hear sample={ setup.sample } voice={ setup.voice } />;
 	} else if ( step === 'where' ) {
 		title = __( 'Where should people be able to listen?', 'text-to-audio' );
-		description = __(
-			'Choose as many as you like. You can also place the player anywhere with the shortcode or the block.',
-			'text-to-audio'
-		);
-		if ( draft ) {
+		description = isPro
+			? __(
+					'Choose as many as you like. You can also place the player anywhere with the shortcode or the block.',
+					'text-to-audio'
+			  )
+			: __(
+					'Choose the content type that gets the player. You can also place the player anywhere with the shortcode or the block.',
+					'text-to-audio'
+			  );
+		if ( draft && ! isPro ) {
+			body = (
+				<Card>
+					<CardBody>
+						<OneContentType
+							types={ draft.choices.post_types }
+							chosen={ draft.post_types }
+							onPick={ ( id ) =>
+								change( { post_types: [ id ] } )
+							}
+						/>
+					</CardBody>
+				</Card>
+			);
+		} else if ( draft ) {
 			body = (
 				<Card>
 					<CardBody>
@@ -668,45 +1079,36 @@ export default function Setup() {
 		}
 	} else if ( step === 'voice' ) {
 		title = __( 'How should your posts sound?', 'text-to-audio' );
+		description = __(
+			'Pick the voice here. You can change it any time in Voice.',
+			'text-to-audio'
+		);
 		body = (
-			<Card>
-				<CardBody>
-					<Facts
-						rows={ [
-							[
-								__( 'Voice in use', 'text-to-audio' ),
-								setup.voice,
-							],
-						] }
-					/>
-					<p className="atlasvoice-weak">
-						{ setup.stores_audio
-							? __(
-									'This voice saves each post as an MP3, so it sounds the same on every device.',
-									'text-to-audio'
-							  )
-							: __(
-									'This voice needs no account. It reads in the visitor’s browser, so the sound depends on their device. A natural voice sounds the same everywhere.',
-									'text-to-audio'
-							  ) }
-					</p>
-					<div className="atlasvoice-actions">
-						<Button
-							variant="secondary"
-							onClick={ () => go( 'voice:voice' ) }
-							__next40pxDefaultSize
-						>
-							{ __( 'Choose another voice', 'text-to-audio' ) }
-						</Button>
-						<span className="atlasvoice-weak">
-							{ __(
-								'It opens the Voice screen. Come back to Setup when you are done.',
-								'text-to-audio'
+			<>
+				<SetupVoice saveRef={ voiceSave } />
+				{ ! isPro && (
+					<div className="atlasvoice-section">
+						<MoreVoicesWithPro
+							demo={ safeWebLink(
+								setup.links && setup.links.demo
 							) }
-						</span>
+							onPlans={ () => seePlans( 'setup_voice' ) }
+						/>
 					</div>
-				</CardBody>
-			</Card>
+				) }
+			</>
+		);
+	} else if ( step === 'compare' ) {
+		title = __( 'Hear the difference', 'text-to-audio' );
+		description = __(
+			'Your voice next to the Pro voices. The Pro voices play on our demo page.',
+			'text-to-audio'
+		);
+		body = (
+			<Compare
+				setup={ setup }
+				onPlans={ () => seePlans( 'setup_compare' ) }
+			/>
 		);
 	} else if ( step === 'look' ) {
 		title = __( 'Make it look like your site', 'text-to-audio' );
@@ -787,6 +1189,33 @@ export default function Setup() {
 							{ __( 'Listen', 'text-to-audio' ) }
 						</span>
 					</div>
+					{ ! isPro && (
+						<div className="atlasvoice-section">
+							<ProNote
+								from="setup_look"
+								onSeePro={ () => go( 'account:plans' ) }
+							>
+								{ __(
+									'More player designs, a floating player and an MP3 download button.',
+									'text-to-audio'
+								) }{ ' ' }
+								{ safeWebLink(
+									setup.links && setup.links.designs
+								) && (
+									<ExternalLink
+										href={ safeWebLink(
+											setup.links.designs
+										) }
+									>
+										{ __(
+											'See the designs',
+											'text-to-audio'
+										) }
+									</ExternalLink>
+								) }
+							</ProNote>
+						</div>
+					) }
 				</>
 			);
 		}
@@ -853,6 +1282,19 @@ export default function Setup() {
 							</li>
 						</ul>
 					</Card>
+					{ ! isPro && (
+						<div className="atlasvoice-section">
+							<ProNote
+								from="setup_live"
+								onSeePro={ () => go( 'account:plans' ) }
+							>
+								{ __(
+									'Pro counts plays on every post and emails you a listening report.',
+									'text-to-audio'
+								) }
+							</ProNote>
+						</div>
+					) }
 					<div className="atlasvoice-section">
 						<RadioControl
 							label={ __( 'When you finish', 'text-to-audio' ) }

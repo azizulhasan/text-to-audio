@@ -8,12 +8,14 @@
 namespace TTA_Api;
 
 use TTA\AtlasVoice\RestRoutes;
+use TTA\Setup\Atlasmcp;
 use TTA\Setup\Wizard;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The routes tta/v1/setup (read) and tta/v1/setup/finish (end the setup).
+ * The routes tta/v1/setup (read), tta/v1/setup/finish (end the setup) and
+ * tta/v1/setup/atlasmcp (add the free AtlasMCP plugin on the owner's click).
  */
 class Setup_Controller {
 
@@ -53,6 +55,30 @@ class Setup_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			RestRoutes::NAMESPACE_PREFIX,
+			'/setup/atlasmcp',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'label'               => __( 'Add the AtlasMCP plugin', 'text-to-audio' ),
+				'description'         => __( 'Installs the free AtlasMCP plugin from WordPress.org when it is missing and activates it, then returns its state (status: missing, installed or active). Only for a user who may install and activate plugins. Takes no parameters.', 'text-to-audio' ),
+				'callback'            => array( __CLASS__, 'add_atlasmcp' ),
+				'permission_callback' => array( Route_Access::class, 'admin' ),
+				'args'                => array(),
+			)
+		);
+	}
+
+	/**
+	 * Adds AtlasMCP.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function add_atlasmcp() {
+		$state = Atlasmcp::add();
+
+		return is_wp_error( $state ) ? $state : rest_ensure_response( $state );
 	}
 
 	/**
