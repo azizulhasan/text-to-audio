@@ -183,6 +183,7 @@ function ConnectionCard( { account, busy, onRefresh } ) {
 						variant="secondary"
 						isBusy={ busy }
 						disabled={ busy }
+						accessibleWhenDisabled={ !! busy }
 						onClick={ onRefresh }
 						__next40pxDefaultSize
 					>

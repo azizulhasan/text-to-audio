@@ -76,6 +76,7 @@ function CheckRow( { check, onOpen, onCdn, busy, withFix } ) {
 					variant="secondary"
 					size="compact"
 					disabled={ busy }
+					accessibleWhenDisabled={ !! busy }
 					onClick={ onCdn }
 				>
 					{ __( 'I fixed it, check again', 'text-to-audio' ) }
@@ -226,6 +227,7 @@ export default function SiteHealth() {
 							variant="primary"
 							isBusy={ busy }
 							disabled={ busy }
+							accessibleWhenDisabled={ !! busy }
 							onClick={ () => load( true ) }
 							__next40pxDefaultSize
 						>

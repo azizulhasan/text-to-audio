@@ -181,6 +181,7 @@ export default function ContentAreas() {
 							onClick={ openPicker }
 							isBusy={ opening }
 							disabled={ opening }
+							accessibleWhenDisabled={ opening }
 							__next40pxDefaultSize
 						>
 							{ __( 'Pick it on a page', 'text-to-audio' ) }

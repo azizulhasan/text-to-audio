@@ -251,6 +251,7 @@ export default function SiteAdvancedTab() {
 								variant="secondary"
 								isBusy={ clearing }
 								disabled={ clearing }
+								accessibleWhenDisabled={ clearing }
 								onClick={ clearCache }
 								__next40pxDefaultSize
 							>

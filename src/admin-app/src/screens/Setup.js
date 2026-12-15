@@ -895,6 +895,7 @@ export default function Setup() {
 						<Button
 							variant="tertiary"
 							disabled={ busy }
+							accessibleWhenDisabled={ !! busy }
 							onClick={ () => setIndex( index - 1 ) }
 							__next40pxDefaultSize
 						>
@@ -904,6 +905,7 @@ export default function Setup() {
 					<Button
 						variant="primary"
 						disabled={ busy || waiting || !! blocked }
+						accessibleWhenDisabled={ !! busy }
 						isBusy={ busy }
 						onClick={ next }
 						__next40pxDefaultSize

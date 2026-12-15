@@ -79,6 +79,7 @@ function RuleDrawer( { rule, busy, onSave, onRemove, onClose } ) {
 							isDestructive
 							className="atlasvoice-footer-note"
 							disabled={ busy }
+							accessibleWhenDisabled={ !! busy }
 							onClick={ onRemove }
 							__next40pxDefaultSize
 						>
@@ -96,6 +97,7 @@ function RuleDrawer( { rule, busy, onSave, onRemove, onClose } ) {
 					<Button
 						variant="primary"
 						disabled={ ! word || ! say || busy }
+						accessibleWhenDisabled={ !! busy }
 						isBusy={ busy }
 						onClick={ () =>
 							onSave( {

@@ -37,6 +37,7 @@ export default function SaveBar( { dirty, saving, onSave } ) {
 			<Button
 				variant="primary"
 				disabled={ ! dirty || saving }
+				accessibleWhenDisabled={ saving }
 				isBusy={ saving }
 				onClick={ onSave }
 				__next40pxDefaultSize

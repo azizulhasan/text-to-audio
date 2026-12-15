@@ -184,6 +184,7 @@ export function AudioAction( { post, name, busy, onMake, onCancel } ) {
 				size="compact"
 				isBusy={ busy }
 				disabled={ busy }
+				accessibleWhenDisabled={ !! busy }
 				onClick={ () => onCancel( post ) }
 				aria-label={ sprintf(
 					/* translators: %s: a post title. */
@@ -203,6 +204,7 @@ export function AudioAction( { post, name, busy, onMake, onCancel } ) {
 				size="compact"
 				isBusy={ busy }
 				disabled={ busy }
+				accessibleWhenDisabled={ !! busy }
 				onClick={ () => onMake( post ) }
 				aria-label={ sprintf(
 					/* translators: %s: a post title. */
@@ -223,6 +225,7 @@ export function AudioAction( { post, name, busy, onMake, onCancel } ) {
 			size="compact"
 			isBusy={ busy }
 			disabled={ busy }
+			accessibleWhenDisabled={ !! busy }
 			onClick={ () => onMake( post ) }
 			aria-label={
 				again

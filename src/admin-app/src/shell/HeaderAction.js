@@ -26,6 +26,7 @@ function PickOnPage() {
 			size="compact"
 			isBusy={ opening }
 			disabled={ opening }
+			accessibleWhenDisabled={ opening }
 			onClick={ openPicker }
 		>
 			{ __( 'Pick it on a page', 'text-to-audio' ) }

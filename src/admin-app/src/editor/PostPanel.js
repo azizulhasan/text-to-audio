@@ -329,6 +329,7 @@ export default function PostPanel( { boot, refresh = 0 } ) {
 							}
 							isBusy={ busy === 'audio' }
 							disabled={ !! busy }
+							accessibleWhenDisabled={ !! busy }
 							onClick={ () =>
 								act(
 									'audio',

@@ -432,6 +432,7 @@ export function PhoneTest( { summary } ) {
 							variant="secondary"
 							isBusy={ busy }
 							disabled={ busy }
+							accessibleWhenDisabled={ !! busy }
 							onClick={ makeLink }
 						>
 							{ __( 'Show a QR code', 'text-to-audio' ) }

@@ -52,6 +52,7 @@ export default function SiteAdvanced( { bare = false } ) {
 							variant="secondary"
 							isBusy={ busy }
 							disabled={ busy }
+							accessibleWhenDisabled={ !! busy }
 							onClick={ useClassic }
 							__next40pxDefaultSize
 						>

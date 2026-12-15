@@ -268,6 +268,7 @@ function ConnectedCard( { state, busy, onDisconnect } ) {
 						isDestructive
 						isBusy={ busy }
 						disabled={ busy }
+						accessibleWhenDisabled={ !! busy }
 						onClick={ onDisconnect }
 						__next40pxDefaultSize
 					>

@@ -91,6 +91,7 @@ function WhoCanHear( { summary, live, busy, onAsk } ) {
 						}
 						isBusy={ busy }
 						disabled={ busy }
+						accessibleWhenDisabled={ !! busy }
 						onClick={ onAsk }
 						__next40pxDefaultSize
 					>

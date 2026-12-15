@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import { useState } from '@wordpress/element';
 
 import { HelpButton, HelpDrawer } from '../help/HelpDrawer';
 import { setHelpPlace } from '../help/place';
@@ -514,6 +515,31 @@ describe( 'SaveBar', () => {
 		expect( screen.getByText( 'All changes saved' ) ).toBeVisible();
 		expect( screen.getByRole( 'button', { name: 'Save' } ) ).toBeDisabled();
 		expect( context.setDirty ).toHaveBeenLastCalledWith( false );
+	} );
+
+	// A keyboard user who pressed Save must not be dropped to the page body
+	// while it saves (TTS-347, found in the TTS-378 step 1 Chrome check).
+	it( 'keeps the keyboard on Save while it saves', () => {
+		// The screen marks itself as saving when Save is pressed.
+		function Screen() {
+			const [ saving, setSaving ] = useState( false );
+
+			return (
+				<SaveBar
+					dirty={ true }
+					saving={ saving }
+					onSave={ () => setSaving( true ) }
+				/>
+			);
+		}
+		renderWithApp( <Screen /> );
+		const save = screen.getByRole( 'button', { name: 'Save' } );
+		save.focus();
+
+		fireEvent.click( save );
+
+		expect( save ).toHaveFocus();
+		expect( save ).toHaveAttribute( 'aria-disabled', 'true' );
 	} );
 
 	it( 'clears the unsaved state when the screen is left', () => {
