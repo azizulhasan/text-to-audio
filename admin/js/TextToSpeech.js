@@ -92,9 +92,36 @@ export default class TextToSpeech {
         }
     }
 
+    /**
+     * TTS-378: TextToSpeech.SDK has one home. A page can load more than one copy
+     * of this class (TextToSpeech.min.js and player 1's bundle each carry one),
+     * and window.TextToSpeech moves between them and their instances (getData).
+     * Before window.TextToSpeech is pointed at `target`, the SDK object the
+     * current one reaches is put on `target` and its class, as a non-enumerable
+     * property (enumerable: false), unless they already have one. No new global.
+     *
+     * @param {Function|Object} target The class or instance about to be window.TextToSpeech.
+     * @param {Function|Object} [from]  What window.TextToSpeech is now.
+     * @return {Function|Object} target
+     */
+    static shareSdk(target, from = window.TextToSpeech) {
+        const sdk = from && (from.SDK || from.constructor.SDK);
+        if (sdk) {
+            // The instance itself, and its class (a class's own constructor is
+            // Function, which is left alone).
+            for (const holder of [target, target.constructor]) {
+                if (holder !== Function && !holder.SDK) {
+                    Object.defineProperty(holder, 'SDK', { value: sdk, writable: true, configurable: true });
+                }
+            }
+        }
+        return target;
+    }
+
     getData(shouldAsingThis = true) {
         if (shouldAsingThis) {
-            window.TextToSpeech = this
+            // TTS-378: keep TextToSpeech.SDK reachable through this instance.
+            window.TextToSpeech = TextToSpeech.shareSdk(this)
         }
         return this;
     }
@@ -764,11 +791,13 @@ TextToSpeech.BrowserVoiceFallback = BrowserVoiceFallback;
 /**
  * Load text to speech after DOMContentLoaded in free version.
  */
+// TTS-378: shareSdk keeps TextToSpeech.SDK when another copy of this class
+// (another bundle) set window.TextToSpeech first.
 if (window?.ttsObj?.is_atlasvoice_addon_functional) {
-    window.TextToSpeech = TextToSpeech;
+    window.TextToSpeech = TextToSpeech.shareSdk(TextToSpeech);
 } else {
     window.document.addEventListener('DOMContentLoaded', function () {
-        window.TextToSpeech = TextToSpeech;
+        window.TextToSpeech = TextToSpeech.shareSdk(TextToSpeech);
     })
 }
 
