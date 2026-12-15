@@ -60,9 +60,9 @@ class GenerationRouteParityTest extends WP_UnitTestCase {
 				'import_id'    => 900378,
 			)
 		);
-		$post        = get_post( $this->post_id );
-		$clean       = tta_append_delimiter( tta_clean_content( $post->post_title ), \TTA\TTA_Speech::default_delimiter() );
-		$this->title = (string) \TTA\TTA_Helper::tts_file_name( $clean, 'en', '', $this->post_id, $post );
+		$post          = get_post( $this->post_id );
+		$clean         = tta_append_delimiter( tta_clean_content( $post->post_title ), \TTA\TTA_Speech::default_delimiter() );
+		$this->title   = (string) \TTA\TTA_Helper::tts_file_name( $clean, 'en', '', $this->post_id, $post );
 		$this->assertSame( 900378, $this->post_id, 'the fixed post id is taken in the test database' );
 		add_filter( 'pre_http_request', array( $this, 'intercept' ), 10, 3 );
 	}
@@ -179,7 +179,7 @@ class GenerationRouteParityTest extends WP_UnitTestCase {
 		foreach ( array( 1, 2 ) as $n ) {
 			\TTA\Audio\Part_Claim::release( $this->dir(), $this->title . '-' . $n );
 		}
-		$files      = array();
+		$files = array();
 		foreach ( (array) glob( $this->dir() . '*' ) as $file ) {
 			$name           = str_replace( $this->title, '<title>', basename( $file ) );
 			$files[ $name ] = md5( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -235,9 +235,9 @@ class GenerationRouteParityTest extends WP_UnitTestCase {
 
 		$this->player_three();
 		$run['missing_post (admin preview without a post)'] = $this->step( array_merge( $this->batch( 1, $text, false ), array( 'post_id' => 0 ) ) );
-		$run['invalid_title']                                = $this->step( $this->batch( 1, $text, false, array( 'temp_title' => 'other-1' ) ) );
-		$run['missing_parameters (empty text)']              = $this->step( $this->batch( 1, '', false ) );
-		$run['batch_too_long']                               = $this->step( $this->batch( 1, str_repeat( 'a ', 2600 ), false ) );
+		$run['invalid_title']                               = $this->step( $this->batch( 1, $text, false, array( 'temp_title' => 'other-1' ) ) );
+		$run['missing_parameters (empty text)']             = $this->step( $this->batch( 1, '', false ) );
+		$run['batch_too_long']                              = $this->step( $this->batch( 1, str_repeat( 'a ', 2600 ), false ) );
 
 		update_post_meta( $this->post_id, \TTA\Cloud\Jobs::OFF_META, '1' );
 		$run['audio_off_for_post'] = $this->step( $this->batch( 1, $text, false ) );
@@ -250,22 +250,44 @@ class GenerationRouteParityTest extends WP_UnitTestCase {
 		$run['locked (another visitor)'] = $this->step( $this->batch( 1, $text, false ) );
 		Lock::release( $this->post_id );
 
-		$this->answers[]       = array( 402, wp_json_encode( array( 'error' => array( 'code' => 'quota_exceeded', 'message' => 'Allowance used.' ) ) ), 'application/json' );
-		$run['service error']  = $this->step( $this->batch( 1, $text, false ) );
+		$this->answers[]      = array(
+			402,
+			wp_json_encode(
+				array(
+					'error' => array(
+						'code'    => 'quota_exceeded',
+						'message' => 'Allowance used.',
+					),
+				)
+			),
+			'application/json',
+		);
+		$run['service error'] = $this->step( $this->batch( 1, $text, false ) );
 
-		$this->answers[]          = array( 422, wp_json_encode( array( 'error' => array( 'code' => 'nothing_to_speak', 'message' => 'Nothing to speak.' ) ) ), 'application/json' );
-		$run['batch_skipped']     = $this->step( $this->batch( 1, '{}', false ) );
+		$this->answers[]      = array(
+			422,
+			wp_json_encode(
+				array(
+					'error' => array(
+						'code'    => 'nothing_to_speak',
+						'message' => 'Nothing to speak.',
+					),
+				)
+			),
+			'application/json',
+		);
+		$run['batch_skipped'] = $this->step( $this->batch( 1, '{}', false ) );
 		// A new run starts clean: the skipped run's marker and lock are gone.
 		foreach ( (array) glob( $this->dir() . '*' ) as $file ) {
 			wp_delete_file( $file );
 		}
 		Lock::release( $this->post_id );
 
-		$this->answers[]       = $audio( 1 );
-		$run['batch_stored']   = $this->step( $this->batch( 1, $text, false ) );
-		$this->answers[]       = $audio( 2 );
-		$run['completed']      = $this->step( $this->batch( 2, 'It turns all day.', true ) );
-		$run['already made']   = $this->step( $this->batch( 1, $text, false ) );
+		$this->answers[]     = $audio( 1 );
+		$run['batch_stored'] = $this->step( $this->batch( 1, $text, false ) );
+		$this->answers[]     = $audio( 2 );
+		$run['completed']    = $this->step( $this->batch( 2, 'It turns all day.', true ) );
+		$run['already made'] = $this->step( $this->batch( 1, $text, false ) );
 
 		Parity_Golden::assert_matches( $this, 'generation-route.json', $run );
 	}
