@@ -227,7 +227,7 @@ describe( 'Setup', () => {
 		renderWithApp( <Setup />, { hash: '#/setup' } );
 
 		await stepTitle( 'Here is your newest post, read aloud' );
-		expect( screen.getByText( 'Step 1 of 6' ) ).toBeInTheDocument();
+		expect( screen.getByText( 'Step 1 of 7' ) ).toBeInTheDocument();
 
 		const steps = screen.getByRole( 'navigation', {
 			name: 'Setup steps',
@@ -243,6 +243,7 @@ describe( 'Setup', () => {
 			'4Hear the difference',
 			'5Look',
 			'6Check and go live',
+			'7Done',
 		] );
 		expect(
 			within( steps ).getByRole( 'button', { name: /Hear it/ } )
@@ -583,11 +584,12 @@ describe( 'Setup', () => {
 		expect( context.setSetupFinished ).toHaveBeenCalledWith( true );
 	} );
 
-	// TTS-347 gap 10: the finished setup shows what Pro adds, on a Free site.
-	it( 'offers to see what Pro adds once setup is done', async () => {
+	// TTS-347 gap 10: the finished setup shows what Pro adds, on a Free site:
+	// the mockup's "Hear the live demo" tile (every Pro voice and player).
+	it( 'shows what Pro adds once setup is done, only without Pro', async () => {
 		fakeSite();
 		fakeVoice();
-		const { context } = renderWithApp( <Setup />, {
+		renderWithApp( <Setup />, {
 			hash: '#/setup',
 			setSetupFinished: jest.fn(),
 		} );
@@ -597,13 +599,98 @@ describe( 'Setup', () => {
 		);
 		await stepTitle( 'You are set up, still in staging' );
 
+		expect(
+			screen.getByRole( 'link', {
+				name: /Hear the live demo.*Every Pro voice and player/,
+			} )
+		).toHaveAttribute( 'target', '_blank' );
+		cleanup();
+
+		fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, {
+			...PRO,
+			hash: '#/setup',
+			setSetupFinished: jest.fn(),
+		} );
+		await goTo( 'Check it, then go live', { pro: true } );
 		fireEvent.click(
-			screen.getByRole( 'button', { name: 'See what Pro adds' } )
+			screen.getByRole( 'button', { name: 'Finish setup' } )
 		);
-		expect( context.go ).toHaveBeenCalledWith( 'account:plans' );
-		expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe(
-			'setup_done'
+		await stepTitle( 'You are set up, still in staging' );
+		expect(
+			screen.queryByRole( 'link', { name: /Hear the live demo/ } )
+		).not.toBeInTheDocument();
+	} );
+
+	// The mockup: Done is the last step of the rail, with a summary of the setup.
+	it( 'shows Done as the last step, with what the setup chose', async () => {
+		fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, {
+			hash: '#/setup',
+			setSetupFinished: jest.fn(),
+		} );
+		await goTo( 'Check it, then go live' );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Finish setup' } )
 		);
+		await stepTitle( 'You are set up, still in staging' );
+
+		expect( screen.getByText( 'Step 7 of 7' ) ).toBeInTheDocument();
+		const steps = screen.getByRole( 'navigation', {
+			name: 'Setup steps',
+		} );
+		expect(
+			within( steps ).getByRole( 'button', { name: /Done/ } )
+		).toHaveAttribute( 'aria-current', 'step' );
+		expect(
+			within( steps ).getByRole( 'button', { name: /Check and go live/ } )
+				.textContent
+		).toBe( '✓Check and go live' );
+
+		const facts = Object.fromEntries(
+			[ ...document.querySelectorAll( '.atlasvoice-fact' ) ].map(
+				( row ) => [
+					row.querySelector( 'dt' ).textContent,
+					row.querySelector( 'dd' ).textContent,
+				]
+			)
+		);
+		expect( facts.Where ).toBe( 'Posts' );
+		expect( facts.Voice ).toBe( SITE.setup.voice );
+		expect( facts.Style ).toBeTruthy();
+		expect( facts[ 'Counting plays' ] ).toBe( 'Off' );
+
+		expect(
+			screen.getByRole( 'link', { name: /Leave a review/ } )
+		).toHaveAttribute(
+			'href',
+			'https://wordpress.org/support/plugin/text-to-audio/reviews/#new-post'
+		);
+		expect(
+			screen.getByRole( 'link', {
+				name: /See the player on your site/,
+			} )
+		).toHaveAttribute( 'href', SITE.setup.sample.url );
+	} );
+
+	it( 'goes back from Done to the last step', async () => {
+		fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, {
+			hash: '#/setup',
+			setSetupFinished: jest.fn(),
+		} );
+		await goTo( 'Check it, then go live' );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Finish setup' } )
+		);
+		await stepTitle( 'You are set up, still in staging' );
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'Back' } ) );
+		await stepTitle( 'Check it, then go live' );
+		expect( screen.getByText( 'Step 6 of 7' ) ).toBeInTheDocument();
 	} );
 
 	it( 'goes live and turns counting on when that is chosen', async () => {
@@ -748,6 +835,7 @@ describe( 'Setup', () => {
 			'compare',
 			'look',
 			'live',
+			'done',
 		] );
 	} );
 
@@ -940,7 +1028,7 @@ describe( 'Setup', () => {
 
 			expect(
 				screen.getByRole( 'checkbox', {
-					name: /Also install AtlasMCP/,
+					name: /^Install AtlasMCP/,
 				} )
 			).toBeChecked();
 			expect(
@@ -966,7 +1054,7 @@ describe( 'Setup', () => {
 
 			fireEvent.click(
 				screen.getByRole( 'checkbox', {
-					name: /Also install AtlasMCP/,
+					name: /^Install AtlasMCP/,
 				} )
 			);
 			expect(
@@ -1007,9 +1095,14 @@ describe( 'Setup', () => {
 
 			expect(
 				screen.getByRole( 'checkbox', {
-					name: /Also activate AtlasMCP/,
+					name: /^Activate AtlasMCP/,
 				} )
 			).toBeChecked();
+			expect(
+				screen.getByRole( 'button', {
+					name: 'Activate and go to Home',
+				} )
+			).toBeInTheDocument();
 		} );
 
 		it( 'offers nothing to a user who may not add plugins, or when it is active', async () => {
@@ -1033,7 +1126,7 @@ describe( 'Setup', () => {
 			).toHaveAttribute( 'href', SITE.setup.links.demo );
 			fireEvent.click(
 				screen.getByRole( 'button', {
-					name: 'Explore all AtlasAiDev plugins',
+					name: /^Explore all AtlasAiDev plugins/,
 				} )
 			);
 			expect( context.go ).toHaveBeenCalledWith( 'help:more' );

@@ -15,8 +15,10 @@ import {
 	media,
 	menu,
 	page,
+	plugins,
 	postContent,
 	receipt,
+	seen,
 	shield,
 	styles,
 } from '@wordpress/icons';
@@ -34,8 +36,10 @@ export const ICONS = {
 	media,
 	menu,
 	page,
+	plugins,
 	postContent,
 	receipt,
+	seen,
 	shield,
 	styles,
 };

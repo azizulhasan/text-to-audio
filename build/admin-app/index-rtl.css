@@ -952,6 +952,34 @@ body.atlasvoice-app-page #atlasvoice-app {
 	color: var(--atlasvoice-text);
 }
 
+.atlasvoice-root .atlasvoice-help-link.is-tile {
+	align-items: flex-start;
+	font: inherit;
+	cursor: pointer;
+}
+
+.atlasvoice-root .atlasvoice-tile-icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--atlasvoice-radius);
+	background: var(--atlasvoice-brand-weak);
+	color: var(--atlasvoice-brand-ink);
+}
+
+.atlasvoice-root .atlasvoice-setup-offer {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.atlasvoice-root .atlasvoice-setup-offer > div {
+	flex: 1;
+	min-width: 0;
+}
+
 .atlasvoice-root .atlasvoice-help-link:hover {
 	border-color: var(--atlasvoice-accent);
 	background: var(--atlasvoice-brand-weak);

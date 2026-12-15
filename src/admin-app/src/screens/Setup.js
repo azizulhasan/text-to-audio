@@ -78,6 +78,7 @@ export function stepNames() {
 		compare: __( 'Hear the difference', 'text-to-audio' ),
 		look: __( 'Look', 'text-to-audio' ),
 		live: __( 'Check and go live', 'text-to-audio' ),
+		done: __( 'Done', 'text-to-audio' ),
 	};
 	const all = applyFilters( 'atlasvoice.setupStepNames', { ...names } );
 
@@ -511,41 +512,167 @@ function Compare( { setup, onPlans } ) {
  */
 function AtlasmcpOffer( { state, checked, onChange } ) {
 	const wporg = safeWebLink( state.wporg_url );
+	const installed = state.status === 'installed';
 
 	return (
 		<Card className="atlasvoice-setup-atlasmcp">
 			<CardBody>
-				<p className="atlasvoice-weak">
-					{ __( 'Free plugin · AtlasMCP', 'text-to-audio' ) }
-				</p>
-				<CheckboxControl
-					__nextHasNoMarginBottom
-					label={
-						state.status === 'installed'
-							? __(
-									'Also activate AtlasMCP: run your site from Claude, ChatGPT and more',
+				<div className="atlasvoice-setup-offer">
+					<span className="atlasvoice-tile-icon" aria-hidden="true">
+						<AppIcon name="plugins" />
+					</span>
+					<div>
+						<p className="atlasvoice-weak">
+							{ __( 'Free plugin · AtlasMCP', 'text-to-audio' ) }
+						</p>
+						<CheckboxControl
+							__nextHasNoMarginBottom
+							label={
+								installed
+									? __(
+											'Activate AtlasMCP: run your site from Claude, ChatGPT and more',
+											'text-to-audio'
+									  )
+									: __(
+											'Install AtlasMCP: run your site from Claude, ChatGPT and more',
+											'text-to-audio'
+									  )
+							}
+							help={
+								installed
+									? __(
+											'Posts, WooCommerce, media and SEO, by chat. It is already on your site and is activated when you press “Activate and go to Home”. Untick to skip it.',
+											'text-to-audio'
+									  )
+									: __(
+											'Posts, WooCommerce, media and SEO, by chat. Free, from WordPress.org, installed and activated when you press “Install and go to Home”. Untick to skip it.',
+											'text-to-audio'
+									  )
+							}
+							checked={ checked }
+							onChange={ onChange }
+						/>
+						{ wporg && (
+							<ExternalLink href={ wporg }>
+								{ __(
+									'Learn more on WordPress.org',
 									'text-to-audio'
-							  )
-							: __(
-									'Also install AtlasMCP: run your site from Claude, ChatGPT and more',
-									'text-to-audio'
-							  )
-					}
-					help={ __(
-						'Posts, WooCommerce, media and SEO, by chat. Free, from WordPress.org. Untick to skip it.',
-						'text-to-audio'
-					) }
-					checked={ checked }
-					onChange={ onChange }
-				/>
-				{ wporg && (
-					<ExternalLink href={ wporg }>
-						{ __( 'Learn more on WordPress.org', 'text-to-audio' ) }
-					</ExternalLink>
-				) }
+								) }
+							</ExternalLink>
+						) }
+					</div>
+				</div>
 			</CardBody>
 		</Card>
 	);
+}
+
+/**
+ * A link on the last step: an icon, a bold line and a short line under it.
+ * With href it opens in a new tab; with onClick it moves inside the app.
+ *
+ * @param {Object}   props
+ * @param {string}   props.icon    Key of the shell icons.
+ * @param {string}   props.title   The bold line.
+ * @param {string}   props.text    The line under it.
+ * @param {string}   props.href    Address to open in a new tab.
+ * @param {Function} props.onClick What a click does instead.
+ * @return {*} The tile.
+ */
+function LinkTile( { icon, title, text, href, onClick } ) {
+	const inside = (
+		<>
+			<span className="atlasvoice-tile-icon" aria-hidden="true">
+				<AppIcon name={ icon } />
+			</span>
+			<span>
+				<b>{ title }</b>
+				<small>{ text }</small>
+			</span>
+		</>
+	);
+
+	if ( href ) {
+		return (
+			<a
+				className="atlasvoice-help-link is-tile"
+				href={ href }
+				target="_blank"
+				rel="noreferrer"
+			>
+				{ inside }
+				<span className="screen-reader-text">
+					{ __( '(opens in a new tab)', 'text-to-audio' ) }
+				</span>
+			</a>
+		);
+	}
+
+	return (
+		<button
+			type="button"
+			className="atlasvoice-help-link is-tile"
+			onClick={ onClick }
+		>
+			{ inside }
+		</button>
+	);
+}
+
+// Where a site owner leaves a review of the free plugin on WordPress.org.
+const REVIEW_URL =
+	'https://wordpress.org/support/plugin/text-to-audio/reviews/#new-post';
+
+/**
+ * What the setup chose, for the summary on the last step. A step whose
+ * settings were not read leaves its row out.
+ *
+ * @param {Object} setup The setup state from the site.
+ * @param {Object} parts What each step loaded: { saved }.
+ * @return {Array} [ label, value ] rows.
+ */
+function doneFacts( setup, parts ) {
+	const saved = ( id ) => ( parts[ id ] && parts[ id ].saved ) || null;
+	const where = saved( 'where' );
+	const look = saved( 'look' );
+	const tracking = saved( 'live' );
+	const rows = [];
+
+	if ( where && where.choices ) {
+		rows.push( [
+			__( 'Where', 'text-to-audio' ),
+			where.choices.post_types
+				.filter( ( type ) => where.post_types.includes( type.id ) )
+				.map( ( type ) => type.name )
+				.join( ', ' ),
+		] );
+	}
+	rows.push( [ __( 'Voice', 'text-to-audio' ), setup.voice || '' ] );
+	if ( look ) {
+		const preset = stylePresets().find(
+			( one ) => one.id === presetOf( look )
+		);
+		const shapes = {
+			square: __( 'Square', 'text-to-audio' ),
+			rounded: __( 'Rounded', 'text-to-audio' ),
+			pill: __( 'Pill', 'text-to-audio' ),
+		};
+		const shape = shapes[ shapeOf( Number( look.radius ) ) ] || '';
+		rows.push( [
+			__( 'Style', 'text-to-audio' ),
+			preset ? preset.name + ', ' + shape : shape,
+		] );
+	}
+	if ( tracking ) {
+		rows.push( [
+			__( 'Counting plays', 'text-to-audio' ),
+			tracking.count_plays
+				? __( 'On', 'text-to-audio' )
+				: __( 'Off', 'text-to-audio' ),
+		] );
+	}
+
+	return rows;
 }
 
 /**
@@ -809,178 +936,51 @@ export default function Setup() {
 		go( 'account:plans' );
 	};
 
-	if ( done ) {
-		const live = setup.mode === MODE_LIVE;
-		const atlasmcp = setup.atlasmcp || {};
-		const offerAtlasmcp =
-			!! atlasmcp.can_add && atlasmcp.status !== 'active';
-		const adding = offerAtlasmcp && addAtlasmcp;
-		const demo = safeWebLink( setup.links && setup.links.demo );
+	// The last page, Done, after the setup is finished.
+	const live = setup.mode === MODE_LIVE;
+	const atlasmcp = setup.atlasmcp || {};
+	const offerAtlasmcp = !! atlasmcp.can_add && atlasmcp.status !== 'active';
+	const adding = offerAtlasmcp && addAtlasmcp;
+	const demo = safeWebLink( setup.links && setup.links.demo );
 
-		const goHome = async () => {
-			if ( adding ) {
-				setLeaving( true );
-				try {
-					await request( boot, ROUTE + '/atlasmcp', {
-						method: 'POST',
-					} );
-					notify(
-						__(
-							'AtlasMCP is installed and active.',
-							'text-to-audio'
-						)
-					);
-				} catch ( error ) {
-					setLeaving( false );
-					notify(
-						sprintf(
-							/* translators: %s: error message from the site. */
-							__(
-								'AtlasMCP was not added: %s Untick it to go on without it.',
-								'text-to-audio'
-							),
-							error.message
-						),
-						'error'
-					);
-
-					return;
-				}
-				setLeaving( false );
-			}
-			go( 'overview' );
-		};
-
-		return (
-			<Pane canvas>
-				<Scroll width={ 720 }>
-					<div className="atlasvoice-stephead">
-						<h2 tabIndex={ -1 } ref={ heading }>
-							{ live
-								? __( 'You are live', 'text-to-audio' )
-								: __(
-										'You are set up, still in staging',
-										'text-to-audio'
-								  ) }
-						</h2>
-						<p className="atlasvoice-weak">
-							{ live
-								? __(
-										'Visitors can hear your posts now.',
-										'text-to-audio'
-								  )
-								: __(
-										'Only administrators get the player until you go live. The switch is in the bar at the bottom.',
-										'text-to-audio'
-								  ) }
-						</p>
-					</div>
-					<Card>
-						<CardBody>
-							<Facts
-								rows={ [
-									[
-										__( 'Voice', 'text-to-audio' ),
-										setup.voice,
-									],
-									[
-										__( 'Visitors', 'text-to-audio' ),
-										live
-											? __(
-													'Get the player',
-													'text-to-audio'
-											  )
-											: __(
-													'Do not get the player yet',
-													'text-to-audio'
-											  ),
-									],
-								] }
-							/>
-							<div className="atlasvoice-actions">
-								<Button
-									variant="primary"
-									onClick={ goHome }
-									isBusy={ leaving }
-									disabled={ leaving }
-									accessibleWhenDisabled
-									__next40pxDefaultSize
-								>
-									{ adding
-										? __(
-												'Install and go to Home',
-												'text-to-audio'
-										  )
-										: __( 'Go to Home', 'text-to-audio' ) }
-								</Button>
-								{ setup.sample && (
-									<Button
-										variant="secondary"
-										href={ setup.sample.url }
-										target="_blank"
-										rel="noreferrer"
-										icon={ <AppIcon name="external" /> }
-										__next40pxDefaultSize
-									>
-										{ __(
-											'See the player on your site',
-											'text-to-audio'
-										) }
-									</Button>
-								) }
-								{ ! isPro && demo && (
-									<Button
-										variant="secondary"
-										href={ demo }
-										target="_blank"
-										rel="noreferrer"
-										icon={ <AppIcon name="external" /> }
-										__next40pxDefaultSize
-									>
-										{ __(
-											'Hear the live demo',
-											'text-to-audio'
-										) }
-									</Button>
-								) }
-								{ ! isPro && (
-									<Button
-										variant="link"
-										onClick={ () =>
-											seePlans( 'setup_done' )
-										}
-									>
-										{ __(
-											'See what Pro adds',
-											'text-to-audio'
-										) }
-									</Button>
-								) }
-								<Button
-									variant="link"
-									onClick={ () => go( 'help:more' ) }
-								>
-									{ __(
-										'Explore all AtlasAiDev plugins',
-										'text-to-audio'
-									) }
-								</Button>
-							</div>
-						</CardBody>
-					</Card>
-					{ offerAtlasmcp && (
-						<div className="atlasvoice-section">
-							<AtlasmcpOffer
-								state={ atlasmcp }
-								checked={ addAtlasmcp }
-								onChange={ setAddAtlasmcp }
-							/>
-						</div>
-					) }
-				</Scroll>
-			</Pane>
-		);
+	let homeLabel = __( 'Go to Home', 'text-to-audio' );
+	if ( adding ) {
+		homeLabel =
+			atlasmcp.status === 'installed'
+				? __( 'Activate and go to Home', 'text-to-audio' )
+				: __( 'Install and go to Home', 'text-to-audio' );
 	}
+
+	const goHome = async () => {
+		if ( adding ) {
+			setLeaving( true );
+			try {
+				await request( boot, ROUTE + '/atlasmcp', {
+					method: 'POST',
+				} );
+				notify(
+					__( 'AtlasMCP is installed and active.', 'text-to-audio' )
+				);
+			} catch ( error ) {
+				setLeaving( false );
+				notify(
+					sprintf(
+						/* translators: %s: error message from the site. */
+						__(
+							'AtlasMCP was not added: %s Untick it to go on without it.',
+							'text-to-audio'
+						),
+						error.message
+					),
+					'error'
+				);
+
+				return;
+			}
+			setLeaving( false );
+		}
+		go( 'overview' );
+	};
 
 	let title = names[ step ] || '';
 	let description = '';
@@ -995,7 +995,7 @@ export default function Setup() {
 		/>
 	);
 
-	if ( part && part.failed ) {
+	if ( ! done && part && part.failed ) {
 		body = (
 			<Notice status="error" isDismissible={ false }>
 				{ sprintf(
@@ -1010,7 +1010,85 @@ export default function Setup() {
 		);
 	}
 
-	if ( step === 'hear' ) {
+	if ( done ) {
+		title = live
+			? __( 'You are live', 'text-to-audio' )
+			: __( 'You are set up, still in staging', 'text-to-audio' );
+		description = live
+			? __( 'Visitors can hear your posts now.', 'text-to-audio' )
+			: __(
+					'Only administrators get the player until you go live. The switch is in the bar at the bottom.',
+					'text-to-audio'
+			  );
+		body = (
+			<>
+				<Card>
+					<CardBody>
+						<Facts rows={ doneFacts( setup, parts ) } />
+					</CardBody>
+				</Card>
+				<div className="atlasvoice-section atlasvoice-grid is-2">
+					{ setup.sample && (
+						<LinkTile
+							href={ setup.sample.url }
+							icon="seen"
+							title={ __(
+								'See the player on your site',
+								'text-to-audio'
+							) }
+							text={ __(
+								'Opens your newest post in a new tab',
+								'text-to-audio'
+							) }
+						/>
+					) }
+					{ ! isPro && demo && (
+						<LinkTile
+							href={ demo }
+							icon="audio"
+							title={ __(
+								'Hear the live demo',
+								'text-to-audio'
+							) }
+							text={ __(
+								'Every Pro voice and player, on our site',
+								'text-to-audio'
+							) }
+						/>
+					) }
+					<LinkTile
+						onClick={ () => go( 'help:more' ) }
+						icon="plugins"
+						title={ __(
+							'Explore all AtlasAiDev plugins',
+							'text-to-audio'
+						) }
+						text={ __( 'Free on WordPress.org', 'text-to-audio' ) }
+					/>
+				</div>
+				{ offerAtlasmcp && (
+					<div className="atlasvoice-section">
+						<AtlasmcpOffer
+							state={ atlasmcp }
+							checked={ addAtlasmcp }
+							onChange={ setAddAtlasmcp }
+						/>
+					</div>
+				) }
+				<div className="atlasvoice-section">
+					<Notice status="info" isDismissible={ false }>
+						{ __(
+							'Enjoying AtlasVoice? A quick review helps other site owners find it.',
+							'text-to-audio'
+						) }{ ' ' }
+						<ExternalLink href={ REVIEW_URL }>
+							{ __( 'Leave a review', 'text-to-audio' ) }
+						</ExternalLink>
+					</Notice>
+				</div>
+			</>
+		);
+	} else if ( step === 'hear' ) {
 		title = __( 'Here is your newest post, read aloud', 'text-to-audio' );
 		description = __(
 			'Press play to hear how a post sounds.',
@@ -1324,6 +1402,9 @@ export default function Setup() {
 	}
 
 	const last = index === steps.length - 1;
+	// The rail ends with Done, the page shown after the setup is finished.
+	const rail = [ ...steps, 'done' ];
+	const at = done ? steps.length : index;
 
 	return (
 		<Pane
@@ -1333,29 +1414,45 @@ export default function Setup() {
 					<span className="atlasvoice-footer-note" role="status">
 						{ blocked }
 					</span>
-					{ index > 0 && (
+					{ at > 0 && (
 						<Button
 							variant="tertiary"
-							disabled={ busy }
-							accessibleWhenDisabled={ !! busy }
-							onClick={ () => setIndex( index - 1 ) }
+							disabled={ busy || leaving }
+							accessibleWhenDisabled={ busy || leaving }
+							onClick={ () =>
+								done ? setDone( false ) : setIndex( index - 1 )
+							}
 							__next40pxDefaultSize
 						>
 							{ __( 'Back', 'text-to-audio' ) }
 						</Button>
 					) }
-					<Button
-						variant="primary"
-						disabled={ busy || waiting || !! blocked }
-						accessibleWhenDisabled={ !! busy }
-						isBusy={ busy }
-						onClick={ next }
-						__next40pxDefaultSize
-					>
-						{ last
-							? __( 'Finish setup', 'text-to-audio' )
-							: __( 'Continue', 'text-to-audio' ) }
-					</Button>
+					{ done && (
+						<Button
+							variant="primary"
+							onClick={ goHome }
+							isBusy={ leaving }
+							disabled={ leaving }
+							accessibleWhenDisabled
+							__next40pxDefaultSize
+						>
+							{ homeLabel }
+						</Button>
+					) }
+					{ ! done && (
+						<Button
+							variant="primary"
+							disabled={ busy || waiting || !! blocked }
+							accessibleWhenDisabled={ !! busy }
+							isBusy={ busy }
+							onClick={ next }
+							__next40pxDefaultSize
+						>
+							{ last
+								? __( 'Finish setup', 'text-to-audio' )
+								: __( 'Continue', 'text-to-audio' ) }
+						</Button>
+					) }
 				</div>
 			}
 		>
@@ -1366,33 +1463,37 @@ export default function Setup() {
 						aria-label={ __( 'Setup steps', 'text-to-audio' ) }
 					>
 						<ol>
-							{ steps.map( ( id, position ) => (
+							{ rail.map( ( id, position ) => (
 								<li key={ id }>
 									<button
 										type="button"
 										className={
 											'atlasvoice-setup-step' +
-											( position === index
+											( position === at
 												? ' is-current'
 												: '' ) +
-											( position < index
-												? ' is-done'
-												: '' )
+											( position < at ? ' is-done' : '' )
 										}
 										aria-current={
-											position === index
-												? 'step'
-												: undefined
+											position === at ? 'step' : undefined
 										}
 										// Forward only with Continue, so a step is never skipped unsaved.
-										disabled={ busy || position > index }
-										onClick={ () => setIndex( position ) }
+										disabled={
+											busy ||
+											leaving ||
+											position > at ||
+											position === steps.length
+										}
+										onClick={ () => {
+											setDone( false );
+											setIndex( position );
+										} }
 									>
 										<span
 											className="atlasvoice-setup-number"
 											aria-hidden="true"
 										>
-											{ position < index
+											{ position < at
 												? '✓'
 												: position + 1 }
 										</span>
@@ -1409,13 +1510,13 @@ export default function Setup() {
 							ref={ heading }
 						>
 							<StepHead
-								number={ index + 1 }
-								of={ steps.length }
+								number={ at + 1 }
+								of={ rail.length }
 								title={ title }
 								description={ description }
 							/>
 						</div>
-						{ waiting ? (
+						{ waiting && ! done ? (
 							<div className="atlasvoice-loading" role="status">
 								<Spinner />
 								{ __( 'Loading…', 'text-to-audio' ) }
