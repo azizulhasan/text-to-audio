@@ -57,7 +57,7 @@ export function findTopics( list, query ) {
  * @return {*} Help › Documentation.
  */
 export default function HelpDocs() {
-	const { boot, isPro } = useApp();
+	const { boot, isPro, go } = useApp();
 	const [ query, setQuery ] = useState( '' );
 	const [ chosen, setChosen ] = useState( '' );
 	const all = useMemo(
@@ -253,6 +253,22 @@ export default function HelpDocs() {
 												>
 													{ __(
 														'Read the guide',
+														'text-to-audio'
+													) }
+												</Button>
+											) }
+											{ /* The setup leaves the side menu once it is finished; this
+											   is the way back to it. */ }
+											{ topic.key === 'setup' && (
+												<Button
+													variant="secondary"
+													onClick={ () =>
+														go( 'setup' )
+													}
+													__next40pxDefaultSize
+												>
+													{ __(
+														'Open the setup',
 														'text-to-audio'
 													) }
 												</Button>

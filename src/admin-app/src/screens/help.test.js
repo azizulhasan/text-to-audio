@@ -36,6 +36,16 @@ const TOPICS = {
 	},
 };
 
+/** The setup guide, given only to the test that needs it. */
+const SETUP_TOPIC = {
+	title: 'Set up AtlasVoice',
+	steps: [ 'Follow the steps.', 'Click Continue.', 'Go live.' ],
+	docUrl: 'https://atlasaidev.com/docs/atlasvoice/setup/',
+	videoUrl: '',
+	videoLength: '3:00',
+	pro: false,
+};
+
 const docs = ( overrides = {} ) =>
 	renderWithApp( <HelpDocs />, {
 		hash: '#/help/docs',
@@ -83,6 +93,26 @@ describe( 'Help › Documentation', () => {
 		} );
 		expect( video ).toHaveAttribute( 'target', '_blank' );
 		expect( video ).toHaveAttribute( 'rel', 'noreferrer' );
+	} );
+
+	it( 'opens the setup from its guide, even after the setup is finished', () => {
+		const { context } = docs( {
+			setupFinished: true,
+			boot: { helpTopics: { ...TOPICS, setup: SETUP_TOPIC } },
+		} );
+
+		expect(
+			screen.queryByRole( 'button', { name: 'Open the setup' } )
+		).not.toBeInTheDocument();
+
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Set up AtlasVoice' } )
+		);
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Open the setup' } )
+		);
+
+		expect( context.go ).toHaveBeenCalledWith( 'setup' );
 	} );
 
 	it( 'shows no video link for a guide without a video', () => {
