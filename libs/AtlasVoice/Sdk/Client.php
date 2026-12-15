@@ -30,7 +30,7 @@ use AtlasVoice\Sdk\Contracts\Logger;
  */
 final class Client {
 
-	const VERSION = '0.4.0';
+	const VERSION = '0.5.0';
 
 	/**
 	 * The longest a single call may wait, whatever a caller asks for. One

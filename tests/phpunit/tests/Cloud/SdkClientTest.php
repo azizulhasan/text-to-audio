@@ -668,7 +668,7 @@ class SdkClientTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_sdk_says_its_version_with_the_voices_call_in_it() {
-		$this->assertSame( '0.4.0', Client::VERSION );
+		$this->assertSame( '0.5.0', Client::VERSION );
 		$this->assertTrue( method_exists( Client::class, 'voices' ) );
 	}
 }
