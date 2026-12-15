@@ -38,16 +38,20 @@ final class Provider_Registry {
 	 *
 	 * @return $this
 	 *
-	 * @throws \InvalidArgumentException When the id is malformed or already taken.
+	 * @throws Invalid_Provider_Id When the id is malformed or already taken (an \InvalidArgumentException).
 	 */
 	public function register( Speech_Provider $provider ) {
 		$id = $provider->id();
 
+		// Built first, thrown alone: the message stays fixed text (see Invalid_Provider_Id).
+		$refused = null;
 		if ( ! self::is_valid_id( $id ) ) {
-			throw new \InvalidArgumentException( sprintf( 'A speech provider id must match %s; "%s" does not.', self::ID_PATTERN, $id ) );
+			$refused = new Invalid_Provider_Id( $id, Invalid_Provider_Id::MALFORMED );
+		} elseif ( isset( $this->providers[ $id ] ) ) {
+			$refused = new Invalid_Provider_Id( $id, Invalid_Provider_Id::TAKEN );
 		}
-		if ( isset( $this->providers[ $id ] ) ) {
-			throw new \InvalidArgumentException( sprintf( 'A speech provider with the id "%s" is already registered.', $id ) );
+		if ( $refused ) {
+			throw $refused;
 		}
 
 		$this->providers[ $id ] = $provider;
@@ -73,13 +77,13 @@ final class Provider_Registry {
 	 *
 	 * @return Speech_Provider
 	 *
-	 * @throws \OutOfBoundsException When no provider has this id.
+	 * @throws Unknown_Provider_Id When no provider has this id (an \OutOfBoundsException).
 	 */
 	public function get( $id ) {
 		$id = (string) $id;
 		if ( ! isset( $this->providers[ $id ] ) ) {
-			$known = $this->providers ? implode( ', ', array_keys( $this->providers ) ) : 'none';
-			throw new \OutOfBoundsException( sprintf( 'No speech provider with the id "%s" is registered (registered: %s).', $id, $known ) );
+			$unknown = new Unknown_Provider_Id( $id, array_keys( $this->providers ) );
+			throw $unknown;
 		}
 
 		return $this->providers[ $id ];
