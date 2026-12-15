@@ -181,4 +181,41 @@ class Parity_Golden {
 		sort( $routes );
 		return $routes;
 	}
+
+	/**
+	 * HTML as WordPress core renders it, in one form for every core version.
+	 *
+	 * Core versions differ in markup the plugin does not make: newer core adds
+	 * class "wp-block-paragraph" and rewrites tags through the HTML API
+	 * (attribute order, void tags without "/"). A parity golden must not fail on
+	 * the WordPress version, so each tag's attributes are sorted, void tags lose
+	 * the slash, and that core-only class is dropped. Text, tags and attribute
+	 * values are kept, so a change made by the plugin still shows.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function core_markup( $html ) {
+		return preg_replace_callback(
+			'/<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s=<>\/"]+(?:\s*=\s*"[^"]*")?)*)\s*\/?>/',
+			static function ( $tag ) {
+				preg_match_all( '/([^\s=<>\/"]+)(?:\s*=\s*"([^"]*)")?/', $tag[2], $found, PREG_SET_ORDER );
+				$attributes = array();
+				foreach ( $found as $one ) {
+					$value = isset( $one[2] ) ? $one[2] : null;
+					if ( 'class' === strtolower( $one[1] ) && null !== $value ) {
+						$value = trim( preg_replace( '/(^|\s)wp-block-paragraph(?=\s|$)/', ' ', $value ) );
+						$value = preg_replace( '/\s+/', ' ', $value );
+						if ( '' === $value ) {
+							continue;
+						}
+					}
+					$attributes[ strtolower( $one[1] ) ] = null === $value ? strtolower( $one[1] ) : strtolower( $one[1] ) . '="' . $value . '"';
+				}
+				ksort( $attributes );
+				return '<' . $tag[1] . ( $attributes ? ' ' . implode( ' ', $attributes ) : '' ) . '>';
+			},
+			$html
+		);
+	}
 }

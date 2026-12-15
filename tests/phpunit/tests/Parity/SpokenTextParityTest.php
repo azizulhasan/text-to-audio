@@ -8,7 +8,8 @@
  * page-builder sample, over 5,000 characters, emoji, Bengali) this records:
  *
  * - `content`: the_content after the plugin's speech hooks (excluded tags out,
- *   sentence delimiters in): the HTML the browser extractor reads;
+ *   sentence delimiters in): the HTML the browser extractor reads, in one
+ *   form for every WordPress version (Parity_Golden::core_markup());
  * - `clean`: tta_clean_content() of that HTML, the server's plain text;
  * - `job_text`: TTA\Cloud\Jobs::text_for_post(), what an audio job sends;
  * - and once, TTA\TTA_Speech::payload(), the rules printed for the browser.
@@ -75,7 +76,8 @@ class SpokenTextParityTest extends WP_UnitTestCase {
 			$content = preg_replace( '/\bid="[^"]*"/', 'id="<id>"', $content );
 
 			$out[ $name ] = array(
-				'content'  => $content,
+				// Core's own markup differs by WordPress version: see Parity_Golden::core_markup().
+				'content'  => Parity_Golden::core_markup( $content ),
 				'clean'    => tta_clean_content( $content ),
 				'job_text' => preg_replace( '/\bid="[^"]*"/', 'id="<id>"', \TTA\Cloud\Jobs::text_for_post( $id ) ),
 			);
