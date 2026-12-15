@@ -367,4 +367,32 @@ class ProvidersTest extends WP_UnitTestCase {
 
 		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs' ), wp_list_pluck( Providers::get()['providers'], 'id' ) );
 	}
+
+	/**
+	 * The admin screen keys its rows by provider id (React key), so an id is
+	 * listed once: a built-in id offered again, or the same new id offered by
+	 * two filters, gives one row.
+	 */
+	public function test_every_provider_id_is_listed_once() {
+		$this->known(
+			static function ( $known ) {
+				$known['google']    = array( 'name' => 'Another Google', 'kind' => 'storage' );
+				$known['my-voices'] = array( 'name' => 'My Voices', 'kind' => 'voice' );
+				return $known;
+			}
+		);
+		$this->known(
+			static function ( $known ) {
+				$known['my-voices'] = array( 'name' => 'My Voices again', 'kind' => 'voice' );
+				return $known;
+			}
+		);
+
+		$ids = wp_list_pluck( Providers::get()['providers'], 'id' );
+
+		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs', 'my-voices' ), $ids );
+		$this->assertSame( $ids, array_values( array_unique( $ids ) ) );
+		$this->assertSame( 'Google Cloud Text-to-Speech', Providers::get()['providers'][0]['name'] );
+		$this->assertSame( 'voice', Providers::get()['providers'][0]['kind'] );
+	}
 }
