@@ -362,6 +362,23 @@ class ProvidersTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<b>', $providers['tagged']['name'] );
 	}
 
+	/**
+	 * "$" alone matches before a final newline: an id with one would reach
+	 * /tta/v1/providers and the screen's React keys.
+	 */
+	public function test_an_id_ending_in_a_newline_is_left_out() {
+		$this->known(
+			static function ( $known ) {
+				$known["newline\n"]   = array( 'name' => 'Newline', 'kind' => 'voice' );
+				$known["crlf\r\n"]    = array( 'name' => 'CRLF', 'kind' => 'voice' );
+				$known['clean-id']    = array( 'name' => 'Clean', 'kind' => 'voice' );
+				return $known;
+			}
+		);
+
+		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs', 'clean-id' ), wp_list_pluck( Providers::get()['providers'], 'id' ) );
+	}
+
 	public function test_a_filter_that_returns_no_list_keeps_the_four_rows() {
 		$this->known( 'not a list' );
 

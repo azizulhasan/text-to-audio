@@ -22,7 +22,7 @@ final class Provider_Registry {
 	 * What an id may look like: a lower-case letter, then up to 31 lower-case
 	 * letters, digits, '-' or '_'.
 	 */
-	const ID_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/';
+	const ID_PATTERN = '/^[a-z][a-z0-9_-]{0,31}$/D'; // D: "$" must not match before a final newline.
 
 	/**
 	 * Id => provider, in the order they were registered.

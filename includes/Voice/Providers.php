@@ -112,7 +112,7 @@ class Providers {
 
 		$known = $built_in;
 		foreach ( $given as $id => $provider ) {
-			if ( isset( $known[ $id ] ) || ! is_string( $id ) || ! preg_match( '/^[a-z][a-z0-9_-]{1,31}$/', $id ) || ! is_array( $provider ) ) {
+			if ( isset( $known[ $id ] ) || ! is_string( $id ) || ! preg_match( '/^[a-z][a-z0-9_-]{1,31}$/D', $id ) || ! is_array( $provider ) ) {
 				continue;
 			}
 			$name = isset( $provider['name'] ) && is_string( $provider['name'] ) ? mb_substr( sanitize_text_field( $provider['name'] ), 0, self::NAME_LENGTH ) : '';
