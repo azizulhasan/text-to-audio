@@ -147,7 +147,9 @@ export function Section( { title, description, end, help, children } ) {
 				<div>
 					<h2>
 						{ title }
-						{ help && <SectionHelp topic={ help } title={ title } /> }
+						{ help && (
+							<SectionHelp topic={ help } title={ title } />
+						) }
 					</h2>
 					{ description && <p>{ description }</p> }
 				</div>
@@ -167,6 +169,7 @@ export function Section( { title, description, end, help, children } ) {
  * @param {Object}   props
  * @param {*}        props.children What Pro adds, in one sentence.
  * @param {Function} props.onSeePro Opens the Plans tab.
+ * @param {string}   [props.from]   Where the link was, remembered for the Plans tab.
  * @return {*} The note.
  */
 export function ProNote( { children, onSeePro, from } ) {

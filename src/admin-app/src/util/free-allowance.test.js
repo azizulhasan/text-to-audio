@@ -25,7 +25,9 @@ describe( 'free allowance', () => {
 	it( 'the plans table shows that number for the natural voice', () => {
 		window.atlasvoiceBoot = { freeChars: 50000 };
 		const row = getComparison()[ 1 ];
-		expect( row[ 1 ] ).toBe( `${ ( 50000 ).toLocaleString() } characters a month` );
+		expect( row[ 1 ] ).toBe(
+			`${ ( 50000 ).toLocaleString() } characters a month`
+		);
 		expect( JSON.stringify( getComparison() ) ).not.toMatch( /100,000/ );
 	} );
 } );

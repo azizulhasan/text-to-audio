@@ -374,12 +374,18 @@ describe( 'Setup', () => {
 			setSetupFinished: jest.fn(),
 		} );
 		await goTo( 'Check it, then go live' );
-		fireEvent.click( screen.getByRole( 'button', { name: 'Finish setup' } ) );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Finish setup' } )
+		);
 		await stepTitle( 'You are set up, still in staging' );
 
-		fireEvent.click( screen.getByRole( 'button', { name: 'See what Pro adds' } ) );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'See what Pro adds' } )
+		);
 		expect( context.go ).toHaveBeenCalledWith( 'account:plans' );
-		expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe( 'setup_done' );
+		expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe(
+			'setup_done'
+		);
 	} );
 
 	it( 'goes live and turns counting on when that is chosen', async () => {

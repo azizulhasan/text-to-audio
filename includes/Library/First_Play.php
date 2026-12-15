@@ -305,6 +305,8 @@ class First_Play {
 	}
 
 	/**
+	 * Whether a job's audio is still being made.
+	 *
 	 * @param array $record A job's record.
 	 *
 	 * @return bool Whether the job is still on its way.

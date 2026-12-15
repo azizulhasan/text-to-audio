@@ -14,8 +14,6 @@ import {
 	CardHeader,
 	ExternalLink,
 	Notice,
-	__experimentalItem as Item,
-	__experimentalItemGroup as ItemGroup,
 } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import qrcode from 'qrcode-generator';
@@ -167,9 +165,9 @@ export function AttentionCard() {
 				) }
 			</CardHeader>
 			{ issues.length ? (
-				<ItemGroup isSeparated>
+				<ul className="atlasvoice-rows">
 					{ issues.map( ( check ) => (
-						<Item key={ check.id }>
+						<li className="atlasvoice-row" key={ check.id }>
 							<div className="atlasvoice-issue">
 								<div className="atlasvoice-issue-text">
 									<b>{ check.title }</b>
@@ -195,9 +193,9 @@ export function AttentionCard() {
 									</Button>
 								) }
 							</div>
-						</Item>
+						</li>
 					) ) }
-				</ItemGroup>
+				</ul>
 			) : (
 				<CardBody>
 					<p className="atlasvoice-weak">
@@ -286,11 +284,11 @@ export function TrendOrNext( { summary, next } ) {
 export function WhatsNew() {
 	const { boot, go } = useApp();
 	const items = Array.isArray( boot.whatsNew ) ? boot.whatsNew : [];
-	const changelog = safeLink( boot.changelogUrl );
-
 	if ( ! items.length ) {
 		return null;
 	}
+
+	const changelog = safeLink( boot.changelogUrl );
 
 	return (
 		<Card>
@@ -304,9 +302,9 @@ export function WhatsNew() {
 					</ExternalLink>
 				) }
 			</CardHeader>
-			<ItemGroup isSeparated>
+			<ul className="atlasvoice-rows">
 				{ items.map( ( item ) => (
-					<Item key={ item.title }>
+					<li className="atlasvoice-row" key={ item.title }>
 						<div className="atlasvoice-issue">
 							<div className="atlasvoice-issue-text">
 								<b>{ item.title }</b>
@@ -332,9 +330,9 @@ export function WhatsNew() {
 								</Button>
 							) }
 						</div>
-					</Item>
+					</li>
 				) ) }
-			</ItemGroup>
+			</ul>
 		</Card>
 	);
 }

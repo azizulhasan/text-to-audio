@@ -16,7 +16,11 @@ export function usageFromBoot( boot ) {
 	const usage = boot?.usage;
 	const limited = [ 'ok', 'heads', 'low', 'out' ];
 
-	if ( ! usage || ! limited.includes( usage.band ) || ! ( usage.limit > 0 ) ) {
+	if (
+		! usage ||
+		! limited.includes( usage.band ) ||
+		! ( usage.limit > 0 )
+	) {
 		return null;
 	}
 
@@ -53,14 +57,21 @@ export function UsageMeter() {
 	}
 
 	return (
-		<span className={ 'atlasvoice-status-item atlasvoice-usage is-' + usage.tone }>
+		<span
+			className={
+				'atlasvoice-status-item atlasvoice-usage is-' + usage.tone
+			}
+		>
 			<Button
 				variant="link"
 				className="atlasvoice-usage-meter"
 				onClick={ () => go( 'account:usage' ) }
 				aria-label={ sprintf(
 					/* translators: %d: a percentage. */
-					__( '%d%% of the free natural voice used this month', 'text-to-audio' ),
+					__(
+						'%d%% of the free natural voice used this month',
+						'text-to-audio'
+					),
 					usage.percent
 				) }
 			>
@@ -130,7 +141,10 @@ export function UsageNotice( { place } ) {
 
 	return (
 		<div className="atlasvoice-notice-gap">
-			<Notice status={ out ? 'error' : 'warning' } isDismissible={ false }>
+			<Notice
+				status={ out ? 'error' : 'warning' }
+				isDismissible={ false }
+			>
 				{ text }
 				{ upgrade.url && upgrade.text && (
 					<>

@@ -204,7 +204,10 @@ export function SectionHelp( { topic, title } ) {
 				onClick={ () => setOpen( true ) }
 			/>
 			{ open && (
-				<HelpDrawer route={ topic } onClose={ () => setOpen( false ) } />
+				<HelpDrawer
+					route={ topic }
+					onClose={ () => setOpen( false ) }
+				/>
 			) }
 		</>
 	);

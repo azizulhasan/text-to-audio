@@ -502,19 +502,29 @@ describe( 'the place for the rules of Pro', () => {
 		const Fill = ( { types, reload } ) => (
 			<button onClick={ reload }>{ types.length + ' type rules' }</button>
 		);
-		addFilter( 'atlasvoice.slot.areas.rules', 'test', ( f ) => [ ...f, Fill ] );
+		addFilter( 'atlasvoice.slot.areas.rules', 'test', ( f ) => [
+			...f,
+			Fill,
+		] );
 		renderWithApp( <ContentAreas />, { hash: '#/content/areas' } );
 
-		const button = await screen.findByRole( 'button', { name: PRO.types.length + ' type rules' } );
+		const button = await screen.findByRole( 'button', {
+			name: PRO.types.length + ' type rules',
+		} );
 		const asked = window.fetch.mock.calls.length;
 		fireEvent.click( button );
-		await waitFor( () => expect( window.fetch.mock.calls.length ).toBeGreaterThan( asked ) );
+		await waitFor( () =>
+			expect( window.fetch.mock.calls.length ).toBeGreaterThan( asked )
+		);
 	} );
 
 	it( 'shows the place only where the rules are applied (with Pro)', async () => {
 		fakeSite( FREE );
 		const Fill = () => <span>Pro rules</span>;
-		addFilter( 'atlasvoice.slot.areas.rules', 'test', ( f ) => [ ...f, Fill ] );
+		addFilter( 'atlasvoice.slot.areas.rules', 'test', ( f ) => [
+			...f,
+			Fill,
+		] );
 		renderWithApp( <ContentAreas />, { hash: '#/content/areas' } );
 
 		await screen.findByRole( 'button', { name: 'Save' } );

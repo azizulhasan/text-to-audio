@@ -106,9 +106,9 @@ export function supportLine( boot, failure, protocol ) {
 /**
  * Sorts a failed answer into one of the kinds above.
  *
- * @param {number} status HTTP status (0 when nothing came back).
- * @param {string} code   WordPress error code, if the answer was JSON.
- * @param {boolean} json  Whether the answer was JSON.
+ * @param {number}  status HTTP status (0 when nothing came back).
+ * @param {string}  code   WordPress error code, if the answer was JSON.
+ * @param {boolean} json   Whether the answer was JSON.
  * @return {string} A kind, or '' for an ordinary refusal.
  */
 function kindOf( status, code, json ) {
@@ -116,11 +116,15 @@ function kindOf( status, code, json ) {
 		return KIND_NO_ANSWER;
 	}
 	if ( ! json ) {
-		return status >= 400 && status < 500 && status !== 401 && status !== 403
-			? KIND_ROUTE_MISSING
-			: status >= 200 && status < 300
-			? KIND_NOT_JSON
-			: KIND_BLOCKED;
+		if (
+			status >= 400 &&
+			status < 500 &&
+			status !== 401 &&
+			status !== 403
+		) {
+			return KIND_ROUTE_MISSING;
+		}
+		return status >= 200 && status < 300 ? KIND_NOT_JSON : KIND_BLOCKED;
 	}
 	if ( code === 'rest_no_route' ) {
 		return KIND_ROUTE_MISSING;

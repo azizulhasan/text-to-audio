@@ -50,7 +50,13 @@ class VoicesTest extends WP_UnitTestCase {
 	/** Takes every kept list away. */
 	private function forget() {
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_" . Voices::CACHE . "%' OR option_name LIKE '\_transient\_timeout\_" . Voices::CACHE . "%'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . Voices::CACHE ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . Voices::CACHE ) . '%'
+			)
+		);
 		wp_cache_flush();
 	}
 

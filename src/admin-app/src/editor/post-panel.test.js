@@ -706,9 +706,17 @@ describe( 'the AtlasVoice panel of the post editor', () => {
 // TTS-347 gap 11: the editor panel links to its own help page.
 describe( 'help for the panel', () => {
 	it( 'links to the guide of the panel', async () => {
-		await show( {}, { ...BOOT, helpUrl: 'https://atlasaidev.com/docs/atlasvoice/editor-panel/' } );
+		await show(
+			{},
+			{
+				...BOOT,
+				helpUrl: 'https://atlasaidev.com/docs/atlasvoice/editor-panel/',
+			}
+		);
 
-		expect( screen.getByRole( 'link', { name: /How this panel works/ } ) ).toHaveAttribute(
+		expect(
+			screen.getByRole( 'link', { name: /How this panel works/ } )
+		).toHaveAttribute(
 			'href',
 			'https://atlasaidev.com/docs/atlasvoice/editor-panel/'
 		);
@@ -717,6 +725,8 @@ describe( 'help for the panel', () => {
 	it( 'shows no link without a web address', async () => {
 		await show( {}, { ...BOOT, helpUrl: 'javascript:alert(1)' } );
 
-		expect( screen.queryByRole( 'link', { name: /How this panel works/ } ) ).toBeNull();
+		expect(
+			screen.queryByRole( 'link', { name: /How this panel works/ } )
+		).toBeNull();
 	} );
 } );

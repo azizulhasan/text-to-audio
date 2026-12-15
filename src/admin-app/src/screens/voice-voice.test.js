@@ -271,9 +271,13 @@ describe( 'Voice › Voice', () => {
 			const notes = document.querySelectorAll( '.atlasvoice-pronote' );
 			expect( notes ).toHaveLength( 1 );
 			expect( notes[ 0 ].textContent ).toMatch( /AtlasVoice Cloud/ );
-			fireEvent.click( screen.getByRole( 'button', { name: 'See Pro' } ) );
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'See Pro' } )
+			);
 			expect( context.go ).toHaveBeenCalledWith( 'account:plans' );
-			expect( window.sessionStorage.getItem( 'atlasvoice_pro_from' ) ).toBe( 'voice_cloud' );
+			expect(
+				window.sessionStorage.getItem( 'atlasvoice_pro_from' )
+			).toBe( 'voice_cloud' );
 		} );
 
 		it( 'does not let the natural voice be chosen before the site is connected', async () => {

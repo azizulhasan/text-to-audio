@@ -172,9 +172,10 @@ function postName( post ) {
 /**
  * A table of posts.
  *
- * @param {Object}  props
- * @param {Array}   props.posts [ { id, title, plays, seconds, finished } ].
- * @param {boolean} props.full  Whether to show every column.
+ * @param {Object}   props
+ * @param {Array}    props.posts    [ { id, title, plays, seconds, finished } ].
+ * @param {boolean}  props.full     Whether to show every column.
+ * @param {Function} [props.onOpen] Opens one post's own view (Pro), if any.
  * @return {*} The table.
  */
 function PostsTable( { posts, full, onOpen } ) {
@@ -247,8 +248,9 @@ function PostsTable( { posts, full, onOpen } ) {
  * Insights › Overview.
  *
  * @param {Object}   props
- * @param {Object}   props.report The report.
- * @param {Function} props.go     Opens another screen.
+ * @param {Object}   props.report   The report.
+ * @param {Function} props.go       Opens another screen.
+ * @param {Function} [props.onOpen] Opens one post's own view (Pro), if any.
  * @return {*} The view.
  */
 function Overview( { report, go, onOpen } ) {
@@ -391,8 +393,9 @@ function Overview( { report, go, onOpen } ) {
 /**
  * Insights › Posts.
  *
- * @param {Object} props
- * @param {Object} props.report The report.
+ * @param {Object}   props
+ * @param {Object}   props.report   The report.
+ * @param {Function} [props.onOpen] Opens one post's own view (Pro), if any.
  * @return {*} The view.
  */
 function Posts( { report, onOpen } ) {

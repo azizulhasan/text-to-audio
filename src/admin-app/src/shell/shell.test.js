@@ -47,7 +47,9 @@ describe( 'Rail', () => {
 		);
 		const seo = screen.getByRole( 'button', { name: 'SEO & AI Search' } );
 		expect( seo.querySelector( '.atlasvoice-pro' ) ).not.toBeNull();
-		expect( container.querySelectorAll( '.atlasvoice-rail-nav .atlasvoice-pro' ) ).toHaveLength( 1 );
+		expect(
+			container.querySelectorAll( '.atlasvoice-rail-nav .atlasvoice-pro' )
+		).toHaveLength( 1 );
 	} );
 
 	it( 'shows no Pro mark in the menu when Pro is active', () => {
@@ -55,7 +57,9 @@ describe( 'Rail', () => {
 			<Rail open={ false } onClose={ () => {} } />,
 			{ boot: { isPro: true, proVersion: '3.5.2' } }
 		);
-		expect( container.querySelectorAll( '.atlasvoice-rail-nav .atlasvoice-pro' ) ).toHaveLength( 0 );
+		expect(
+			container.querySelectorAll( '.atlasvoice-rail-nav .atlasvoice-pro' )
+		).toHaveLength( 0 );
 	} );
 
 	it( 'drops Setup once setup is finished', () => {
@@ -298,17 +302,37 @@ describe( 'Help on every screen', () => {
 
 	// TTS-347 gap 11: help follows the place inside a screen.
 	const STEP_TOPICS = {
-		setup: { title: 'Set up AtlasVoice', steps: [ 'a' ], docUrl: '', pro: false },
-		'setup:voice': { title: 'Choose the voice', steps: [ 'b' ], docUrl: '', pro: false },
-		'voice:providers#gcs': { title: 'Keep audio in Google Cloud', steps: [ 'c' ], docUrl: '', pro: true },
+		setup: {
+			title: 'Set up AtlasVoice',
+			steps: [ 'a' ],
+			docUrl: '',
+			pro: false,
+		},
+		'setup:voice': {
+			title: 'Choose the voice',
+			steps: [ 'b' ],
+			docUrl: '',
+			pro: false,
+		},
+		'voice:providers#gcs': {
+			title: 'Keep audio in Google Cloud',
+			steps: [ 'c' ],
+			docUrl: '',
+			pro: true,
+		},
 	};
 
 	it( 'follows the setup step the screen names', () => {
-		renderWithApp( <HelpButton />, { hash: '#/setup', boot: { helpTopics: STEP_TOPICS } } );
+		renderWithApp( <HelpButton />, {
+			hash: '#/setup',
+			boot: { helpTopics: STEP_TOPICS },
+		} );
 		act( () => setHelpPlace( 'setup:voice' ) );
 
 		fireEvent.click( screen.getByRole( 'button', { name: 'How to' } ) );
-		expect( screen.getByRole( 'dialog', { name: 'Choose the voice' } ) ).toBeVisible();
+		expect(
+			screen.getByRole( 'dialog', { name: 'Choose the voice' } )
+		).toBeVisible();
 		act( () => setHelpPlace( '' ) );
 	} );
 
@@ -317,23 +341,33 @@ describe( 'Help on every screen', () => {
 		act( () => setHelpPlace( 'setup:voice' ) );
 
 		fireEvent.click( screen.getByRole( 'button', { name: 'How to' } ) );
-		expect( screen.getByRole( 'dialog', { name: 'Fix how a word is said' } ) ).toBeVisible();
+		expect(
+			screen.getByRole( 'dialog', { name: 'Fix how a word is said' } )
+		).toBeVisible();
 		act( () => setHelpPlace( '' ) );
 	} );
 
 	it( 'puts a ? beside a section that has its own topic, and opens it', () => {
 		renderWithApp(
-			<Section title="Storage" help="voice:providers#gcs">x</Section>,
+			<Section title="Storage" help="voice:providers#gcs">
+				x
+			</Section>,
 			{ boot: { helpTopics: STEP_TOPICS } }
 		);
 
-		fireEvent.click( screen.getByRole( 'button', { name: 'How to: Storage' } ) );
-		expect( screen.getByRole( 'dialog', { name: 'Keep audio in Google Cloud' } ) ).toBeVisible();
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'How to: Storage' } )
+		);
+		expect(
+			screen.getByRole( 'dialog', { name: 'Keep audio in Google Cloud' } )
+		).toBeVisible();
 	} );
 
 	it( 'puts no ? beside a section without a topic of its own', () => {
 		renderWithApp( <Section title="Storage">x</Section> );
-		expect( screen.queryByRole( 'button', { name: 'How to: Storage' } ) ).toBeNull();
+		expect(
+			screen.queryByRole( 'button', { name: 'How to: Storage' } )
+		).toBeNull();
 	} );
 
 	it( 'opens from the How to button for the screen you are on', () => {

@@ -516,10 +516,15 @@ describe( 'places an extension can fill', () => {
 	it( 'shows what an extension adds beside the period, with the period', async () => {
 		fakeSite();
 		const Fill = ( { range } ) => <button>{ 'Export ' + range }</button>;
-		addFilter( 'atlasvoice.slot.insights.actions', 'test', ( f ) => [ ...f, Fill ] );
+		addFilter( 'atlasvoice.slot.insights.actions', 'test', ( f ) => [
+			...f,
+			Fill,
+		] );
 		show( '#/insights/overview' );
 
-		expect( await screen.findByRole( 'button', { name: 'Export 30' } ) ).toBeInTheDocument();
+		expect(
+			await screen.findByRole( 'button', { name: 'Export 30' } )
+		).toBeInTheDocument();
 	} );
 
 	it( 'leaves post names as text when nothing shows one post', async () => {
@@ -527,7 +532,9 @@ describe( 'places an extension can fill', () => {
 		show( '#/insights/posts' );
 
 		const table = await screen.findByRole( 'table' );
-		expect( within( table ).queryByRole( 'button', { name: 'The old mill' } ) ).toBeNull();
+		expect(
+			within( table ).queryByRole( 'button', { name: 'The old mill' } )
+		).toBeNull();
 	} );
 
 	it( 'opens one post in what the extension shows, and closes it again', async () => {
@@ -538,12 +545,19 @@ describe( 'places an extension can fill', () => {
 				<button onClick={ onClose }>Close</button>
 			</div>
 		);
-		addFilter( 'atlasvoice.slot.insights.post', 'test', ( f ) => [ ...f, Fill ] );
+		addFilter( 'atlasvoice.slot.insights.post', 'test', ( f ) => [
+			...f,
+			Fill,
+		] );
 		show( '#/insights/posts' );
 
 		const table = await screen.findByRole( 'table' );
-		fireEvent.click( within( table ).getByRole( 'button', { name: 'The old mill' } ) );
-		expect( screen.getByRole( 'dialog', { name: 'The old mill' } ) ).toBeInTheDocument();
+		fireEvent.click(
+			within( table ).getByRole( 'button', { name: 'The old mill' } )
+		);
+		expect(
+			screen.getByRole( 'dialog', { name: 'The old mill' } )
+		).toBeInTheDocument();
 		expect( screen.getByText( 'Range 30' ) ).toBeInTheDocument();
 		fireEvent.click( screen.getByRole( 'button', { name: 'Close' } ) );
 		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
