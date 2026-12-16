@@ -16,8 +16,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export const BASELINE_BYTES = {
     // Players 2-7 base, TextToSpeech.SDK: 218,881 measured. TTS-407 (owner decision
     // 2026-12-16) raised the limit by about 1 KB (229,825 -> 230,849) so the shared
-    // members survive the fallback swap; the bundle was then 229,910.
-    'admin/js/build/TextToSpeech.min.js': 219857,
+    // members survive the fallback swap; the bundle was then 229,910. TTS-410
+    // (released in 2.4.3: Resume after another tab cuts the speech) adds 1,453
+    // bytes, measured 231,363; the limit moves to 231,420 for that code only.
+    'admin/js/build/TextToSpeech.min.js': 220400,
     'admin/js/build/text-to-audio-button.min.js': 245741, // player 1
     // Player 3: 218,218 before the SDK work. TTS-378 step 4 puts the core's audio
     // part in this bundle (only player 3's pages load it), measured 230,773 (owner
