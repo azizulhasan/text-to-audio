@@ -224,7 +224,8 @@ class Mp3PipelineTest extends WP_UnitTestCase {
 		$this->assertFileExists( $this->dir() . $this->title . '.mp3' );
 		$this->assertFileDoesNotExist( $this->dir() . $this->title . '-1.mp3', 'parts are removed' );
 		$this->assertFalse( Lock::is_held( $this->post_id ) );
-		$this->assertStringEndsWith( '/' . $this->title . '.mp3', $last['data']['url'] );
+		// TTS-413: the address carries ?v=<file time>, so a remade file is a new address.
+		$this->assertMatchesRegularExpression( '#/' . preg_quote( $this->title, '#' ) . '\.mp3\?v=\d+$#', $last['data']['url'] );
 	}
 
 	public function test_a_body_that_is_not_an_array_is_refused_before_anything_else() {
