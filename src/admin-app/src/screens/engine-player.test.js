@@ -186,3 +186,28 @@ describe( 'Player › Look’s preview', () => {
 		).not.toBeInTheDocument();
 	} );
 } );
+
+// Owner review 2026-12-16: at phone width Player › Look drew the Listen
+// button for an AtlasVoice Cloud site, because the preview drew before the
+// saved engine was known. It now waits, and falls back only when the read fails.
+describe( 'Player › Look’s preview while the voice loads', () => {
+	it( 'draws no player until the saved engine is known', async () => {
+		window.fetch = jest.fn( () => new Promise( () => {} ) );
+		renderWithApp( <Preview values={ LOOK } /> );
+
+		expect(
+			screen.queryByRole( 'img', { name: 'The player with this look' } )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'draws the Listen button when the voice cannot be read', async () => {
+		fakeSite( {} );
+		renderWithApp( <Preview values={ LOOK } /> );
+
+		expect(
+			await screen.findByRole( 'img', {
+				name: 'The player with this look',
+			} )
+		).toHaveClass( 'atlasvoice-look-player' );
+	} );
+} );

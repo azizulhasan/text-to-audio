@@ -84,7 +84,14 @@ function fakeSite( start = {}, { failGet, failPost } = {} ) {
 const saveButton = () => screen.getByRole( 'button', { name: 'Save' } );
 const player = () =>
 	screen.getByRole( 'img', { name: 'The player with this look' } );
-const ready = () => screen.findByRole( 'button', { name: 'Indigo' } );
+// The preview waits for the saved engine (tta/v1/voice) before it draws the
+// player, so "ready" means the styles and the picture are both on screen.
+const ready = async () => {
+	const style = await screen.findByRole( 'button', { name: 'Indigo' } );
+	await screen.findByRole( 'img', { name: 'The player with this look' } );
+
+	return style;
+};
 
 afterEach( () => {
 	delete window.fetch;

@@ -7,7 +7,7 @@
 import { __ } from '@wordpress/i18n';
 
 import PlayerPicture, { AudioPlayerPicture } from '../shell/PlayerPicture';
-import useRead from '../shell/use-read';
+import { useReadState } from '../shell/use-read';
 import { engineWords } from './VoiceChoice';
 
 /** The route with the saved voice and every player. */
@@ -44,18 +44,19 @@ export function playerName( player, naturalId ) {
 /**
  * The saved voice: the chosen player and the list to pick a preview from.
  *
- * @return {{player: Object|null, players: Object[], naturalId: number}|null} Null while loading.
+ * @return {{player: Object|null, players: Object[], naturalId: number, done: boolean}} `player` is null while loading or when the read failed; `done` says which.
  */
 export function useSavedPlayer() {
-	const choice = useRead(
+	const { data: choice, done } = useReadState(
 		VOICE_ROUTE,
 		( data ) => !! data && Array.isArray( data.players )
 	);
 	if ( ! choice ) {
-		return null;
+		return { player: null, players: [], naturalId: 0, done };
 	}
 
 	return {
+		done,
 		players: choice.players,
 		naturalId: choice.natural_player_id,
 		player:

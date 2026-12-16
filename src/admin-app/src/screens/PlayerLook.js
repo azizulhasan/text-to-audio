@@ -172,13 +172,11 @@ export function Preview( { values } ) {
 	const [ hover, setHover ] = useState( false );
 	const saved = useSavedPlayer();
 	const [ picked, setPicked ] = useState( null );
-	const players = saved ? saved.players : [];
-	const savedId = saved && saved.player ? saved.player.id : 0;
+	const players = saved.players;
+	const savedId = saved.player ? saved.player.id : 0;
 	const shownId = picked || savedId;
 	const shown =
-		players.find( ( item ) => item.id === shownId ) ||
-		( saved && saved.player ) ||
-		null;
+		players.find( ( item ) => item.id === shownId ) || saved.player;
 	const name = ( player ) => {
 		const words = playerName( player, saved.naturalId );
 		return player.id === savedId
@@ -229,19 +227,27 @@ export function Preview( { values } ) {
 				</Notice>
 			) }
 			<div className="atlasvoice-preview-page">
-				<EnginePicture
-					look={ values }
-					player={ shown }
-					naturalId={ saved ? saved.naturalId : 0 }
-					hover={ hover }
-					label={ __( 'The player with this look', 'text-to-audio' ) }
-					// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focus shows the hover colours to keyboard users.
-					tabIndex={ 0 }
-					onMouseEnter={ () => setHover( true ) }
-					onMouseLeave={ () => setHover( false ) }
-					onFocus={ () => setHover( true ) }
-					onBlur={ () => setHover( false ) }
-				/>
+				{ /* Until the saved engine is known, no picture: drawing the
+				   Listen button for an MP3 engine would show the wrong player. */ }
+				{ ! saved.done && <Spinner /> }
+				{ saved.done && (
+					<EnginePicture
+						look={ values }
+						player={ shown }
+						naturalId={ saved.naturalId }
+						hover={ hover }
+						label={ __(
+							'The player with this look',
+							'text-to-audio'
+						) }
+						// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focus shows the hover colours to keyboard users.
+						tabIndex={ 0 }
+						onMouseEnter={ () => setHover( true ) }
+						onMouseLeave={ () => setHover( false ) }
+						onFocus={ () => setHover( true ) }
+						onBlur={ () => setHover( false ) }
+					/>
+				) }
 				<p>
 					{ __(
 						'The old mill stands by the river, as it has for two hundred years.',
