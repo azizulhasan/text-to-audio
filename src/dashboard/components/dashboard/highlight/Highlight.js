@@ -113,6 +113,9 @@ export default function Highlight() {
     // word-by-word highlighting works in every browser — no speechSynthesis caveat.
     const isWordTimedPlayer = currentPlayer === 4 || currentPlayer === 6;
     const isBrowserPlayer = currentPlayer === 1 || currentPlayer === 2;
+    // TTS-418: Google refuses word timing for its Chirp voices (400 on the
+    // timing request), so those get sentence highlight only — say so here.
+    const isGoogleCloudPlayer = currentPlayer === 4;
 
     const enabled = !!settings.tta__highlight_enabled;
     const mode = isSentenceOnlyPlayer ? "sentence" : (settings.tta__highlight_mode || "sentence");
@@ -179,7 +182,25 @@ export default function Highlight() {
                             >
                                 <strong>{__("Precise word timing:", "text-to-audio")}</strong>{" "}
                                 {__(
-                                    "This player generates audio with real per-word timing, so word-by-word highlighting is accurate and works in every browser — no local-voice requirement and no fallback.",
+                                    "This player generates audio with real per-word timing when the voice provides it, so word-by-word highlighting is accurate and works in every browser — no local-voice requirement.",
+                                    "text-to-audio"
+                                )}
+                            </div>
+                        )}
+
+                        {isGoogleCloudPlayer && (
+                            <div
+                                className="mb-3 p-3 rounded"
+                                style={{
+                                    backgroundColor: "#fff3cd",
+                                    border: "1px solid #ffc107",
+                                    color: "#856404",
+                                    fontSize: "13px",
+                                }}
+                            >
+                                <strong>{__("Chirp voices:", "text-to-audio")}</strong>{" "}
+                                {__(
+                                    "Google Cloud's Chirp voices (for example Chirp-HD and Chirp3-HD) do not provide word timing, so they highlight whole sentences only. For word-by-word highlighting, choose a WaveNet voice in the Listening settings.",
                                     "text-to-audio"
                                 )}
                             </div>

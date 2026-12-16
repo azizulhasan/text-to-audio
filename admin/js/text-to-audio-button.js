@@ -1,6 +1,5 @@
 import TextToSpeech from "./TextToSpeech.js";
 import {splitSentences} from "./tts/utilities.js";
-import { addFallbackStyle } from './tts/FallbackStyle';
 import AtlasVoiceAnalytics from "./AtlasVoiceAnalytics";
 import {hydrateAtlasVoicePayloads} from "./tts/payload-hydrator.js";
 
@@ -1302,8 +1301,11 @@ class TTSPlayButton extends HTMLElement {
      * Callback after speech ends (new player)
      */
     callBackAfterEndNew() {
-        this.listenStatus = 'listen';
         this.speech = this.speech.getData();
+        // TTS-410: follow the speech's state. It is "listen" when the reading
+        // ended, "resume" when it was paused or cut by another tab, and "pause"
+        // when it goes on; forcing "listen" showed Pause over silence after a cut.
+        this.listenStatus = this.speech.listenStatus || 'listen';
 
         // Update UI. The render root is the host itself (light DOM, player 1) or
         // the shadow root (players 2-6) — no .wrapper div anymore (TTS-249).
@@ -1429,8 +1431,6 @@ class AtlasVoiceFallbackButton extends TTSPlayButton {
 // Loaded by the MP3 player's fallback, register only the stand-in: defining
 // <tts-play-button> here would turn every MP3 player on the page into one.
 if (document.currentScript?.dataset?.atlasvoiceRole === 'fallback') {
-    // TTS-407: the look of player 1, which an MP3 player's page does not load.
-    addFallbackStyle();
     if (!customElements.get('atlasvoice-fallback-button')) {
         customElements.define('atlasvoice-fallback-button', AtlasVoiceFallbackButton);
     }

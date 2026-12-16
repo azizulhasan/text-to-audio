@@ -369,6 +369,8 @@ export default class TextToSpeech {
                             this.isCanceled = false
                             this.listenStatus = 'pause'
                             this.displayButtonText(this.listenStatus)
+                            // Player 1's button and player 2 draw their own label.
+                            if (this.callBackAfterEnd) this.callBackAfterEnd()
                         }
                         this.utterence = utterance
                         // TTS-256: remember the sentence so onboundary can resolve words
@@ -476,6 +478,8 @@ export default class TextToSpeech {
         this.isCanceled = true
         this.listenStatus = 'resume'
         this.displayButtonText(this.listenStatus)
+        // Player 1's button and player 2 draw their own label from this state.
+        if (this.callBackAfterEnd) this.callBackAfterEnd()
     }
 
     pause(speech, isClicked = false) {
