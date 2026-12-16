@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.2
+Stable tag: 2.4.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -391,6 +391,13 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.3 ( 16 Dec 2026 ) =
+Fixed : When another browser tab starts speaking, the Default player now shows Resume instead of staying on Pause with no sound. Resume reads the interrupted sentence again.
+Fixed : If the voice chosen in Listening is not on the visitor's device, the player now uses a voice installed on the device in the site's language, instead of an online voice.
+Fixed : When an AtlasVoice Pro audio player switches to the browser voice, its button now has the normal player look and colours.
+Improved : The data-sharing notice and its settings now escape all their text, for better security.
+
+
 = 2.4.2 ( 12 Dec 2026 ) =
 Fixed : Read-along highlighting works again for Hebrew and other languages without capital letters, such as Arabic, Japanese, Chinese and Hindi.
 Fixed : Deleting a post's audio now really removes the file, so the audio can be made again. An audio file the post no longer lists shows in the audio box and can be deleted, and a failed delete shows a message.
@@ -618,6 +625,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.3 =
+Fixes the Default player staying silent on Pause when another tab speaks, prefers a voice installed on the device, and styles the browser-voice button of Pro audio players. If you use AtlasVoice Pro, update it to 3.5.3 as well.
 
 = 2.4.2 =
 Fixes highlighting for Hebrew and other languages without capital letters, deleting and remaking a post's audio, and linking a Pro licence when WordPress is in its own folder. If you use AtlasVoice Pro, update it to 3.5.2 as well.
