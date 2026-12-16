@@ -205,22 +205,22 @@ class GenerationRouteParityTest extends WP_UnitTestCase {
 		ksort( $meta );
 		$base = trailingslashit( Service::audio_dir_url() );
 
-		return json_decode(
-			str_replace(
-				array( $base, $this->title ),
-				array( '<audio url>/', '<title>' ),
-				wp_json_encode(
-					array(
-						'answer'   => $answer,
-						'requests' => $this->sent,
-						'files'    => $files,
-						'meta'     => $meta,
-					),
-					JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-				)
-			),
-			true
+		// TTS-413: answer addresses carry ?v=<file time>; keep only that it is there.
+		$json = str_replace(
+			array( $base, $this->title ),
+			array( '<audio url>/', '<title>' ),
+			wp_json_encode(
+				array(
+					'answer'   => $answer,
+					'requests' => $this->sent,
+					'files'    => $files,
+					'meta'     => $meta,
+				),
+				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+			)
 		);
+
+		return json_decode( preg_replace( '/\?v=\d+/', '?v=<file time>', $json ), true );
 	}
 
 	public function test_every_answer_request_file_and_meta_equals_the_recording() {

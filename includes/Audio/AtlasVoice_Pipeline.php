@@ -334,6 +334,12 @@ class AtlasVoice_Pipeline extends Mp3_Pipeline {
 	}
 
 	private static function ok( $url, $message, $exists ) {
+		// TTS-413: the same ?v=<file time> as the old path, so a remade file is a
+		// new address and the browser does not replay its old copy (412).
+		if ( '' !== $url ) {
+			$url = (string) TTA_Helper::append_cache_buster_to_urls( array( $url ) )[0];
+		}
+
 		return array(
 			'status' => true,
 			'data'   => array( 'url' => $url, 'message' => $message, 'file_already_exists' => $exists ),

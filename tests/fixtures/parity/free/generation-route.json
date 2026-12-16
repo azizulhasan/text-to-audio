@@ -179,7 +179,7 @@
         "answer": {
             "status": true,
             "data": {
-                "url": "<audio url>/2001/02/03/<title>-1.mp3",
+                "url": "<audio url>/2001/02/03/<title>-1.mp3?v=<file time>",
                 "message": "batch_stored",
                 "file_already_exists": false
             }
@@ -214,7 +214,7 @@
         "answer": {
             "status": true,
             "data": {
-                "url": "<audio url>/2001/02/03/<title>.mp3",
+                "url": "<audio url>/2001/02/03/<title>.mp3?v=<file time>",
                 "message": "completed",
                 "file_already_exists": false
             }
@@ -260,7 +260,7 @@
         "answer": {
             "status": true,
             "data": {
-                "url": "<audio url>/2001/02/03/<title>.mp3",
+                "url": "<audio url>/2001/02/03/<title>.mp3?v=<file time>",
                 "message": "",
                 "file_already_exists": true
             }
