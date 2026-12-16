@@ -92,6 +92,26 @@ class ChoiceTest extends WP_UnitTestCase {
 		$this->assertTrue( $by_id[ Service::PLAYER_ID ]['stores_audio'] );
 	}
 
+	public function test_an_engine_tells_its_kind_when_a_plugin_gives_one() {
+		$tag = function ( $players ) {
+			$players[9] = array(
+				'id'   => 9,
+				'name' => 'Test provider',
+				'pro'  => true,
+				'mp3'  => true,
+				'kind' => 'Own<b>',
+			);
+
+			return $players;
+		};
+		add_filter( 'tts_available_players', $tag );
+		$by_id = array_column( Choice::get()['players'], null, 'id' );
+		remove_filter( 'tts_available_players', $tag );
+
+		$this->assertSame( 'ownb', $by_id[9]['kind'] );
+		$this->assertSame( '', $by_id[1]['kind'] );
+	}
+
 	public function test_it_reads_what_the_classic_screen_saved_in_either_shape() {
 		update_option(
 			Choice::LISTENING_OPTION,

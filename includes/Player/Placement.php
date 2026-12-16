@@ -45,6 +45,12 @@ class Placement {
 	const EVERYONE = 'all';
 
 	/**
+	 * Stands for "nobody" in the list of who may download the audio. It is no
+	 * role, so the player's role check matches no visitor and shows no button.
+	 */
+	const NOBODY = 'none';
+
+	/**
 	 * The player is added only by a shortcode, a block or a widget.
 	 */
 	const MANUAL = 'manual';
@@ -235,7 +241,7 @@ class Placement {
 
 				case 'show_to':
 				case 'download':
-					$roles = self::clean_roles( $value );
+					$roles = self::clean_roles( $value, 'download' === $name );
 					if ( is_wp_error( $roles ) ) {
 						return self::invalid( $name, $roles->get_error_message() );
 					}
@@ -325,17 +331,23 @@ class Placement {
 	/**
 	 * A list of roles as it is stored: "all" alone, or roles of this site.
 	 *
-	 * @param mixed $value A list of role ids, or one id.
+	 * @param mixed $value         A list of role ids, or one id.
+	 * @param bool  $nobody_allowed Whether "none" (nobody) may be chosen.
 	 *
 	 * @return string[]|\WP_Error
 	 */
-	private static function clean_roles( $value ) {
+	private static function clean_roles( $value, $nobody_allowed = false ) {
 		if ( is_string( $value ) ) {
 			$value = array_filter( array_map( 'trim', explode( ',', $value ) ), 'strlen' );
 		}
 
 		if ( ! is_array( $value ) || ! $value ) {
 			return new \WP_Error( 'empty', __( 'Choose everyone or at least one role.', 'text-to-audio' ) );
+		}
+
+		if ( $nobody_allowed && in_array( self::NOBODY, $value, true ) ) {
+			// Nobody together with roles has no clear meaning, so it is refused.
+			return 1 === count( $value ) ? array( self::NOBODY ) : new \WP_Error( 'nobody', __( 'Nobody cannot be chosen together with roles.', 'text-to-audio' ) );
 		}
 
 		$known = self::role_names();

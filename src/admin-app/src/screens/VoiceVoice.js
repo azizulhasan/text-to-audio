@@ -288,9 +288,10 @@ function ConnectedCard( { state, busy, onDisconnect } ) {
  * @param {Object}   props
  * @param {Object}   props.form            What use-settings-form returns for tta/v1/voice.
  * @param {Function} props.onExtensionSave Registers what an extension's part saves.
+ * @param {boolean}  props.inSetup         Shown inside the setup.
  * @return {*} The voice choice and the connection.
  */
-export function VoiceAndConnection( { form, onExtensionSave } ) {
+export function VoiceAndConnection( { form, onExtensionSave, inSetup } ) {
 	const { boot, confirm, go, isPro, notify } = useApp();
 	const [ state, setState ] = useState( null );
 	const [ failure, setFailure ] = useState( '' );
@@ -450,6 +451,7 @@ export function VoiceAndConnection( { form, onExtensionSave } ) {
 					connected={ state.connected }
 					pending={ !! state.connected && !! state.pending_approval }
 					onExtensionSave={ onExtensionSave }
+					inSetup={ inSetup }
 				/>
 			) : (
 				<div className="atlasvoice-section">

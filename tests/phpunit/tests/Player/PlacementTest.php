@@ -386,6 +386,26 @@ class PlacementTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'editor' ), $saved['download'] );
 	}
 
+	public function test_nobody_may_be_chosen_for_the_download() {
+		$saved = Placement::save( array( 'download' => array( 'none' ) ) );
+
+		$this->assertSame( array( 'none' ), $saved['download'] );
+		$this->assertSame( array( 'none' ), $this->button()['who_can_download_mp3_file'] );
+		$this->assertSame( array( 'none' ), Placement::get()['download'] );
+	}
+
+	public function test_nobody_is_not_a_choice_for_who_sees_the_player() {
+		$saved = Placement::save( array( 'show_to' => array( 'none' ) ) );
+
+		$this->assertWPError( $saved );
+	}
+
+	public function test_nobody_together_with_roles_is_refused() {
+		$saved = Placement::save( array( 'download' => array( 'none', 'editor' ) ) );
+
+		$this->assertWPError( $saved );
+	}
+
 	public function test_roles_can_be_given_as_text_separated_by_commas() {
 		$saved = Placement::save( array( 'show_to' => 'subscriber, editor' ) );
 

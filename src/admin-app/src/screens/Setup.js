@@ -87,6 +87,19 @@ export function stepNames() {
 }
 
 /**
+ * The heading of an extension's step, when it wants one other than the
+ * step's name in the list: `{ id: { title, description } }`, from the
+ * `atlasvoice.setupStepHeads` filter.
+ *
+ * @return {Object} Step id => { title, description }.
+ */
+export function stepHeads() {
+	const heads = applyFilters( 'atlasvoice.setupStepHeads', {} );
+
+	return heads && typeof heads === 'object' ? heads : {};
+}
+
+/**
  * The steps this screen can show: the built-in ones and those an extension
  * brought a part for. A step nobody draws is left out.
  *
@@ -306,7 +319,11 @@ function SetupVoice( { saveRef } ) {
 	} );
 
 	return (
-		<VoiceAndConnection form={ form } onExtensionSave={ onExtensionSave } />
+		<VoiceAndConnection
+			form={ form }
+			onExtensionSave={ onExtensionSave }
+			inSetup
+		/>
 	);
 }
 
@@ -982,8 +999,9 @@ export default function Setup() {
 		go( 'overview' );
 	};
 
-	let title = names[ step ] || '';
-	let description = '';
+	const head = stepHeads()[ step ] || {};
+	let title = head.title || names[ step ] || '';
+	let description = head.description || '';
 	let body = (
 		<Slot
 			name={ 'setup.step.' + step }

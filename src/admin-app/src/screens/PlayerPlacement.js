@@ -29,6 +29,8 @@ import Tiles from '../shell/Tiles';
 
 const ROUTE = 'tta/v1/placement';
 const EVERYONE = 'all';
+// Stored as the only entry when nobody may download the audio.
+const NOBODY = 'none';
 
 /**
  * The positions, in words.
@@ -106,11 +108,30 @@ export function dockOptions() {
  * @param {Array}    props.value    [ 'all' ] or a list of role ids.
  * @param {Array}    props.roles    [ { id, name } ] of this site.
  * @param {Function} props.onChange Receives the new list.
+ * @param {boolean}  props.nobody   Whether "Nobody" is a choice too.
  * @return {*} The control.
  */
-function RoleChoice( { name, label, help, value, roles, onChange } ) {
+function RoleChoice( { name, label, help, value, roles, onChange, nobody } ) {
 	const everyone = value.includes( EVERYONE );
+	const noOne = !! nobody && value.includes( NOBODY );
 	const choosable = roles.filter( ( role ) => role.id !== EVERYONE );
+	let selected = everyone ? 'everyone' : 'roles';
+	if ( noOne ) {
+		selected = 'nobody';
+	}
+	const options = [
+		{
+			label: __( 'Everyone', 'text-to-audio' ),
+			value: 'everyone',
+		},
+		{
+			label: __( 'Only logged-in people with these roles', 'text-to-audio' ),
+			value: 'roles',
+		},
+	];
+	if ( nobody ) {
+		options.push( { label: __( 'Nobody', 'text-to-audio' ), value: 'nobody' } );
+	}
 
 	const toggle = ( id, on ) => {
 		const chosen = new Set( value );
@@ -131,25 +152,17 @@ function RoleChoice( { name, label, help, value, roles, onChange } ) {
 		<div className="atlasvoice-form">
 			<RadioControl
 				label={ label }
-				selected={ everyone ? 'everyone' : 'roles' }
-				options={ [
-					{
-						label: __( 'Everyone', 'text-to-audio' ),
-						value: 'everyone',
-					},
-					{
-						label: __(
-							'Only logged-in people with these roles',
-							'text-to-audio'
-						),
-						value: 'roles',
-					},
-				] }
+				selected={ selected }
+				options={ options }
 				onChange={ ( choice ) =>
-					onChange( choice === 'everyone' ? [ EVERYONE ] : [] )
+					onChange(
+						{ everyone: [ EVERYONE ], nobody: [ NOBODY ] }[
+							choice
+						] || []
+					)
 				}
 			/>
-			{ ! everyone && (
+			{ selected === 'roles' && (
 				<fieldset className="atlasvoice-checks">
 					<legend className="screen-reader-text">
 						{ sprintf(
@@ -314,6 +327,7 @@ export default function PlayerPlacement() {
 				value={ download }
 				roles={ roles }
 				onChange={ ( value ) => set( 'download', value ) }
+				nobody
 			/>
 		);
 	} else if ( isPro ) {

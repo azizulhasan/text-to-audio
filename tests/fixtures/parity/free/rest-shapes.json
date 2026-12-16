@@ -1093,7 +1093,16 @@
         "get": {
             "status": 200,
             "shape": {
+                "atlasmcp": {
+                    "can_add": "bool",
+                    "status": "string",
+                    "wporg_url": "string"
+                },
                 "finished": "bool",
+                "links": {
+                    "demo": "string",
+                    "designs": "string"
+                },
                 "mode": "string",
                 "sample": {
                     "id": "number",
@@ -1110,6 +1119,17 @@
                 "voice": "string"
             }
         }
+    },
+    "tta/v1/setup/atlasmcp": {
+        "route": "/tta/v1/setup/atlasmcp",
+        "endpoints": [
+            {
+                "methods": [
+                    "POST"
+                ],
+                "args": []
+            }
+        ]
     },
     "tta/v1/setup/finish": {
         "route": "/tta/v1/setup/finish",
@@ -1303,6 +1323,7 @@
                     "list",
                     {
                         "id": "number",
+                        "kind": "string",
                         "name": "string",
                         "pro": "bool",
                         "stores_audio": "bool"

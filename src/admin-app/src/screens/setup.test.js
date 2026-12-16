@@ -985,6 +985,182 @@ describe( 'Setup', () => {
 		removeFilter( 'atlasvoice.slot.setup.step.extra', 'test/fail' );
 	} );
 
+	it( 'gives a step of an extension the heading the extension gives it', async () => {
+		fakeSite( {
+			setup: { ...SITE.setup, steps: [ 'hear', 'extra', 'live' ] },
+		} );
+		fakeVoice();
+		const Extra = () => <p>Extra part</p>;
+		addFilter(
+			'atlasvoice.slot.setup.step.extra',
+			'test/head',
+			( fills ) => [ ...fills, Extra ]
+		);
+		addFilter( 'atlasvoice.setupStepNames', 'test/head', ( names ) => ( {
+			...names,
+			extra: 'Audio files',
+		} ) );
+		addFilter( 'atlasvoice.setupStepHeads', 'test/head', ( heads ) => ( {
+			...heads,
+			extra: {
+				title: 'Who can download the audio?',
+				description: 'Choose who can download it.',
+			},
+		} ) );
+
+		const { unmount } = renderWithApp( <Setup />, { hash: '#/setup' } );
+		await stepTitle( 'Here is your newest post, read aloud' );
+		fireEvent.click( next() );
+
+		await stepTitle( 'Who can download the audio?' );
+		expect(
+			screen.getByText( 'Choose who can download it.' )
+		).toBeInTheDocument();
+		// The list of steps keeps the short name.
+		expect(
+			screen.getByRole( 'button', { name: /Audio files/ } )
+		).toBeInTheDocument();
+
+		unmount();
+		removeFilter( 'atlasvoice.slot.setup.step.extra', 'test/head' );
+		removeFilter( 'atlasvoice.setupStepNames', 'test/head' );
+		removeFilter( 'atlasvoice.setupStepHeads', 'test/head' );
+	} );
+
+	describe( 'the voice step with Pro', () => {
+		const PRO_VOICE = {
+			...SITE.voice,
+			players: [
+				{ id: 1, name: 'Default', pro: false, stores_audio: false },
+				{
+					id: 3,
+					name: 'AtlasVoice TTS',
+					pro: false,
+					stores_audio: true,
+				},
+				{ id: 2, name: 'Default Pro', pro: true, stores_audio: false },
+				{
+					id: 4,
+					name: 'Google Cloud TTS',
+					pro: true,
+					stores_audio: true,
+					kind: 'own',
+				},
+				{
+					id: 5,
+					name: 'ChatGPT TTS',
+					pro: true,
+					stores_audio: true,
+					kind: 'own',
+				},
+				{
+					id: 6,
+					name: 'ElevenLabs TTS',
+					pro: true,
+					stores_audio: true,
+					kind: 'own',
+				},
+				{
+					id: 7,
+					name: 'AtlasVoice Cloud',
+					pro: true,
+					stores_audio: true,
+					kind: 'cloud',
+				},
+			],
+		};
+
+		it( 'shows AtlasVoice Cloud, the natural voice and your own provider, plus the voice in use', async () => {
+			fakeSite( { voice: PRO_VOICE } );
+			fakeVoice();
+			renderWithApp( <Setup />, { ...PRO, hash: '#/setup' } );
+			await goTo( 'How should your posts sound?', { pro: true } );
+
+			const engines = await screen.findByRole( 'group', {
+				name: 'What makes the sound',
+			} );
+			const names = within( engines )
+				.getAllByRole( 'radio' )
+				.map( ( radio ) => radio.labels[ 0 ].textContent );
+			expect( names ).toEqual( [
+				'AtlasVoice CloudIn your licence',
+				'Natural voiceFree',
+				'Your own provider',
+				// The site uses the browser voice now, so it stays listed.
+				'Browser voice',
+			] );
+			expect(
+				within( engines ).queryByText( 'Google Cloud TTS' )
+			).toBeNull();
+			expect(
+				within( engines ).getByText(
+					'AtlasVoice TTS, unlimited with Pro.'
+				)
+			).toBeInTheDocument();
+		} );
+
+		it( 'picks one of your own providers in a list and saves that engine', async () => {
+			const site = fakeSite( { voice: PRO_VOICE } );
+			fakeVoice();
+			renderWithApp( <Setup />, { ...PRO, hash: '#/setup' } );
+			await goTo( 'How should your posts sound?', { pro: true } );
+
+			expect(
+				screen.queryByRole( 'combobox', { name: 'Provider' } )
+			).toBeNull();
+			fireEvent.click(
+				await screen.findByRole( 'radio', {
+					name: /Your own provider/,
+				} )
+			);
+			const provider = screen.getByRole( 'combobox', {
+				name: 'Provider',
+			} );
+			expect(
+				within( provider )
+					.getAllByRole( 'option' )
+					.map( ( option ) => option.textContent )
+			).toEqual( [
+				'Google Cloud TTS',
+				'ChatGPT TTS',
+				'ElevenLabs TTS',
+			] );
+			fireEvent.change( provider, { target: { value: '6' } } );
+			expect(
+				screen.getByRole( 'radio', { name: /Your own provider/ } )
+			).toBeChecked();
+
+			await waitFor( () => expect( next() ).toBeEnabled() );
+			fireEvent.click( next() );
+			await stepTitle( 'Make it look like your site' );
+			const voiceSave = site.sent.find(
+				( [ path ] ) => path === 'voice'
+			);
+			expect( voiceSave[ 1 ].player_id ).toBe( 6 );
+		} );
+
+		it( 'lists every engine one by one when no plugin says what kind they are', async () => {
+			fakeSite( {
+				voice: {
+					...PRO_VOICE,
+					players: PRO_VOICE.players.map(
+						( { kind, ...player } ) => player
+					),
+				},
+			} );
+			fakeVoice();
+			renderWithApp( <Setup />, { ...PRO, hash: '#/setup' } );
+			await goTo( 'How should your posts sound?', { pro: true } );
+
+			const engines = await screen.findByRole( 'group', {
+				name: 'What makes the sound',
+			} );
+			expect(
+				within( engines ).queryByText( 'Your own provider' )
+			).toBeNull();
+		} );
+	} );
+
 	it( 'ignores step names that are not a map', () => {
 		addFilter( 'atlasvoice.setupStepNames', 'test/bad', () => 'broken' );
 

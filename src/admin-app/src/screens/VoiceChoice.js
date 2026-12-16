@@ -115,6 +115,82 @@ export function engineWords( player, natural, voicesHere ) {
 }
 
 /**
+ * The engines as the setup shows them with Pro: AtlasVoice Cloud, the
+ * natural voice, and one tile for every engine that runs on the owner's own
+ * account. The engine in use, or the one the screen opened with, stays listed
+ * whatever it is, so the setup never hides an existing site's choice.
+ *
+ * It applies only when a plugin says what kind its engines are (Pro sets
+ * "cloud" and "own"); otherwise the setup lists the engines one by one.
+ *
+ * @param {Object[]} players  The site's engines.
+ * @param {number}   natural  Id of the natural voice engine.
+ * @param {number[]} keep     Ids that must stay listed.
+ * @param {number}   playerId The engine chosen now.
+ * @return {Object[]|null} The tiles, or null when nothing is grouped.
+ */
+export function groupedTiles( players, natural, keep, playerId ) {
+	const own = players.filter( ( player ) => player.kind === 'own' );
+	if ( ! own.length && ! players.some( ( p ) => p.kind === 'cloud' ) ) {
+		return null;
+	}
+
+	const ownPick =
+		own.find( ( player ) => player.id === playerId ) ||
+		own.find( ( player ) => keep.includes( player.id ) ) ||
+		own[ 0 ];
+
+	return [
+		...players.filter( ( player ) => player.kind === 'cloud' ),
+		...players.filter( ( player ) => player.id === natural ),
+		...( ownPick ? [ { ...ownPick, group: 'own' } ] : [] ),
+		...players.filter(
+			( player ) =>
+				player.kind !== 'own' &&
+				player.kind !== 'cloud' &&
+				player.id !== natural &&
+				keep.includes( player.id )
+		),
+	];
+}
+
+/**
+ * The words of a tile in the grouped setup, or null for the usual words.
+ *
+ * @param {Object} player  The tile's engine.
+ * @param {number} natural Id of the natural voice engine.
+ * @return {Object|null} { title, text }.
+ */
+function groupedWords( player, natural ) {
+	if ( player.group === 'own' ) {
+		return {
+			title: __( 'Your own provider', 'text-to-audio' ),
+			text: __(
+				'Google Cloud, OpenAI or ElevenLabs. Billed by them.',
+				'text-to-audio'
+			),
+		};
+	}
+	if ( player.kind === 'cloud' ) {
+		return {
+			title: player.name,
+			text: __(
+				'Studio voices in many languages, saved as MP3. Nothing to set up.',
+				'text-to-audio'
+			),
+		};
+	}
+	if ( player.id === natural ) {
+		return {
+			title: __( 'Natural voice', 'text-to-audio' ),
+			text: __( 'AtlasVoice TTS, unlimited with Pro.', 'text-to-audio' ),
+		};
+	}
+
+	return null;
+}
+
+/**
  * Reads a sentence aloud with the browser voice on screen.
  *
  * @param {Object} values The form values.
@@ -150,6 +226,7 @@ function playSample( values ) {
  * @param {Object}   props.form            What use-settings-form returns for tta/v1/voice.
  * @param {boolean}  props.connected       Whether the natural voice is connected right now.
  * @param {boolean}  props.pending         Whether the connection still waits for approval.
+ * @param {boolean}  props.inSetup         Shown inside the setup.
  * @param {Function} props.onExtensionSave Registers what an extension's part saves
  *                                         when Save is pressed, or null for nothing.
  * @return {*} The sections.
@@ -159,6 +236,7 @@ export default function VoiceChoice( {
 	connected,
 	pending,
 	onExtensionSave,
+	inSetup,
 } ) {
 	const { boot } = useApp();
 	const voices = useBrowserVoices();
@@ -184,6 +262,19 @@ export default function VoiceChoice( {
 			hasEngineFill ||
 			player.id === playerId ||
 			player.id === startedWith.current
+	);
+
+	const grouped = inSetup
+		? groupedTiles(
+				values.players,
+				natural,
+				[ playerId, startedWith.current ],
+				playerId
+		  )
+		: null;
+	const ownInUse = !! inUse && inUse.kind === 'own';
+	const ownEngines = values.players.filter(
+		( player ) => player.kind === 'own'
 	);
 
 	// An engine that stores no audio reads with the visitor's browser: its
@@ -252,15 +343,19 @@ export default function VoiceChoice( {
 					<legend className="screen-reader-text">
 						{ __( 'What makes the sound', 'text-to-audio' ) }
 					</legend>
-					{ tiles.map( ( player ) => {
-						const words = engineWords(
-							player,
-							natural,
-							hasEngineFill
-						);
+					{ ( grouped || tiles ).map( ( player ) => {
+						const isGroup = player.group === 'own';
+						const words =
+							( grouped && groupedWords( player, natural ) ) ||
+							engineWords( player, natural, hasEngineFill );
 						const needsConnection =
 							player.id === natural && ! connected;
-						const id = 'atlasvoice-engine-' + player.id;
+						const checked = isGroup
+							? ownInUse
+							: player.id === playerId;
+						const id =
+							'atlasvoice-engine-' +
+							( isGroup ? 'own' : player.id );
 
 						return (
 							// A locked tile is a way to the Connect card: a click
@@ -268,10 +363,10 @@ export default function VoiceChoice( {
 							// same through the button in its text.
 							// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 							<div
-								key={ player.id }
+								key={ isGroup ? 'own' : player.id }
 								className={
 									'atlasvoice-tile' +
-									( player.id === playerId ? ' is-on' : '' ) +
+									( checked ? ' is-on' : '' ) +
 									( needsConnection ? ' is-locked' : '' )
 								}
 								onClick={
@@ -282,13 +377,21 @@ export default function VoiceChoice( {
 									type="radio"
 									id={ id }
 									name="atlasvoice-engine"
-									checked={ player.id === playerId }
+									checked={ checked }
 									disabled={ needsConnection }
 									aria-describedby={ id + '-text' }
 									onChange={ () => chooseEngine( player.id ) }
 								/>
 								<label htmlFor={ id }>
 									<b>{ words.title }</b>
+									{ grouped && player.kind === 'cloud' && (
+										<Chip tone="ok">
+											{ __(
+												'In your licence',
+												'text-to-audio'
+											) }
+										</Chip>
+									) }
 									{ player.id === natural && pending && (
 										<Chip tone="warn">
 											{ __(
@@ -337,6 +440,23 @@ export default function VoiceChoice( {
 						);
 					} ) }
 				</fieldset>
+				{ grouped && ownInUse && ownEngines.length > 1 && (
+					<div className="atlasvoice-section">
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'Provider', 'text-to-audio' ) }
+							value={ String( playerId ) }
+							options={ ownEngines.map( ( player ) => ( {
+								label: player.name,
+								value: String( player.id ),
+							} ) ) }
+							onChange={ ( value ) =>
+								chooseEngine( Number( value ) )
+							}
+						/>
+					</div>
+				) }
 			</Section>
 
 			{ readsInBrowser( inUse ) && (

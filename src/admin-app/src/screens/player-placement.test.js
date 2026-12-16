@@ -368,6 +368,50 @@ describe( 'Player › Placement', () => {
 			);
 		} );
 
+		it( 'can let nobody download the audio', async () => {
+			const site = fakeSite( PRO );
+			renderWithApp( <PlayerPlacement />, { boot: { isPro: true } } );
+			await screen.findByRole( 'radio', { name: 'Before the content' } );
+
+			fireEvent.click(
+				who( 'Allow audio download for' ).getByRole( 'radio', {
+					name: 'Nobody',
+				} )
+			);
+			fireEvent.click( saveButton() );
+
+			await waitFor( () =>
+				expect( site.posts ).toEqual( [ { download: [ 'none' ] } ] )
+			);
+		} );
+
+		it( 'shows Nobody chosen and no role boxes when nobody may download', async () => {
+			fakeSite( { ...PRO, download: [ 'none' ] } );
+			renderWithApp( <PlayerPlacement />, { boot: { isPro: true } } );
+			await screen.findByRole( 'radio', { name: 'Before the content' } );
+
+			expect(
+				who( 'Allow audio download for' ).getByRole( 'radio', {
+					name: 'Nobody',
+				} )
+			).toBeChecked();
+			expect(
+				screen.queryByRole( 'checkbox', { name: 'Administrator' } )
+			).toBeNull();
+		} );
+
+		it( 'has no Nobody choice for who sees the player', async () => {
+			fakeSite( PRO );
+			renderWithApp( <PlayerPlacement />, { boot: { isPro: true } } );
+			await screen.findByRole( 'radio', { name: 'Before the content' } );
+
+			expect(
+				who( 'Show the player to' ).queryByRole( 'radio', {
+					name: 'Nobody',
+				} )
+			).toBeNull();
+		} );
+
 		it( 'cannot be saved with no download role ticked', async () => {
 			fakeSite( PRO );
 			renderWithApp( <PlayerPlacement />, { boot: { isPro: true } } );

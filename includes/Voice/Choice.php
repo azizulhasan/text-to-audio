@@ -55,7 +55,7 @@ class Choice {
 	 * @return array {
 	 *     player_id: int, language: string, voice: string, rate: float, volume: float, pitch: int,
 	 *     connected: bool, natural_player_id: int, site_language: string,
-	 *     players: array<int, array{id:int, name:string, pro:bool, stores_audio:bool}>
+	 *     players: array<int, array{id:int, name:string, pro:bool, stores_audio:bool, kind:string}>
 	 * }
 	 */
 	public static function get() {
@@ -72,6 +72,9 @@ class Choice {
 				'name'         => isset( $player['name'] ) ? sanitize_text_field( (string) $player['name'] ) : '',
 				'pro'          => ! empty( $player['pro'] ),
 				'stores_audio' => ! empty( $player['mp3'] ),
+				// What kind of engine a plugin says it is ("cloud", "own"), so the
+				// setup can group the engines of the owner's own accounts.
+				'kind'         => isset( $player['kind'] ) && is_string( $player['kind'] ) ? sanitize_key( $player['kind'] ) : '',
 			);
 		}
 
