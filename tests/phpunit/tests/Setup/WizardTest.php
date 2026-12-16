@@ -324,6 +324,16 @@ class WizardTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/', $state['wporg_url'] );
 	}
 
+	// TTS-347: an active AtlasMCP is not offered again; the Done step links to its Connections screen.
+	public function test_the_setup_links_to_atlasmcp_connections() {
+		add_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_active' ) );
+		$state = Wizard::get()['atlasmcp'];
+		remove_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_active' ) );
+
+		$this->assertSame( 'active', $state['status'] );
+		$this->assertSame( admin_url( 'admin.php?page=ai-workflow-automation-ai-agent-hub&tab=connections' ), $state['connect_url'] );
+	}
+
 	public function test_adding_atlasmcp_that_is_already_active_changes_nothing() {
 		add_filter( 'tts_atlasmcp_promo', array( $this, 'atlasmcp_active' ) );
 		$response = $this->request( 'POST', '/tta/v1/setup/atlasmcp' );

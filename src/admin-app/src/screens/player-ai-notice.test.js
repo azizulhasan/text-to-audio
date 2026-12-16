@@ -454,7 +454,7 @@ describe( 'Player › AI notice › credit line', () => {
 		expect( await creditToggle() ).toBeChecked();
 		expect(
 			screen.getByText(
-				'Your site does not use the natural voice now, so visitors do not see the line.'
+				'Your site does not use AtlasVoice TTS now, so visitors do not see the line.'
 			)
 		).toBeInTheDocument();
 	} );

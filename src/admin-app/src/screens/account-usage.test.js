@@ -136,7 +136,7 @@ describe( 'Account numbers and words', () => {
 	} );
 
 	it( 'names the engines in words and keeps an unknown one as it is', () => {
-		expect( engineName( 'gtts' ) ).toBe( 'Natural voice' );
+		expect( engineName( 'gtts' ) ).toBe( 'AtlasVoice TTS' );
 		expect( engineName( 'cloud' ) ).toBe( 'Studio voices' );
 		expect( engineName( 'kokoro' ) ).toBe( 'kokoro' );
 		expect( engineName( 'constructor' ) ).toBe( 'constructor' );
@@ -203,7 +203,7 @@ describe( 'Account & plans › Usage', () => {
 		expect(
 			screen.getByText( ( 98800 ).toLocaleString() )
 		).toBeInTheDocument();
-		expect( screen.getByText( 'Natural voice' ) ).toBeInTheDocument();
+		expect( screen.getByText( 'AtlasVoice TTS' ) ).toBeInTheDocument();
 
 		const meter = screen.getByRole( 'progressbar' );
 		expect( meter ).toHaveAttribute( 'value', '1' );
@@ -308,7 +308,7 @@ describe( 'Account & plans › Usage', () => {
 		).toBeInTheDocument();
 		expect( screen.getByText( 'Premium' ) ).toBeInTheDocument();
 		expect(
-			screen.getByText( 'Natural voice, Studio voices' )
+			screen.getByText( 'AtlasVoice TTS, Studio voices' )
 		).toBeInTheDocument();
 		expect( screen.queryByRole( 'progressbar' ) ).not.toBeInTheDocument();
 		expect(
@@ -444,7 +444,7 @@ describe( 'Account & plans › Usage', () => {
 		).toBeInTheDocument();
 
 		fireEvent.click(
-			screen.getByRole( 'button', { name: 'Connect the natural voice' } )
+			screen.getByRole( 'button', { name: 'Connect AtlasVoice TTS' } )
 		);
 
 		expect( context.go ).toHaveBeenCalledWith( 'voice' );

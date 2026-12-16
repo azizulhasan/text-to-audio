@@ -187,6 +187,13 @@ const agree = () =>
 			name: 'Send post text to AtlasVoice to make the audio',
 		} )
 	);
+// TTS-347: the connection card shows while AtlasVoice TTS (or Cloud) is chosen.
+const chooseTts = async () => {
+	fireEvent.click(
+		await screen.findByRole( 'radio', { name: /AtlasVoice TTS/ } )
+	);
+	await act( async () => {} );
+};
 const pressConnect = async () => {
 	fireEvent.click( screen.getByRole( 'button', { name: 'Connect' } ) );
 	await act( async () => {} );
@@ -219,8 +226,9 @@ describe( 'Voice › Voice', () => {
 	it( 'asks the site for the current connection and the current voice', async () => {
 		const site = fakeSite();
 		renderWithApp( <VoiceVoice /> );
+		await chooseTts();
 
-		await screen.findByText( 'Connect the natural voice' );
+		await screen.findByText( 'Connect AtlasVoice TTS' );
 
 		expect(
 			site.calls.map( ( c ) => c.method + ' ' + c.url ).sort()
@@ -260,7 +268,7 @@ describe( 'Voice › Voice', () => {
 				await screen.findByRole( 'radio', { name: /Browser voice/ } )
 			).toBeChecked();
 			expect(
-				screen.getByRole( 'radio', { name: /Natural voice/ } )
+				screen.getByRole( 'radio', { name: /AtlasVoice TTS/ } )
 			).not.toBeChecked();
 			expect( screen.getAllByRole( 'radio' ) ).toHaveLength( 2 );
 		} );
@@ -283,57 +291,66 @@ describe( 'Voice › Voice', () => {
 			).toBe( 'voice_cloud' );
 		} );
 
-		it( 'does not let the natural voice be chosen before the site is connected', async () => {
+		it( 'lets AtlasVoice TTS be chosen before the site is connected, and shows the Connect card under it', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
 
 			const natural = await screen.findByRole( 'radio', {
-				name: /Natural voice/,
+				name: /AtlasVoice TTS/,
 			} );
-			expect( natural ).toBeDisabled();
-			expect( natural ).toHaveAccessibleDescription(
-				/Connect it below to choose it\./
-			);
+			expect( natural ).toBeEnabled();
+			expect(
+				screen.queryByText( 'Connect AtlasVoice TTS' )
+			).not.toBeInTheDocument();
+
+			await chooseTts();
+			expect( natural ).toBeChecked();
+			expect(
+				screen.getByText( 'Connect AtlasVoice TTS' )
+			).toBeInTheDocument();
 		} );
 
-		it( 'brings the owner to the Connect card from the locked natural voice', async () => {
+		it( 'shows no connection card while the browser voice is chosen', async () => {
+			fakeSite( CONNECTED );
+			renderWithApp( <VoiceVoice /> );
+			await screen.findByRole( 'radio', { name: /Browser voice/ } );
+
+			expect(
+				screen.queryByText( 'AtlasVoice TTS connection' )
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText( 'Connect AtlasVoice TTS' )
+			).not.toBeInTheDocument();
+		} );
+
+		it( 'says on every tile whether its engine can be used', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
 			const natural = await screen.findByRole( 'radio', {
-				name: /Natural voice/,
+				name: /AtlasVoice TTS/,
 			} );
-			const scrolled = jest.fn();
-			window.Element.prototype.scrollIntoView = scrolled;
-			const email = screen.getByLabelText( 'Email for usage notices' );
 
-			// A click anywhere on the tile, as a mouse user does.
-			fireEvent.click( natural.closest( '.atlasvoice-tile' ) );
-			expect( scrolled ).toHaveBeenCalledTimes( 1 );
-			expect( email ).toHaveFocus();
-			expect( natural ).not.toBeChecked();
-
-			// The button in its text, as a keyboard user does.
-			email.blur();
-			fireEvent.click(
-				screen.getByRole( 'button', {
-					name: 'Connect it below to choose it.',
-				} )
+			expect( natural.closest( 'div' ) ).toHaveTextContent(
+				'Not connected'
 			);
-			expect( scrolled ).toHaveBeenCalledTimes( 2 );
-			expect( email ).toHaveFocus();
-			delete window.Element.prototype.scrollIntoView;
+			expect(
+				screen
+					.getByRole( 'radio', { name: /Browser voice/ } )
+					.closest( 'div' )
+			).toHaveTextContent( 'No account needed' );
 		} );
 
 		it( 'follows the connection made on this screen, not the first answer', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			agree();
 			await pressConnect();
 
 			expect(
-				await screen.findByRole( 'radio', { name: /Natural voice/ } )
+				await screen.findByRole( 'radio', { name: /AtlasVoice TTS/ } )
 			).toBeEnabled();
 		} );
 
@@ -464,7 +481,7 @@ describe( 'Voice › Voice', () => {
 			renderWithApp( <VoiceVoice /> );
 
 			fireEvent.click(
-				await screen.findByRole( 'radio', { name: /Natural voice/ } )
+				await screen.findByRole( 'radio', { name: /AtlasVoice TTS/ } )
 			);
 			expect( screen.getByLabelText( 'Language' ) ).toHaveValue(
 				'en-us'
@@ -620,7 +637,7 @@ describe( 'Voice › Voice', () => {
 				).length
 			).toBeGreaterThan( 0 );
 			expect(
-				screen.getByText( 'Connect the natural voice' )
+				screen.getByText( 'Connect AtlasVoice TTS' )
 			).toBeInTheDocument();
 		} );
 	} );
@@ -629,7 +646,8 @@ describe( 'Voice › Voice', () => {
 		it( 'starts with the box unticked and the site’s email filled in', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			expect(
 				screen.getByLabelText( 'Email for usage notices' )
@@ -647,6 +665,7 @@ describe( 'Voice › Voice', () => {
 		it( 'says exactly what is sent, before anything is sent', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
+			await chooseTts();
 
 			expect(
 				await screen.findByText(
@@ -658,7 +677,8 @@ describe( 'Voice › Voice', () => {
 		it( 'sends nothing while the box is not ticked', async () => {
 			const site = fakeSite();
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			await pressConnect();
 
@@ -668,7 +688,8 @@ describe( 'Voice › Voice', () => {
 		it( 'sends nothing without a usable email, and says what is missing', async () => {
 			const site = fakeSite();
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			type( 'owner' );
 			agree();
@@ -683,7 +704,8 @@ describe( 'Voice › Voice', () => {
 		it( 'connects after the email and the tick, and sends consent', async () => {
 			const site = fakeSite();
 			const { context } = renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			type( ' owner@example.org ' );
 			agree();
@@ -703,11 +725,11 @@ describe( 'Voice › Voice', () => {
 			] );
 			expect(
 				await screen.findByRole( 'heading', {
-					name: 'Natural voice connection',
+					name: 'AtlasVoice TTS connection',
 				} )
 			).toBeInTheDocument();
 			expect( context.notify ).toHaveBeenCalledWith(
-				'Connected. New audio uses the natural voice.'
+				'Connected. New audio uses AtlasVoice TTS.'
 			);
 		} );
 
@@ -720,7 +742,8 @@ describe( 'Voice › Voice', () => {
 				},
 			} );
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			const share = screen.getByRole( 'checkbox', {
 				name: /sharing diagnostic data \(optional\)/,
@@ -742,7 +765,8 @@ describe( 'Voice › Voice', () => {
 		it( 'shows no diagnostics choice when the site does not offer it', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			expect(
 				screen.queryByRole( 'checkbox', { name: /diagnostic/ } )
@@ -752,6 +776,7 @@ describe( 'Voice › Voice', () => {
 		it( 'links to the privacy policy and the terms', async () => {
 			fakeSite();
 			renderWithApp( <VoiceVoice /> );
+			await chooseTts();
 
 			expect(
 				await screen.findByRole( 'link', { name: /Privacy policy/ } )
@@ -774,7 +799,8 @@ describe( 'Voice › Voice', () => {
 				} ),
 			} );
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			agree();
 			await pressConnect();
@@ -802,7 +828,8 @@ describe( 'Voice › Voice', () => {
 				} ),
 			} );
 			const { context } = renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			agree();
 			await pressConnect();
@@ -845,7 +872,8 @@ describe( 'Voice › Voice', () => {
 		it( 'says who owns it and asks before moving it', async () => {
 			const site = fakeSite( NOT_CONNECTED, owned() );
 			const { context } = renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			type( 'owner@example.org' );
 			agree();
@@ -882,7 +910,7 @@ describe( 'Voice › Voice', () => {
 			} );
 			expect(
 				await screen.findByRole( 'heading', {
-					name: 'Natural voice connection',
+					name: 'AtlasVoice TTS connection',
 				} )
 			).toBeInTheDocument();
 		} );
@@ -890,7 +918,8 @@ describe( 'Voice › Voice', () => {
 		it( 'offers no move when the service says it cannot be moved', async () => {
 			fakeSite( NOT_CONNECTED, owned( false ) );
 			renderWithApp( <VoiceVoice /> );
-			await screen.findByText( 'Connect the natural voice' );
+			await chooseTts();
+			await screen.findByText( 'Connect AtlasVoice TTS' );
 
 			agree();
 			await pressConnect();
@@ -908,6 +937,7 @@ describe( 'Voice › Voice', () => {
 		it( 'shows the email and only the start of the key', async () => {
 			fakeSite( { ...CONNECTED, leaked: KEY } );
 			const { container } = renderWithApp( <VoiceVoice /> );
+			await chooseTts();
 
 			expect(
 				await screen.findByText( 'owner@example.org' )
@@ -922,6 +952,7 @@ describe( 'Voice › Voice', () => {
 		it( 'leads to the plan and usage', async () => {
 			fakeSite( CONNECTED );
 			const { context } = renderWithApp( <VoiceVoice /> );
+			await chooseTts();
 
 			fireEvent.click(
 				await screen.findByRole( 'button', {
@@ -935,6 +966,7 @@ describe( 'Voice › Voice', () => {
 		it( 'asks before disconnecting, and disconnects only after yes', async () => {
 			const site = fakeSite( CONNECTED );
 			const { context } = renderWithApp( <VoiceVoice /> );
+			await chooseTts();
 
 			fireEvent.click(
 				await screen.findByRole( 'button', { name: 'Disconnect' } )
@@ -944,7 +976,7 @@ describe( 'Voice › Voice', () => {
 				site.calls.filter( ( c ) => c.method === 'DELETE' )
 			).toHaveLength( 0 );
 			const question = context.confirm.mock.calls[ 0 ][ 0 ];
-			expect( question.title ).toBe( 'Disconnect the natural voice?' );
+			expect( question.title ).toBe( 'Disconnect AtlasVoice TTS?' );
 			expect( question.destructive ).toBe( true );
 
 			await act( async () => {
@@ -955,7 +987,7 @@ describe( 'Voice › Voice', () => {
 				site.calls.filter( ( c ) => c.method === 'DELETE' )
 			).toHaveLength( 1 );
 			expect(
-				await screen.findByText( 'Connect the natural voice' )
+				await screen.findByText( 'Connect AtlasVoice TTS' )
 			).toBeInTheDocument();
 			expect( context.notify ).toHaveBeenCalledWith(
 				'Disconnected. Audio already made keeps playing.'
@@ -967,6 +999,7 @@ describe( 'Voice › Voice', () => {
 			const { context } = renderWithApp( <VoiceVoice />, {
 				boot: { isPro: true },
 			} );
+			await chooseTts();
 
 			expect(
 				(
@@ -985,6 +1018,7 @@ describe( 'Voice › Voice', () => {
 		it( 'says when every site of the licence is in use', async () => {
 			fakeSite( { ...CONNECTED, license_seats_full: true } );
 			renderWithApp( <VoiceVoice /> );
+			await chooseTts();
 
 			expect(
 				(
@@ -999,6 +1033,7 @@ describe( 'Voice › Voice', () => {
 	it( 'says when the key was revoked, and offers to connect again', async () => {
 		fakeSite( { ...NOT_CONNECTED, key_revoked: true } );
 		renderWithApp( <VoiceVoice /> );
+		await chooseTts();
 
 		expect(
 			await screen.findByText( 'This site was disconnected.' )
@@ -1017,21 +1052,24 @@ describe( 'Voice › Voice', () => {
 		fireEvent.click(
 			await screen.findByRole( 'button', { name: 'Try again' } )
 		);
+		await chooseTts();
 
 		expect(
-			await screen.findByText( 'Connect the natural voice' )
+			await screen.findByText( 'Connect AtlasVoice TTS' )
 		).toBeInTheDocument();
 	} );
 
 	it( 'has no accessibility violations before and after connecting', async () => {
 		fakeSite();
 		const before = renderWithApp( <VoiceVoice /> );
-		await screen.findByText( 'Connect the natural voice' );
+		await chooseTts();
+		await screen.findByText( 'Connect AtlasVoice TTS' );
 		expect( await axe( before.container ) ).toHaveNoViolations();
 		cleanup();
 
 		fakeSite( { ...CONNECTED, pending_approval: true } );
 		const after = renderWithApp( <VoiceVoice /> );
+		await chooseTts();
 		await screen.findByText( 'Waiting for approval' );
 		expect( await axe( after.container ) ).toHaveNoViolations();
 	}, 20000 ); // Two accessibility scans in one test: slow on a busy machine.
@@ -1041,10 +1079,11 @@ describe( 'Voice: the natural voice tile while the site waits for approval', () 
 	it( 'does not say Connected before the site is approved', async () => {
 		fakeSite( { ...CONNECTED, pending_approval: true } );
 		renderWithApp( <VoiceVoice /> );
+		await chooseTts();
 		await screen.findByText( 'Waiting for approval' );
 
 		const tile = screen
-			.getByRole( 'radio', { name: /Natural voice/ } )
+			.getByRole( 'radio', { name: /AtlasVoice TTS/ } )
 			.closest( '.atlasvoice-tile' );
 		expect( tile ).toHaveTextContent( 'Not approved yet' );
 		expect( tile ).not.toHaveTextContent( 'Connected' );
@@ -1053,10 +1092,11 @@ describe( 'Voice: the natural voice tile while the site waits for approval', () 
 	it( 'says Connected once the site is approved', async () => {
 		fakeSite( CONNECTED );
 		renderWithApp( <VoiceVoice /> );
-		await screen.findByText( 'Natural voice connection' );
+		await chooseTts();
+		await screen.findByText( 'AtlasVoice TTS connection' );
 
 		const tile = screen
-			.getByRole( 'radio', { name: /Natural voice/ } )
+			.getByRole( 'radio', { name: /AtlasVoice TTS/ } )
 			.closest( '.atlasvoice-tile' );
 		expect( tile ).toHaveTextContent( 'Connected' );
 		expect( tile ).not.toHaveTextContent( 'Not approved yet' );
@@ -1247,7 +1287,7 @@ describe( 'Voice: trying another engine and coming back', () => {
 		const saveButton = () => screen.getByRole( 'button', { name: 'Save' } );
 
 		expect(
-			await screen.findByRole( 'radio', { name: /Natural voice/ } )
+			await screen.findByRole( 'radio', { name: /AtlasVoice TTS/ } )
 		).toBeChecked();
 		expect( saveButton() ).toBeDisabled();
 
@@ -1259,7 +1299,7 @@ describe( 'Voice: trying another engine and coming back', () => {
 
 		// …and going back to the saved engine leaves nothing to save.
 		fireEvent.click(
-			screen.getByRole( 'radio', { name: /Natural voice/ } )
+			screen.getByRole( 'radio', { name: /AtlasVoice TTS/ } )
 		);
 		expect( saveButton() ).toBeDisabled();
 		expect( screen.getByLabelText( 'Language' ) ).toHaveValue( 'fr' );
@@ -1297,8 +1337,9 @@ describe( 'Voice › Voice › the languages AtlasVoice Cloud lists (TTS-378)', 
 	it( 'does not ask for a site that is not connected', async () => {
 		const site = fakeSite( NOT_CONNECTED, { voices: SERVICE_VOICES } );
 		renderWithApp( <VoiceVoice /> );
+		await chooseTts();
 
-		await screen.findByText( 'Connect the natural voice' );
+		await screen.findByText( 'Connect AtlasVoice TTS' );
 
 		expect( voiceCalls( site ) ).toHaveLength( 0 );
 	} );

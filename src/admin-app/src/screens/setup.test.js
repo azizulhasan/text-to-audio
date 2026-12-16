@@ -385,12 +385,12 @@ describe( 'Setup', () => {
 			within( engines ).getByText( 'Browser voice' )
 		).toBeInTheDocument();
 		expect(
-			within( engines ).getByText( 'Natural voice' )
+			within( engines ).getByText( 'AtlasVoice TTS' )
 		).toBeInTheDocument();
-		// The natural voice is connected right here.
+		// The browser voice needs no connection, so no card asks for one.
 		expect(
-			screen.getByRole( 'textbox', { name: 'Email for usage notices' } )
-		).toBeInTheDocument();
+			screen.queryByRole( 'textbox', { name: 'Email for usage notices' } )
+		).not.toBeInTheDocument();
 		expect(
 			screen.queryByRole( 'button', { name: 'Choose another voice' } )
 		).not.toBeInTheDocument();
@@ -1070,7 +1070,7 @@ describe( 'Setup', () => {
 			],
 		};
 
-		it( 'shows AtlasVoice Cloud, the natural voice and your own provider, plus the voice in use', async () => {
+		it( 'shows every player with its status: AtlasVoice Cloud, AtlasVoice TTS, Default, Default Pro and your own provider', async () => {
 			fakeSite( { voice: PRO_VOICE } );
 			fakeVoice();
 			renderWithApp( <Setup />, { ...PRO, hash: '#/setup' } );
@@ -1084,17 +1084,17 @@ describe( 'Setup', () => {
 				.map( ( radio ) => radio.labels[ 0 ].textContent );
 			expect( names ).toEqual( [
 				'AtlasVoice CloudIn your licence',
-				'Natural voiceFree',
-				'Your own provider',
-				// The site uses the browser voice now, so it stays listed.
-				'Browser voice',
+				'AtlasVoice TTSNot connected',
+				'Default · Browser voiceNo account needed',
+				'Default Pro · Browser voiceNo account needed',
+				'Your own provider0 of 3 connected',
 			] );
 			expect(
 				within( engines ).queryByText( 'Google Cloud TTS' )
 			).toBeNull();
 			expect(
 				within( engines ).getByText(
-					'AtlasVoice TTS, unlimited with Pro.'
+					'Saved as MP3. Unlimited with Pro.'
 				)
 			).toBeInTheDocument();
 		} );

@@ -48,7 +48,7 @@ class Cloud_Connection_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'label'               => __( 'Connect to AtlasVoice Cloud', 'text-to-audio' ),
-					'description'         => __( 'Connects this site to AtlasVoice Cloud for the natural voice. It sends the site address, the site name and the email to AtlasVoice Cloud and stores the key it returns. From then on, the text of a post is sent to make its audio. Only call it when the site owner has agreed to that: "consent" must be true.', 'text-to-audio' ),
+					'description'         => __( 'Connects this site to AtlasVoice Cloud for AtlasVoice TTS. It sends the site address, the site name and the email to AtlasVoice Cloud and stores the key it returns. From then on, the text of a post is sent to make its audio. Only call it when the site owner has agreed to that: "consent" must be true.', 'text-to-audio' ),
 					'callback'            => array( __CLASS__, 'connect' ),
 					'permission_callback' => array( Route_Access::class, 'admin' ),
 					'args'                => array(

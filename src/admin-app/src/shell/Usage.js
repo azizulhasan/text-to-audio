@@ -69,7 +69,7 @@ export function UsageMeter() {
 				aria-label={ sprintf(
 					/* translators: %d: a percentage. */
 					__(
-						'%d%% of the free natural voice used this month',
+						'%d%% of the free AtlasVoice TTS characters used this month',
 						'text-to-audio'
 					),
 					usage.percent

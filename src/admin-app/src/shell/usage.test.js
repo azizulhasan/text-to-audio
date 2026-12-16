@@ -52,7 +52,7 @@ describe( 'UsageMeter', () => {
 		show( <UsageMeter />, { boot: boot( 'ok', 10000 ), go } );
 		fireEvent.click(
 			screen.getByRole( 'button', {
-				name: /20% of the free natural voice used/,
+				name: /20% of the free AtlasVoice TTS characters used/,
 			} )
 		);
 		expect( go ).toHaveBeenCalledWith( 'account:usage' );

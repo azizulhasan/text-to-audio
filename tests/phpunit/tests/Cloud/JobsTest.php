@@ -912,7 +912,7 @@ class JobsTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( 'error', WP_CLI::$log[0][0] );
-		$this->assertStringContainsString( 'Connect the natural voice first', WP_CLI::$log[0][1] );
+		$this->assertStringContainsString( 'Connect AtlasVoice TTS first', WP_CLI::$log[0][1] );
 	}
 
 	public function test_status_can_ask_the_service_now_and_prints_the_file() {

@@ -224,7 +224,7 @@ describe( 'Account & plans › Plans', () => {
 		).toBeInTheDocument();
 		expect(
 			within( table ).getByRole( 'rowheader', {
-				name: 'Natural voice (MP3)',
+				name: 'AtlasVoice TTS (MP3)',
 			} )
 		).toBeInTheDocument();
 		expect( within( table ).getAllByRole( 'row' ) ).toHaveLength(

@@ -34,9 +34,10 @@ class Atlasmcp {
 	/**
 	 * Where AtlasMCP stands on this site.
 	 *
-	 * @return array{status:string, can_add:bool, wporg_url:string}
+	 * @return array{status:string, can_add:bool, wporg_url:string, connect_url:string}
 	 *               status: missing|installed|active. can_add: the current user
-	 *               may install (missing) or activate (installed) it.
+	 *               may install (missing) or activate (installed) it. connect_url:
+	 *               AtlasMCP's Connections screen, where an AI app is connected.
 	 */
 	public static function state() {
 		$promo  = TTA_Helper::get_atlasmcp_promo();
@@ -50,9 +51,10 @@ class Atlasmcp {
 		}
 
 		return array(
-			'status'    => $status,
-			'can_add'   => $can_add,
-			'wporg_url' => 'https://wordpress.org/plugins/' . self::SLUG . '/',
+			'status'      => $status,
+			'can_add'     => $can_add,
+			'wporg_url'   => 'https://wordpress.org/plugins/' . self::SLUG . '/',
+			'connect_url' => admin_url( 'admin.php?page=' . self::SLUG . '&tab=connections' ),
 		);
 	}
 

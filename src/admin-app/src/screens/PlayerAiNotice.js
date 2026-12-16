@@ -312,7 +312,7 @@ export default function PlayerAiNotice() {
 												! credit.saved.showing && (
 													<p className="atlasvoice-weak">
 														{ __(
-															'Your site does not use the natural voice now, so visitors do not see the line.',
+															'Your site does not use AtlasVoice TTS now, so visitors do not see the line.',
 															'text-to-audio'
 														) }
 													</p>

@@ -54,7 +54,7 @@ class WordPressScreensTest extends WP_UnitTestCase {
 	public function test_the_voice_is_named_not_numbered() {
 		$this->assertSame( 'Browser voice', TTA_Admin::network_row_words( true, true, 1 )['voice'] );
 		$this->assertSame( 'Browser voice', TTA_Admin::network_row_words( true, true, 2 )['voice'] );
-		$this->assertSame( 'Natural voice', TTA_Admin::network_row_words( true, true, Service::PLAYER_ID )['voice'] );
+		$this->assertSame( 'AtlasVoice TTS', TTA_Admin::network_row_words( true, true, Service::PLAYER_ID )['voice'] );
 		$this->assertSame( '', TTA_Admin::network_row_words( true, true, 0 )['voice'] );
 		$this->assertSame( '', TTA_Admin::network_row_words( true, true, 99 )['voice'], 'An engine this site does not have has no name to show.' );
 	}
@@ -99,7 +99,7 @@ class WordPressScreensTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'Can we help first?', $html );
 		$this->assertStringContainsString( 'Most problems take two minutes to fix.', $html );
-		foreach ( array( 'The player doesn’t show', 'Run the health check', 'The voice sounds robotic', 'Try the natural voice', 'Cancel', 'No thanks, deactivate' ) as $words ) {
+		foreach ( array( 'The player doesn’t show', 'Run the health check', 'The voice sounds robotic', 'Try AtlasVoice TTS', 'Cancel', 'No thanks, deactivate' ) as $words ) {
 			$this->assertStringContainsString( $words, $html );
 		}
 		$this->assertStringNotContainsString( 'Having trouble?', $html );

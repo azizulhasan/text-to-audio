@@ -45,7 +45,7 @@ class Wizard {
 	 *     voice: string, stores_audio: bool,
 	 *     sample: array{id:int, title:string, text:string, url:string, language:string}|null,
 	 *     links: array{demo:string, designs:string},
-	 *     atlasmcp: array{status:string, can_add:bool, wporg_url:string}
+	 *     atlasmcp: array{status:string, can_add:bool, wporg_url:string, connect_url:string}
 	 * }
 	 */
 	public static function get() {

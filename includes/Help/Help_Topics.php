@@ -69,7 +69,7 @@ class Help_Topics {
 			'setup:voice'         => self::topic(
 				__( 'Setup step: choose the voice', 'text-to-audio' ),
 				array(
-					__( 'Pick what makes the sound: the device voice or a natural voice.', 'text-to-audio' ),
+					__( 'Pick what makes the sound: the device voice or AtlasVoice TTS.', 'text-to-audio' ),
 					__( 'Press play on a voice to hear it.', 'text-to-audio' ),
 					__( 'Click Continue.', 'text-to-audio' ),
 				),

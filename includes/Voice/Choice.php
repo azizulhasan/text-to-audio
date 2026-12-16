@@ -55,7 +55,7 @@ class Choice {
 	 * @return array {
 	 *     player_id: int, language: string, voice: string, rate: float, volume: float, pitch: int,
 	 *     connected: bool, natural_player_id: int, site_language: string,
-	 *     players: array<int, array{id:int, name:string, pro:bool, stores_audio:bool, kind:string}>
+	 *     players: array<int, array{id:int, name:string, pro:bool, stores_audio:bool, kind:string, account:string}>
 	 * }
 	 */
 	public static function get() {
@@ -75,6 +75,9 @@ class Choice {
 				// What kind of engine a plugin says it is ("cloud", "own"), so the
 				// setup can group the engines of the owner's own accounts.
 				'kind'         => isset( $player['kind'] ) && is_string( $player['kind'] ) ? sanitize_key( $player['kind'] ) : '',
+				// Whether the account the engine needs is connected, so every tile
+				// can say so: connected, missing, or '' when it needs none.
+				'account'      => self::account_of( (int) $player['id'] ),
 			);
 		}
 
@@ -91,6 +94,33 @@ class Choice {
 			'site_language'     => str_replace( '_', '-', (string) get_locale() ),
 			'players'           => $players,
 		);
+	}
+
+	/**
+	 * Whether the account an engine needs is connected.
+	 *
+	 * Free knows its own engine, AtlasVoice TTS. An extension answers for its
+	 * engines through the atlasvoice_engine_account filter (AtlasVoice Pro: the
+	 * key of Google Cloud, OpenAI or ElevenLabs). Anything else reads as ''.
+	 *
+	 * @param int $id The engine's id.
+	 *
+	 * @return string connected|missing|'' ('' = needs no account, or not known).
+	 */
+	private static function account_of( $id ) {
+		if ( (int) TTA_AtlasVoice_Service::PLAYER_ID === $id ) {
+			return TTA_AtlasVoice_Service::is_connected() ? 'connected' : 'missing';
+		}
+
+		/**
+		 * Filters whether the account an engine needs is connected.
+		 *
+		 * @param string $account '' (needs none, or not known), 'connected' or 'missing'.
+		 * @param int    $id      The engine's id.
+		 */
+		$account = apply_filters( 'atlasvoice_engine_account', '', $id );
+
+		return in_array( $account, array( 'connected', 'missing' ), true ) ? $account : '';
 	}
 
 	/**
@@ -190,7 +220,7 @@ class Choice {
 					if ( (int) TTA_AtlasVoice_Service::PLAYER_ID === $id && ! TTA_AtlasVoice_Service::is_connected() ) {
 						return new \WP_Error(
 							'not_connected',
-							__( 'Connect the natural voice first. Until then it cannot make audio.', 'text-to-audio' ),
+							__( 'Connect AtlasVoice TTS first. Until then it cannot make audio.', 'text-to-audio' ),
 							array( 'status' => 409 )
 						);
 					}

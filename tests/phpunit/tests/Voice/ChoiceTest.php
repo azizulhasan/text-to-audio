@@ -112,6 +112,39 @@ class ChoiceTest extends WP_UnitTestCase {
 		$this->assertSame( '', $by_id[1]['kind'] );
 	}
 
+	// TTS-347 (owner review 2026-12-16): every tile says whether its engine's account works.
+	public function test_atlasvoice_tts_says_whether_its_account_is_connected() {
+		$by_id = array_column( Choice::get()['players'], null, 'id' );
+		$this->assertSame( 'missing', $by_id[ Service::PLAYER_ID ]['account'] );
+		$this->assertSame( '', $by_id[1]['account'], 'The browser voice needs no account.' );
+
+		$this->connect();
+		$by_id = array_column( Choice::get()['players'], null, 'id' );
+		$this->assertSame( 'connected', $by_id[ Service::PLAYER_ID ]['account'] );
+	}
+
+	public function test_an_extension_says_whether_its_engine_account_is_connected() {
+		$players = function ( $list ) {
+			$list[9]  = array( 'id' => 9, 'name' => 'Keyed', 'pro' => true, 'mp3' => true, 'kind' => 'own' );
+			$list[10] = array( 'id' => 10, 'name' => 'Keyless', 'pro' => true, 'mp3' => true, 'kind' => 'own' );
+			$list[11] = array( 'id' => 11, 'name' => 'Odd', 'pro' => true, 'mp3' => true );
+
+			return $list;
+		};
+		$account = function ( $state, $id ) {
+			return array( 9 => 'connected', 10 => 'missing', 11 => 'yes<b>' )[ $id ] ?? $state;
+		};
+		add_filter( 'tts_available_players', $players );
+		add_filter( 'atlasvoice_engine_account', $account, 10, 2 );
+		$by_id = array_column( Choice::get()['players'], null, 'id' );
+		remove_filter( 'atlasvoice_engine_account', $account, 10 );
+		remove_filter( 'tts_available_players', $players );
+
+		$this->assertSame( 'connected', $by_id[9]['account'] );
+		$this->assertSame( 'missing', $by_id[10]['account'] );
+		$this->assertSame( '', $by_id[11]['account'], 'Only connected or missing is passed on.' );
+	}
+
 	public function test_it_reads_what_the_classic_screen_saved_in_either_shape() {
 		update_option(
 			Choice::LISTENING_OPTION,
@@ -484,6 +517,6 @@ class ChoiceTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame( 'error', WP_CLI::$log[0][0] );
-		$this->assertStringContainsString( 'Connect the natural voice first', WP_CLI::$log[0][1] );
+		$this->assertStringContainsString( 'Connect AtlasVoice TTS first', WP_CLI::$log[0][1] );
 	}
 }

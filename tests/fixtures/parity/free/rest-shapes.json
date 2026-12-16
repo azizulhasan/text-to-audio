@@ -1095,6 +1095,7 @@
             "shape": {
                 "atlasmcp": {
                     "can_add": "bool",
+                    "connect_url": "string",
                     "status": "string",
                     "wporg_url": "string"
                 },
@@ -1322,6 +1323,7 @@
                 "players": [
                     "list",
                     {
+                        "account": "string",
                         "id": "number",
                         "kind": "string",
                         "name": "string",

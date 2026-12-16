@@ -222,7 +222,7 @@ function ProCard( { demo, onHide } ) {
 					<ul>
 						<li>
 							{ __(
-								'Studio voices, with no monthly limit on the natural voice.',
+								'Studio voices, with no monthly limit on AtlasVoice TTS.',
 								'text-to-audio'
 							) }
 						</li>
@@ -285,7 +285,7 @@ function UsageCard( { usage } ) {
 		<Card>
 			<CardHeader>
 				<h2 className="atlasvoice-card-title">
-					{ __( 'Natural voice this month', 'text-to-audio' ) }
+					{ __( 'AtlasVoice TTS this month', 'text-to-audio' ) }
 				</h2>
 				<Button variant="link" onClick={ () => go( 'account:usage' ) }>
 					{ __( 'See usage', 'text-to-audio' ) }

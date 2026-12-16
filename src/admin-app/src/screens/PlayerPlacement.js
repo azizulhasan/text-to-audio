@@ -125,12 +125,18 @@ function RoleChoice( { name, label, help, value, roles, onChange, nobody } ) {
 			value: 'everyone',
 		},
 		{
-			label: __( 'Only logged-in people with these roles', 'text-to-audio' ),
+			label: __(
+				'Only logged-in people with these roles',
+				'text-to-audio'
+			),
 			value: 'roles',
 		},
 	];
 	if ( nobody ) {
-		options.push( { label: __( 'Nobody', 'text-to-audio' ), value: 'nobody' } );
+		options.push( {
+			label: __( 'Nobody', 'text-to-audio' ),
+			value: 'nobody',
+		} );
 	}
 
 	const toggle = ( id, on ) => {

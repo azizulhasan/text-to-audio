@@ -1681,7 +1681,7 @@ class TTA_Admin
             if ($player_id <= 2) {
                 $voice = __('Browser voice', 'text-to-audio');
             } elseif (class_exists('\\TTA\\TTA_AtlasVoice_Service') && \TTA\TTA_AtlasVoice_Service::PLAYER_ID === $player_id) {
-                $voice = __('Natural voice', 'text-to-audio');
+                $voice = __('AtlasVoice TTS', 'text-to-audio');
             } elseif (isset($players[$player_id]['name'])) {
                 $voice = sanitize_text_field((string) $players[$player_id]['name']);
             }
@@ -1936,7 +1936,7 @@ class TTA_Admin
                     <li style="<?php echo esc_attr( $row_style ); ?>">
                         <span><?php echo esc_html__( 'The voice sounds robotic', 'text-to-audio' ); ?></span>
                         <a href="<?php echo esc_url( $voice_url ); ?>" style="<?php echo esc_attr( $link_style ); ?>">
-                            <?php echo esc_html__( 'Try the natural voice', 'text-to-audio' ); ?>
+                            <?php echo esc_html__( 'Try AtlasVoice TTS', 'text-to-audio' ); ?>
                         </a>
                     </li>
                 </ul>

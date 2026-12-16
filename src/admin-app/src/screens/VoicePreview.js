@@ -7,7 +7,7 @@
 import { __ } from '@wordpress/i18n';
 
 import { Facts, PreviewColumn } from '../shell/parts';
-import PlayerPicture from '../shell/PlayerPicture';
+import PlayerPicture, { AudioPlayerPicture } from '../shell/PlayerPicture';
 import useRead from '../shell/use-read';
 import { engineWords } from './VoiceChoice';
 
@@ -64,7 +64,19 @@ export default function VoicePreview( { values, dirty } ) {
 			note={ note }
 		>
 			<div className="atlasvoice-preview-page">
-				{ look ? (
+				{ /* The player of the engine on screen: an engine that saves
+				   audio plays it in the MP3 player, the others in the button. */ }
+				{ look && player.stores_audio && (
+					<AudioPlayerPicture
+						look={ look }
+						voice={ engine }
+						label={ __(
+							'The audio player with its saved look',
+							'text-to-audio'
+						) }
+					/>
+				) }
+				{ look && ! player.stores_audio && (
 					<PlayerPicture
 						values={ look }
 						label={ __(
@@ -72,7 +84,8 @@ export default function VoicePreview( { values, dirty } ) {
 							'text-to-audio'
 						) }
 					/>
-				) : (
+				) }
+				{ ! look && (
 					<div
 						className="atlasvoice-preview-player"
 						aria-hidden="true"

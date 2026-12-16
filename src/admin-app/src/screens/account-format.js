@@ -76,7 +76,7 @@ export function formatDay( iso ) {
  */
 export function engineName( engine ) {
 	const names = {
-		gtts: __( 'Natural voice', 'text-to-audio' ),
+		gtts: __( 'AtlasVoice TTS', 'text-to-audio' ),
 		cloud: __( 'Studio voices', 'text-to-audio' ),
 	};
 

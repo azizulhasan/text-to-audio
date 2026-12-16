@@ -14,6 +14,7 @@ import {
 	Button,
 	Card,
 	CardBody,
+	Notice,
 	RangeControl,
 	SelectControl,
 } from '@wordpress/components';
@@ -36,6 +37,11 @@ import {
 } from './voice-options';
 
 /**
+ * Id of the card that connects AtlasVoice TTS (VoiceVoice's ConnectCard).
+ */
+export const CONNECT_CARD_ID = 'atlasvoice-connect-card';
+
+/**
  * The words of an engine tile.
  *
  * @param {Object}  player     { id, name, pro, stores_audio }.
@@ -43,35 +49,6 @@ import {
  * @param {boolean} voicesHere Whether an extension shows its engines' voices on this screen.
  * @return {Object} { title, text }.
  */
-/**
- * Id of the card that connects the natural voice (VoiceVoice's ConnectCard).
- */
-export const CONNECT_CARD_ID = 'atlasvoice-connect-card';
-
-/**
- * Brings the owner to the card that connects the natural voice and puts the
- * cursor in its email field, so the locked Natural voice tile leads somewhere.
- */
-export function goToConnect() {
-	const card = document.getElementById( CONNECT_CARD_ID );
-	if ( ! card ) {
-		return;
-	}
-	const still =
-		window.matchMedia &&
-		window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-	if ( card.scrollIntoView ) {
-		card.scrollIntoView( {
-			behavior: still ? 'auto' : 'smooth',
-			block: 'start',
-		} );
-	}
-	const email = card.querySelector( 'input[type="email"]' );
-	if ( email ) {
-		email.focus( { preventScroll: true } );
-	}
-}
-
 export function engineWords( player, natural, voicesHere ) {
 	if ( player.id === BROWSER_PLAYER ) {
 		return {
@@ -86,7 +63,7 @@ export function engineWords( player, natural, voicesHere ) {
 	if ( player.id === natural ) {
 		const chars = freeMonthlyCharsText();
 		return {
-			title: __( 'Natural voice', 'text-to-audio' ),
+			title: __( 'AtlasVoice TTS', 'text-to-audio' ),
 			text: chars
 				? sprintf(
 						/* translators: %s: characters a month on the free plan, for example 5,000. */
@@ -115,17 +92,17 @@ export function engineWords( player, natural, voicesHere ) {
 }
 
 /**
- * The engines as the setup shows them with Pro: AtlasVoice Cloud, the
- * natural voice, and one tile for every engine that runs on the owner's own
- * account. The engine in use, or the one the screen opened with, stays listed
- * whatever it is, so the setup never hides an existing site's choice.
+ * The engines as the setup shows them with Pro: AtlasVoice Cloud, AtlasVoice
+ * TTS, every other engine of the site (the browser players Default and
+ * Default Pro), and one tile for all the engines that run on the owner's own
+ * account. Every engine stays choosable, so no site loses its player.
  *
  * It applies only when a plugin says what kind its engines are (Pro sets
  * "cloud" and "own"); otherwise the setup lists the engines one by one.
  *
  * @param {Object[]} players  The site's engines.
  * @param {number}   natural  Id of the natural voice engine.
- * @param {number[]} keep     Ids that must stay listed.
+ * @param {number[]} keep     Ids preferred for the own-account tile.
  * @param {number}   playerId The engine chosen now.
  * @return {Object[]|null} The tiles, or null when nothing is grouped.
  */
@@ -143,14 +120,13 @@ export function groupedTiles( players, natural, keep, playerId ) {
 	return [
 		...players.filter( ( player ) => player.kind === 'cloud' ),
 		...players.filter( ( player ) => player.id === natural ),
-		...( ownPick ? [ { ...ownPick, group: 'own' } ] : [] ),
 		...players.filter(
 			( player ) =>
 				player.kind !== 'own' &&
 				player.kind !== 'cloud' &&
-				player.id !== natural &&
-				keep.includes( player.id )
+				player.id !== natural
 		),
+		...( ownPick ? [ { ...ownPick, group: 'own' } ] : [] ),
 	];
 }
 
@@ -182,12 +158,171 @@ function groupedWords( player, natural ) {
 	}
 	if ( player.id === natural ) {
 		return {
-			title: __( 'Natural voice', 'text-to-audio' ),
-			text: __( 'AtlasVoice TTS, unlimited with Pro.', 'text-to-audio' ),
+			title: __( 'AtlasVoice TTS', 'text-to-audio' ),
+			text: __( 'Saved as MP3. Unlimited with Pro.', 'text-to-audio' ),
+		};
+	}
+	if ( player.id === BROWSER_PLAYER ) {
+		return {
+			title: __( 'Default · Browser voice', 'text-to-audio' ),
+			text: __(
+				'A Listen button, read by each visitor’s own device. No account needed.',
+				'text-to-audio'
+			),
+		};
+	}
+	if ( ! player.stores_audio ) {
+		return {
+			title: sprintf(
+				/* translators: %s: name of a player, for example Default Pro. */
+				__( '%s · Browser voice', 'text-to-audio' ),
+				player.name
+			),
+			text: __(
+				'The Pro player, read by each visitor’s own device. No account needed.',
+				'text-to-audio'
+			),
 		};
 	}
 
 	return null;
+}
+
+/**
+ * What a tile says about the account its engine needs.
+ *
+ * @param {Object}   player            The tile's engine ({ id, kind, stores_audio, account, group }).
+ * @param {Object}   context
+ * @param {number}   context.natural   Id of AtlasVoice TTS.
+ * @param {boolean}  context.connected Whether AtlasVoice TTS is connected.
+ * @param {boolean}  context.pending   Whether that connection waits for approval.
+ * @param {Object[]} context.own       The engines that run on the owner's own account.
+ * @return {Object|null} { tone, text }, or null to say nothing.
+ */
+export function engineStatus( player, { natural, connected, pending, own } ) {
+	const yes = { tone: 'ok', text: __( 'Connected', 'text-to-audio' ) };
+	const no = { tone: 'warn', text: __( 'Not connected', 'text-to-audio' ) };
+
+	if ( player.group === 'own' ) {
+		const ready = own.filter(
+			( engine ) => engine.account === 'connected'
+		).length;
+
+		return {
+			tone: ready ? 'ok' : 'warn',
+			text: sprintf(
+				/* translators: 1: providers with a working key, 2: all providers. */
+				__( '%1$d of %2$d connected', 'text-to-audio' ),
+				ready,
+				own.length
+			),
+		};
+	}
+	if ( player.id === natural ) {
+		if ( pending ) {
+			return {
+				tone: 'warn',
+				text: __( 'Not approved yet', 'text-to-audio' ),
+			};
+		}
+
+		return connected ? yes : no;
+	}
+	// AtlasVoice Cloud connects by itself with the Pro licence.
+	if ( player.kind === 'cloud' ) {
+		return connected
+			? yes
+			: { tone: 'ok', text: __( 'In your licence', 'text-to-audio' ) };
+	}
+	if ( player.account === 'connected' ) {
+		return yes;
+	}
+	if ( player.account === 'missing' ) {
+		return no;
+	}
+	if ( ! player.stores_audio ) {
+		return {
+			tone: '',
+			text: __( 'No account needed', 'text-to-audio' ),
+		};
+	}
+
+	return null;
+}
+
+/**
+ * A provider in the Provider list, with whether its key works.
+ *
+ * @param {Object} player The engine ({ name, account }).
+ * @return {string} "Google Cloud TTS · Connected".
+ */
+export function providerLabel( player ) {
+	if ( player.account === 'connected' ) {
+		return sprintf(
+			/* translators: %s: name of a voice provider. */
+			__( '%s · Connected', 'text-to-audio' ),
+			player.name
+		);
+	}
+	if ( player.account === 'missing' ) {
+		return sprintf(
+			/* translators: %s: name of a voice provider. */
+			__( '%s · Not connected', 'text-to-audio' ),
+			player.name
+		);
+	}
+
+	return player.name;
+}
+
+/**
+ * Says whether the chosen provider's key works, and where to add one.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.player The chosen engine.
+ * @param {Function} props.onOpen Opens Voice › Your own provider.
+ * @return {*} The notice, or nothing when the provider does not say.
+ */
+function ProviderNotice( { player, onOpen } ) {
+	if ( ! player || ! player.account ) {
+		return null;
+	}
+	const ready = player.account === 'connected';
+
+	return (
+		<div className="atlasvoice-notice-gap">
+			<Notice
+				status={ ready ? 'success' : 'warning' }
+				isDismissible={ false }
+				actions={ [
+					{
+						label: ready
+							? __( 'Change the key', 'text-to-audio' )
+							: __( 'Add the key', 'text-to-audio' ),
+						onClick: onOpen,
+					},
+				] }
+			>
+				{ ready
+					? sprintf(
+							/* translators: %s: name of a voice provider. */
+							__(
+								'%s is connected. The key works; they bill you directly.',
+								'text-to-audio'
+							),
+							player.name
+					  )
+					: sprintf(
+							/* translators: %s: name of a voice provider. */
+							__(
+								'%s is not connected yet. Add its key in Your own provider to use it.',
+								'text-to-audio'
+							),
+							player.name
+					  ) }
+			</Notice>
+		</div>
+	);
 }
 
 /**
@@ -238,7 +373,7 @@ export default function VoiceChoice( {
 	onExtensionSave,
 	inSetup,
 } ) {
-	const { boot } = useApp();
+	const { boot, go } = useApp();
 	const voices = useBrowserVoices();
 	// TTS-378: the natural voice's languages as AtlasVoice Cloud lists them,
 	// for a connected site; the plugin's own list until then and without it.
@@ -348,8 +483,12 @@ export default function VoiceChoice( {
 						const words =
 							( grouped && groupedWords( player, natural ) ) ||
 							engineWords( player, natural, hasEngineFill );
-						const needsConnection =
-							player.id === natural && ! connected;
+						const status = engineStatus( player, {
+							natural,
+							connected,
+							pending,
+							own: ownEngines,
+						} );
 						const checked = isGroup
 							? ownInUse
 							: player.id === playerId;
@@ -366,11 +505,7 @@ export default function VoiceChoice( {
 								key={ isGroup ? 'own' : player.id }
 								className={
 									'atlasvoice-tile' +
-									( checked ? ' is-on' : '' ) +
-									( needsConnection ? ' is-locked' : '' )
-								}
-								onClick={
-									needsConnection ? goToConnect : undefined
+									( checked ? ' is-on' : '' )
 								}
 							>
 								<input
@@ -378,41 +513,17 @@ export default function VoiceChoice( {
 									id={ id }
 									name="atlasvoice-engine"
 									checked={ checked }
-									disabled={ needsConnection }
 									aria-describedby={ id + '-text' }
 									onChange={ () => chooseEngine( player.id ) }
 								/>
 								<label htmlFor={ id }>
 									<b>{ words.title }</b>
-									{ grouped && player.kind === 'cloud' && (
-										<Chip tone="ok">
-											{ __(
-												'In your licence',
-												'text-to-audio'
-											) }
-										</Chip>
-									) }
-									{ player.id === natural && pending && (
-										<Chip tone="warn">
-											{ __(
-												'Not approved yet',
-												'text-to-audio'
-											) }
-										</Chip>
-									) }
-									{ player.id === natural && ! pending && (
+									{ status && (
 										<Chip
-											tone={ connected ? 'ok' : 'info' }
+											tone={ status.tone || undefined }
+											dot={ !! status.tone }
 										>
-											{ connected
-												? __(
-														'Connected',
-														'text-to-audio'
-												  )
-												: __(
-														'Free',
-														'text-to-audio'
-												  ) }
+											{ status.text }
 										</Chip>
 									) }
 								</label>
@@ -421,26 +532,12 @@ export default function VoiceChoice( {
 									className="atlasvoice-weak atlasvoice-tile-text"
 								>
 									{ words.text }
-									{ needsConnection && (
-										<>
-											{ ' ' }
-											<Button
-												variant="link"
-												className="atlasvoice-tile-connect"
-											>
-												{ __(
-													'Connect it below to choose it.',
-													'text-to-audio'
-												) }
-											</Button>
-										</>
-									) }
 								</p>
 							</div>
 						);
 					} ) }
 				</fieldset>
-				{ grouped && ownInUse && ownEngines.length > 1 && (
+				{ grouped && ownInUse && (
 					<div className="atlasvoice-section">
 						<SelectControl
 							__nextHasNoMarginBottom
@@ -448,12 +545,16 @@ export default function VoiceChoice( {
 							label={ __( 'Provider', 'text-to-audio' ) }
 							value={ String( playerId ) }
 							options={ ownEngines.map( ( player ) => ( {
-								label: player.name,
+								label: providerLabel( player ),
 								value: String( player.id ),
 							} ) ) }
 							onChange={ ( value ) =>
 								chooseEngine( Number( value ) )
 							}
+						/>
+						<ProviderNotice
+							player={ inUse }
+							onOpen={ () => go( 'voice:providers' ) }
 						/>
 					</div>
 				) }
@@ -626,7 +727,7 @@ export default function VoiceChoice( {
 				<Section
 					title={ __( 'Language', 'text-to-audio' ) }
 					description={ __(
-						'The natural voice has one voice for each language.',
+						'AtlasVoice TTS has one voice for each language.',
 						'text-to-audio'
 					) }
 				>

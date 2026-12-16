@@ -190,7 +190,7 @@ class TTA_Dashboard_Widget {
 				<?php if ( ! TTA_Helper::is_atlasvoice_addon_functional() ) : ?>
 					<strong><?php esc_html_e( 'Voice:', 'text-to-audio' ); ?></strong>
 					<?php esc_html_e( 'Browser voice (different on every device).', 'text-to-audio' ); ?>
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=text-to-audio#/listening?setup=atlasvoice-tts' ) ); ?>"><?php esc_html_e( 'Try the free natural voice', 'text-to-audio' ); ?></a>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=text-to-audio#/listening?setup=atlasvoice-tts' ) ); ?>"><?php esc_html_e( 'Try AtlasVoice TTS for free', 'text-to-audio' ); ?></a>
 				<?php endif; ?>
 			<?php elseif ( $summary['pending'] ) : ?>
 				<strong><?php esc_html_e( 'AtlasVoice TTS:', 'text-to-audio' ); ?></strong>

@@ -24,9 +24,9 @@ export function getProFeatures() {
 			),
 		],
 		[
-			__( 'Unlimited natural voice', 'text-to-audio' ),
+			__( 'Unlimited AtlasVoice TTS', 'text-to-audio' ),
 			__(
-				'No monthly character limit on the natural voice.',
+				'No monthly character limit on AtlasVoice TTS.',
 				'text-to-audio'
 			),
 		],
@@ -91,7 +91,7 @@ export function getComparison() {
 			__( 'Unlimited', 'text-to-audio' ),
 		],
 		[
-			__( 'Natural voice (MP3)', 'text-to-audio' ),
+			__( 'AtlasVoice TTS (MP3)', 'text-to-audio' ),
 			freeMonthlyCharsText()
 				? sprintf(
 						/* translators: %s: characters a month on the free plan, for example 5,000. */

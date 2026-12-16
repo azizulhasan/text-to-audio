@@ -56,6 +56,9 @@ import { setHelpPlace } from '../help/place';
 import { OneContentType } from './ContentWhere';
 import { safeWebLink } from './home-words';
 import { VoiceAndConnection } from './VoiceVoice';
+import { engineWords } from './VoiceChoice';
+import useRead from '../shell/use-read';
+import { AudioPlayerPicture } from '../shell/PlayerPicture';
 
 const ROUTE = 'tta/v1/setup';
 
@@ -328,6 +331,62 @@ function SetupVoice( { saveRef } ) {
 }
 
 /**
+ * The Look step's picture of the player: the player of the voice chosen in
+ * the step before, never a stand-in. An engine that saves audio plays in the
+ * MP3 player; the browser voice in the Listen button.
+ *
+ * @param {Object} props
+ * @param {Object} props.draft The look on screen ({ background, text, radius }).
+ * @return {*} The picture and a line that names the player.
+ */
+export function SetupLookPreview( { draft } ) {
+	const choice = useRead(
+		CHOICE,
+		( data ) => !! data && Array.isArray( data.players )
+	);
+	const player =
+		( choice &&
+			choice.players.find( ( item ) => item.id === choice.player_id ) ) ||
+		null;
+	const engine = player
+		? engineWords( player, choice.natural_player_id, true ).title
+		: '';
+
+	return (
+		<>
+			<div className="atlasvoice-setup-preview" aria-hidden="true">
+				{ player && player.stores_audio ? (
+					<AudioPlayerPicture look={ draft } voice={ engine } />
+				) : (
+					<span
+						className="atlasvoice-setup-button"
+						style={ {
+							background: draft.background,
+							color: draft.text,
+							borderRadius: Number( draft.radius ) || 0,
+						} }
+					>
+						{ __( 'Listen', 'text-to-audio' ) }
+					</span>
+				) }
+			</div>
+			{ player && (
+				<p className="atlasvoice-weak">
+					{ sprintf(
+						/* translators: %s: name of the voice engine, for example AtlasVoice Cloud. */
+						__(
+							'Your player for %s. It follows the voice you chose in the Voice step.',
+							'text-to-audio'
+						),
+						engine
+					) }
+				</p>
+			) }
+		</>
+	);
+}
+
+/**
  * What Pro adds to the voices, for a site without Pro: the voices play on
  * the public demo page, and the plans open in Account.
  *
@@ -577,6 +636,72 @@ function AtlasmcpOffer( { state, checked, onChange } ) {
 								) }
 							</ExternalLink>
 						) }
+					</div>
+				</div>
+			</CardBody>
+		</Card>
+	);
+}
+
+/**
+ * The last step on a site where AtlasMCP is already active: it says so and
+ * what it does for the site and for AtlasVoice, with the way to connect an
+ * AI app, instead of offering a plugin that is already there.
+ *
+ * @param {Object} props
+ * @param {Object} props.state { connect_url, wporg_url }.
+ * @return {*} The card.
+ */
+export function AtlasmcpInstalled( { state } ) {
+	const wporg = safeWebLink( state.wporg_url );
+
+	return (
+		<Card className="atlasvoice-setup-atlasmcp">
+			<CardBody>
+				<div className="atlasvoice-setup-offer">
+					<span className="atlasvoice-tile-icon" aria-hidden="true">
+						<AppIcon name="plugins" />
+					</span>
+					<div>
+						<p>
+							<b>
+								{ __(
+									'AtlasMCP is installed',
+									'text-to-audio'
+								) }
+							</b>{ ' ' }
+							<Chip tone="ok" dot>
+								{ __( 'Active', 'text-to-audio' ) }
+							</Chip>
+						</p>
+						<p className="atlasvoice-weak">
+							{ __(
+								'Connect Claude, ChatGPT or another AI app once, then ask it to manage your site: posts, WooCommerce, media and SEO. It manages AtlasVoice too: make audio for posts, change the voice and read your listening numbers.',
+								'text-to-audio'
+							) }
+						</p>
+						<div className="atlasvoice-actions">
+							{ state.connect_url && (
+								<Button
+									variant="secondary"
+									href={ state.connect_url }
+									__next40pxDefaultSize
+								>
+									{ __(
+										'Connect an AI app',
+										'text-to-audio'
+									) }
+								</Button>
+							) }
+							{ wporg && (
+								<ExternalLink href={ wporg }>
+									{ __(
+										'Learn more on WordPress.org',
+										'text-to-audio'
+									) }
+								</ExternalLink>
+							) }
+						</div>
 					</div>
 				</div>
 			</CardBody>
@@ -1084,6 +1209,11 @@ export default function Setup() {
 						text={ __( 'Free on WordPress.org', 'text-to-audio' ) }
 					/>
 				</div>
+				{ atlasmcp.status === 'active' && (
+					<div className="atlasvoice-section">
+						<AtlasmcpInstalled state={ atlasmcp } />
+					</div>
+				) }
 				{ offerAtlasmcp && (
 					<div className="atlasvoice-section">
 						<AtlasmcpOffer
@@ -1270,21 +1400,7 @@ export default function Setup() {
 							] }
 						/>
 					</div>
-					<div
-						className="atlasvoice-setup-preview"
-						aria-hidden="true"
-					>
-						<span
-							className="atlasvoice-setup-button"
-							style={ {
-								background: draft.background,
-								color: draft.text,
-								borderRadius: Number( draft.radius ) || 0,
-							} }
-						>
-							{ __( 'Listen', 'text-to-audio' ) }
-						</span>
-					</div>
+					<SetupLookPreview draft={ draft } />
 					{ ! isPro && (
 						<div className="atlasvoice-section">
 							<ProNote

@@ -34,28 +34,28 @@ class Voice_Controller {
 					// The label and description name this route for tools that read
 					// the REST index, such as an MCP server (AtlasMCP).
 					'label'               => __( 'Get the voice that reads the posts', 'text-to-audio' ),
-					'description'         => __( 'Returns which voice engine reads the posts, the language, the voice, the speed, volume and pitch, the voice engines available on this site, and whether the natural voice is connected.', 'text-to-audio' ),
+					'description'         => __( 'Returns which voice engine reads the posts, the language, the voice, the speed, volume and pitch, the voice engines available on this site, and whether AtlasVoice TTS is connected.', 'text-to-audio' ),
 					'callback'            => array( __CLASS__, 'read' ),
 					'permission_callback' => array( Route_Access::class, 'admin' ),
 				),
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'label'               => __( 'Change the voice that reads the posts', 'text-to-audio' ),
-					'description'         => __( 'Changes the voice engine, the language, the voice, the speed, the volume or the pitch. Send only what should change. When the engine, the language or the voice changes, each post gets audio in the new voice the next time it is played. The natural voice engine can be chosen only when the site is connected to AtlasVoice Cloud.', 'text-to-audio' ),
+					'description'         => __( 'Changes the voice engine, the language, the voice, the speed, the volume or the pitch. Send only what should change. When the engine, the language or the voice changes, each post gets audio in the new voice the next time it is played. AtlasVoice TTS can be chosen only when the site is connected to AtlasVoice Cloud.', 'text-to-audio' ),
 					'callback'            => array( __CLASS__, 'save' ),
 					'permission_callback' => array( Route_Access::class, 'admin' ),
 					'args'                => array(
 						'player_id' => array(
 							'type'        => 'integer',
-							'description' => __( 'The voice engine, by its number in "players" of the GET answer: 1 is the browser voice, 3 the natural voice (AtlasVoice TTS).', 'text-to-audio' ),
+							'description' => __( 'The voice engine, by its number in "players" of the GET answer: 1 is the browser voice, 3 AtlasVoice TTS.', 'text-to-audio' ),
 						),
 						'language'  => array(
 							'type'        => 'string',
-							'description' => __( 'The language code, for example "en-GB" for the browser voice or "en" for the natural voice.', 'text-to-audio' ),
+							'description' => __( 'The language code, for example "en-GB" for the browser voice or "en" for AtlasVoice TTS.', 'text-to-audio' ),
 						),
 						'voice'     => array(
 							'type'        => 'string',
-							'description' => __( 'The name of the voice, as the engine names it. The natural voice has one voice per language, so it needs none.', 'text-to-audio' ),
+							'description' => __( 'The name of the voice, as the engine names it. AtlasVoice TTS has one voice per language, so it needs none.', 'text-to-audio' ),
 						),
 						'rate'      => array(
 							'type'        => 'number',

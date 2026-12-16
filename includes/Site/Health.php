@@ -126,7 +126,7 @@ class Health {
 				'voice',
 				__( 'Voice', 'text-to-audio' ),
 				'error',
-				__( 'The natural voice is chosen but this site is not connected, so no audio can be made.', 'text-to-audio' ),
+				__( 'AtlasVoice TTS is chosen but this site is not connected, so no audio can be made.', 'text-to-audio' ),
 				'voice:voice'
 			);
 		}

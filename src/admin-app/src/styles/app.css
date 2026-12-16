@@ -2668,3 +2668,74 @@ body.atlasvoice-app-page #atlasvoice-app {
 .atlasvoice-keys-row dd {
 	margin: 0;
 }
+
+/* TTS-347: the player picture is a button on the site, so it looks clickable here too. */
+.atlasvoice-root .atlasvoice-look-player,
+.atlasvoice-root .atlasvoice-setup-button,
+.atlasvoice-root .atlasvoice-preview-player,
+.atlasvoice-root .atlasvoice-audio-play {
+	cursor: pointer;
+}
+
+/* TTS-347: picture of the MP3 player of an engine that saves audio. */
+.atlasvoice-root .atlasvoice-audio-player {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 52px;
+	padding: 6px 12px 6px 6px;
+}
+
+.atlasvoice-root .atlasvoice-audio-play {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	font-size: 14px;
+}
+
+.atlasvoice-root .atlasvoice-audio-mid {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.atlasvoice-root .atlasvoice-audio-title {
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.atlasvoice-root .atlasvoice-audio-title span {
+	font-weight: 400;
+}
+
+.atlasvoice-root .atlasvoice-audio-line {
+	display: block;
+	height: 4px;
+	border-radius: 2px;
+	background: currentColor;
+	opacity: 0.35;
+}
+
+.atlasvoice-root .atlasvoice-audio-tools {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+}
+
+.atlasvoice-root .atlasvoice-audio-chip {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.18);
+}

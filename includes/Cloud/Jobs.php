@@ -127,7 +127,7 @@ class Jobs {
 		}
 
 		if ( ! TTA_AtlasVoice_Service::is_connected() ) {
-			return self::error( 'not_connected', __( 'Connect the natural voice first.', 'text-to-audio' ), 409 );
+			return self::error( 'not_connected', __( 'Connect AtlasVoice TTS first.', 'text-to-audio' ), 409 );
 		}
 
 		$language = self::language( $language );

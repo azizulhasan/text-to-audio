@@ -229,7 +229,7 @@ function Attention( { account } ) {
 			id: 'approval',
 			status: 'info',
 			text: __(
-				'This site is waiting for approval. The email address already has an AtlasVoice account, and its owner has to approve this site before the natural voice works here.',
+				'This site is waiting for approval. The email address already has an AtlasVoice account, and its owner has to approve this site before AtlasVoice TTS works here.',
 				'text-to-audio'
 			),
 		} );
@@ -423,14 +423,14 @@ export default function AccountUsage() {
 									__next40pxDefaultSize
 								>
 									{ __(
-										'Connect the natural voice',
+										'Connect AtlasVoice TTS',
 										'text-to-audio'
 									) }
 								</Button>
 							}
 						>
 							{ __(
-								'Connect the natural voice to see your plan and how many characters you have left this month.',
+								'Connect AtlasVoice TTS to see your plan and how many characters you have left this month.',
 								'text-to-audio'
 							) }
 						</Empty>
@@ -483,7 +483,7 @@ export default function AccountUsage() {
 										</b>
 										<span className="atlasvoice-weak">
 											{ __(
-												'Unlimited natural voice, studio voices in many languages, and audio for many posts at once.',
+												'Unlimited AtlasVoice TTS, studio voices in many languages, and audio for many posts at once.',
 												'text-to-audio'
 											) }
 										</span>

@@ -98,3 +98,50 @@ export default function PlayerPicture( {
 		</div>
 	);
 }
+
+/**
+ * The player of an engine that saves audio (MP3), as visitors see it: a play
+ * button, the title with the voice, a progress line and the time. It plays
+ * nothing; it shows what the chosen engine looks like before it is saved.
+ *
+ * @param {Object}  props
+ * @param {Object}  props.look     { background, text, radius } of the player.
+ * @param {string}  props.voice    The engine or voice named in the title.
+ * @param {boolean} props.download Draw the download button.
+ * @param {string}  props.label    What a screen reader hears.
+ * @return {*} The picture.
+ */
+export function AudioPlayerPicture( { look, voice, download = true, label } ) {
+	return (
+		<div
+			className="atlasvoice-audio-player"
+			role="img"
+			aria-label={ label }
+			style={ {
+				background: look.background,
+				color: look.text,
+				borderRadius: Number( look.radius ) || 0,
+			} }
+		>
+			<span
+				className="atlasvoice-audio-play"
+				style={ { background: look.text, color: look.background } }
+				aria-hidden="true"
+			>
+				▶
+			</span>
+			<span className="atlasvoice-audio-mid">
+				<span className="atlasvoice-audio-title">
+					{ __( 'Listen to this article', 'text-to-audio' ) }
+					{ voice && <span> · { voice }</span> }
+				</span>
+				<span className="atlasvoice-audio-line" aria-hidden="true" />
+			</span>
+			<span className="atlasvoice-audio-tools" aria-hidden="true">
+				<span>4:05</span>
+				<span className="atlasvoice-audio-chip">1×</span>
+				{ download && <span className="atlasvoice-audio-chip">↓</span> }
+			</span>
+		</div>
+	);
+}
