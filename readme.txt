@@ -394,7 +394,6 @@ Help us and the WordPress community translate the plugin. [Contact us](https://a
 = 2.4.3 ( 16 Dec 2026 ) =
 Fixed : When another browser tab starts speaking, the Default player now shows Resume instead of staying on Pause with no sound. Resume reads the interrupted sentence again.
 Fixed : If the voice chosen in Listening is not on the visitor's device, the player now uses a voice installed on the device in the site's language, instead of an online voice.
-Fixed : When an AtlasVoice Pro audio player switches to the browser voice, its button now has the normal player look and colours.
 Improved : The data-sharing notice and its settings now escape all their text, for better security.
 
 
@@ -627,7 +626,7 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 == Upgrade Notice ==
 
 = 2.4.3 =
-Fixes the Default player staying silent on Pause when another tab speaks, prefers a voice installed on the device, and styles the browser-voice button of Pro audio players. If you use AtlasVoice Pro, update it to 3.5.3 as well.
+Fixes the Default player staying silent on Pause when another tab speaks, and prefers a voice installed on the device. If you use AtlasVoice Pro, update it to 3.5.3 as well.
 
 = 2.4.2 =
 Fixes highlighting for Hebrew and other languages without capital letters, deleting and remaking a post's audio, and linking a Pro licence when WordPress is in its own folder. If you use AtlasVoice Pro, update it to 3.5.2 as well.
