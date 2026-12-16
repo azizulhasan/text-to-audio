@@ -43,6 +43,8 @@ test( '2. the audio panel is the first box in the post sidebar', () => {
     const hooks = read( 'includes/TTA_Hooks.php' );
     const box = hooks.slice( hooks.indexOf( "'atlasvoice-audio'" ), hooks.indexOf( "'atlasvoice-audio'" ) + 400 );
     assert.match( box, /'side',\s*'high'/ );
+    // Live test: another plugin's 'high' box registered first came above it.
+    assert.match( hooks, /add_action\( 'add_meta_boxes', array\( \$this, 'add_custom_meta_box' \), 1 \);/ );
 } );
 
 // 4. The driver, with a stand-in for Free's painter.
