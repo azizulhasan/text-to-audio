@@ -1443,32 +1443,32 @@ class TTA_Api_Routes {
 
         $deleted = array();
         $removed = array();
+        $failed  = array();
+        $post    = get_post( $post_id );
 
         foreach ( $keys as $key ) {
             if ( ! isset( $file_urls[ $key ] ) ) {
+                // TTS-400: the post lost its record of this file, but the file is
+                // still where the generate route looks, so it blocks every remake.
+                $unlisted = \TTA\TTA_Helper::atlasvoice_unlisted_audio_file( $post, $key );
+                if ( $unlisted ) {
+                    if ( $this->atlasvoice_delete_local_audio( $unlisted['path'] ) ) {
+                        $deleted[] = $key;
+                    } else {
+                        $failed[] = $key;
+                    }
+                }
                 continue;
             }
 
             $url  = $file_urls[ $key ];
             $path = \TTA\TTA_Helper::atlasvoice_path_from_url( strtok( $url, '?' ) );
 
-            if ( $path && file_exists( $path ) ) {
-                $fs = \TTA\TTA_Audio_Storage::filesystem();
-                if ( $fs ) {
-                    $fs->delete( $path );
-                } else {
-                    wp_delete_file( $path );
-                }
-
-                // TTS-256: the word-timing sidecar belongs to the same audio.
-                $sidecar = preg_replace( '/\.mp3$/', '.json', $path );
-                if ( $sidecar && $sidecar !== $path && file_exists( $sidecar ) ) {
-                    if ( $fs ) {
-                        $fs->delete( $sidecar );
-                    } else {
-                        wp_delete_file( $sidecar );
-                    }
-                }
+            // TTS-400: only forget the file once it is really gone. Dropping the
+            // record while the MP3 stayed made later remakes fail without a word.
+            if ( $path && ! $this->atlasvoice_delete_local_audio( $path ) ) {
+                $failed[] = $key;
+                continue;
             }
 
             $removed[ $key ] = $url;
@@ -1496,13 +1496,50 @@ class TTA_Api_Routes {
 
         \TTA\TTA_Cache::flush();
 
-        return \rest_ensure_response( array(
-            'status'  => true,
+        $response = array(
+            'status'  => ! empty( $deleted ),
             'deleted' => $deleted,
+            'failed'  => $failed,
             'urls'    => $file_urls,
             // TTS-312: the panel re-renders from this, so it never guesses.
             'state'   => \TTA\TTA_Helper::atlasvoice_panel_state( get_post( $post_id ) ),
-        ) );
+        );
+
+        // TTS-400: say what went wrong; the panel shows this message on failure.
+        if ( $failed ) {
+            $response['message'] = __( 'The audio file could not be deleted. Check that WordPress can write to the uploads folder, then try again.', 'text-to-audio' );
+        } elseif ( ! $deleted ) {
+            $response['message'] = __( 'No audio file was found for this language, so nothing was deleted.', 'text-to-audio' );
+        }
+
+        return \rest_ensure_response( $response );
+    }
+
+    /**
+     * TTS-400: delete a local MP3 and its timing file. True only when the MP3 is
+     * gone afterwards (or was already gone).
+     *
+     * @param string $path
+     * @return bool
+     */
+    private function atlasvoice_delete_local_audio( $path ) {
+        $fs = \TTA\TTA_Audio_Storage::filesystem();
+
+        // TTS-256: the word-timing sidecar belongs to the same audio.
+        $sidecar = preg_replace( '/\.mp3$/', '.json', $path );
+        foreach ( array_unique( array_filter( array( $path, $sidecar ) ) ) as $file ) {
+            if ( file_exists( $file ) ) {
+                if ( $fs ) {
+                    $fs->delete( $file );
+                } else {
+                    wp_delete_file( $file );
+                }
+            }
+        }
+
+        clearstatcache( true, $path );
+
+        return ! file_exists( $path );
     }
 
     /**
