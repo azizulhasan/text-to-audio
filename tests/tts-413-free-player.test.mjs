@@ -83,6 +83,11 @@ test( '4. the player is wired to the driver, for the whole file and for parts', 
     assert.match( player, /this\.bindHighlighter\(\);/ );
     assert.match( player, /tta__highlight_enabled/ );
     assert.match( player, /onProgressiveTime\(fraction\) \{\s*this\.highlighter\?\.showAt\(fraction\);/ );
+    // Local test: on the first play plyr.source swaps in a new <audio>, so
+    // listeners on this.audio went quiet. They must go through Plyr.
+    const bind = player.slice( player.indexOf( 'bindHighlighter() {' ), player.indexOf( 'onProgressiveTime(fraction)' ) );
+    assert.match( bind, /plyr\.on\('timeupdate'/ );
+    assert.doesNotMatch( bind, /this\.audio\.addEventListener/ );
     const built = join( root, 'admin/js/build/atlasvoice-mp3-player.min.js' );
     assert.ok( existsSync( built ) && /tta__highlight_enabled/.test( readFileSync( built, 'utf8' ) ), 'rebuild: npm run production' );
 } );

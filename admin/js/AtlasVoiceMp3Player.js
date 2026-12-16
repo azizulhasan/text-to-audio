@@ -173,14 +173,17 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
             return;
         }
         const hl = this.highlighter;
-        // While parts play, onProgressiveTime() drives it with the post's share instead.
-        this.audio.addEventListener('timeupdate', () => {
-            if (!this.isProgressiveActive() && this.audio.duration) {
-                hl.showAt(this.audio.currentTime / this.audio.duration);
+        // Through Plyr, not this.audio: setting plyr.source after the first
+        // play swaps in a new <audio>, and listeners on the old one go quiet.
+        // While parts play, onProgressiveTime() drives it with the post's share.
+        const plyr = this.plyr;
+        plyr.on('timeupdate', () => {
+            if (!this.isProgressiveActive() && plyr.duration) {
+                hl.showAt(plyr.currentTime / plyr.duration);
             }
         });
-        this.audio.addEventListener('seeking', () => hl.reset());
-        this.audio.addEventListener('ended', () => {
+        plyr.on('seeking', () => hl.reset());
+        plyr.on('ended', () => {
             if (!this.isProgressiveActive()) {
                 hl.reset(true);
             }
