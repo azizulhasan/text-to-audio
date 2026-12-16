@@ -479,9 +479,11 @@
                     "connected": "bool"
                 },
                 "voice": {
+                    "account": "string",
                     "engine": "string",
                     "language": "string",
                     "player_id": "number",
+                    "pro": "bool",
                     "stores_audio": "bool",
                     "voice": "string"
                 }

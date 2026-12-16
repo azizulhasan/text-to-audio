@@ -23,7 +23,7 @@ import { useApp } from '../app-context';
 import Slot, { getSlotFills } from '../extend/Slot';
 import { safeLink } from '../help/topics';
 import { Chip, Count } from '../shell/parts';
-import PlayerPicture from '../shell/PlayerPicture';
+import { EnginePicture } from './engine-player';
 import useRead from '../shell/use-read';
 import { listeningTime, percentOf, Stat } from './InsightsReport';
 
@@ -189,20 +189,30 @@ export function AttentionCard() {
 }
 
 /**
- * The player with its saved look.
+ * The player visitors get, with its saved look: the player of the saved
+ * engine (the MP3 player for an engine that saves audio), not always the
+ * Listen button. It reads the engine from Home's one summary, so Home still
+ * asks the site for one thing.
  *
+ * @param {Object} props
+ * @param {Object} props.voice `voice` of the summary.
  * @return {*} The card, or nothing while it loads.
  */
-export function PlayerCard() {
+export function PlayerCard( { voice = {} } ) {
 	const { go } = useApp();
 	const look = useRead(
 		'tta/v1/look',
 		( data ) => !! data && typeof data.background === 'string'
 	);
-
 	if ( ! look ) {
 		return null;
 	}
+	const name = voice.engine || '';
+	const player = {
+		id: voice.player_id,
+		stores_audio: !! voice.stores_audio,
+		pro: !! voice.pro,
+	};
 
 	return (
 		<Card>
@@ -219,13 +229,27 @@ export function PlayerCard() {
 				</Button>
 			</CardHeader>
 			<CardBody>
-				<PlayerPicture
-					values={ look }
+				<EnginePicture
+					look={ look }
+					player={ player }
+					name={ name }
 					label={ __(
 						'Your player with its saved look',
 						'text-to-audio'
 					) }
 				/>
+				{ name && (
+					<p className="atlasvoice-weak">
+						{ sprintf(
+							/* translators: %s: name of the voice engine, for example AtlasVoice Cloud. */
+							__(
+								'Your player for %s. It follows the voice you chose in Voice.',
+								'text-to-audio'
+							),
+							name
+						) }
+					</p>
+				) }
 			</CardBody>
 		</Card>
 	);

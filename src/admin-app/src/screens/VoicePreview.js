@@ -7,7 +7,7 @@
 import { __ } from '@wordpress/i18n';
 
 import { Facts, PreviewColumn } from '../shell/parts';
-import PlayerPicture, { AudioPlayerPicture } from '../shell/PlayerPicture';
+import { EnginePicture, playerKind } from './engine-player';
 import useRead from '../shell/use-read';
 import { engineWords } from './VoiceChoice';
 
@@ -64,25 +64,23 @@ export default function VoicePreview( { values, dirty } ) {
 			note={ note }
 		>
 			<div className="atlasvoice-preview-page">
-				{ /* The player of the engine on screen: an engine that saves
-				   audio plays it in the MP3 player, the others in the button. */ }
-				{ look && player.stores_audio && (
-					<AudioPlayerPicture
+				{ /* The player of the engine on screen (engine-player.js). */ }
+				{ look && (
+					<EnginePicture
 						look={ look }
-						voice={ engine }
-						label={ __(
-							'The audio player with its saved look',
-							'text-to-audio'
-						) }
-					/>
-				) }
-				{ look && ! player.stores_audio && (
-					<PlayerPicture
-						values={ look }
-						label={ __(
-							'Your player with its saved look',
-							'text-to-audio'
-						) }
+						player={ player }
+						naturalId={ values.natural_player_id }
+						label={
+							playerKind( player ) === 'mp3'
+								? __(
+										'The audio player with its saved look',
+										'text-to-audio'
+								  )
+								: __(
+										'Your player with its saved look',
+										'text-to-audio'
+								  )
+						}
 					/>
 				) }
 				{ ! look && (

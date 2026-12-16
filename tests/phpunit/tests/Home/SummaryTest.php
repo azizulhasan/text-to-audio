@@ -68,6 +68,38 @@ class SummaryTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $summary['hidden'] );
 	}
 
+	// TTS-347 (owner review 2026-12-16): Home draws the saved engine's player and warns when its account is missing.
+	public function test_the_voice_says_which_player_it_draws_and_whether_its_account_works() {
+		$voice = Summary::get()['voice'];
+		$this->assertFalse( $voice['pro'] );
+		$this->assertSame( '', $voice['account'], 'The browser voice needs no account.' );
+
+		$players = function ( $list ) {
+			$list[9] = array( 'id' => 9, 'name' => 'Keyed', 'pro' => true, 'mp3' => true );
+
+			return $list;
+		};
+		$account = function ( $state, $id ) {
+			return 9 === (int) $id ? 'missing' : $state;
+		};
+		add_filter( 'tts_available_players', $players );
+		add_filter( 'atlasvoice_engine_account', $account, 10, 2 );
+		add_filter( 'tts_get_player_id', array( $this, 'player_nine' ) );
+		$voice = Summary::get()['voice'];
+		remove_filter( 'tts_get_player_id', array( $this, 'player_nine' ) );
+		remove_filter( 'atlasvoice_engine_account', $account, 10 );
+		remove_filter( 'tts_available_players', $players );
+
+		$this->assertSame( 9, $voice['player_id'] );
+		$this->assertTrue( $voice['pro'] );
+		$this->assertTrue( $voice['stores_audio'] );
+		$this->assertSame( 'missing', $voice['account'] );
+	}
+
+	public function player_nine() {
+		return 9;
+	}
+
 	public function test_it_says_whether_visitors_can_hear_the_posts() {
 		Mode::set( Mode::MODE_STAGING );
 		$this->assertFalse( Summary::get()['live'] );

@@ -17,6 +17,7 @@ import {
 	Notice,
 	RadioControl,
 	RangeControl,
+	SelectControl,
 	Spinner,
 } from '@wordpress/components';
 import { useState } from '@wordpress/element';
@@ -24,7 +25,7 @@ import { useState } from '@wordpress/element';
 import useSettingsForm from '../hooks/use-settings-form';
 import ColorRow from '../shell/ColorRow';
 import ContrastLine from '../shell/ContrastLine';
-import PlayerPicture from '../shell/PlayerPicture';
+import { EnginePicture, playerName, useSavedPlayer } from './engine-player';
 import { Pane, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 
@@ -159,12 +160,35 @@ function NumberRow( { name, label, values, onChange } ) {
  * The player as visitors will see it, before the look is saved. Pointing at
  * it, or moving the keyboard focus onto it, shows the hover colours.
  *
+ * It draws the player of the saved engine (the MP3 player for an engine that
+ * saves audio). Another player can be picked to see the look on it; a note
+ * then says it is only a preview.
+ *
  * @param {Object} props
  * @param {Object} props.values The look on screen.
  * @return {*} The preview.
  */
-function Preview( { values } ) {
+export function Preview( { values } ) {
 	const [ hover, setHover ] = useState( false );
+	const saved = useSavedPlayer();
+	const [ picked, setPicked ] = useState( null );
+	const players = saved ? saved.players : [];
+	const savedId = saved && saved.player ? saved.player.id : 0;
+	const shownId = picked || savedId;
+	const shown =
+		players.find( ( item ) => item.id === shownId ) ||
+		( saved && saved.player ) ||
+		null;
+	const name = ( player ) => {
+		const words = playerName( player, saved.naturalId );
+		return player.id === savedId
+			? sprintf(
+					/* translators: %s: name of the voice engine, for example AtlasVoice Cloud. */
+					__( '%s (your player)', 'text-to-audio' ),
+					words
+			  )
+			: words;
+	};
 
 	return (
 		<aside
@@ -174,9 +198,41 @@ function Preview( { values } ) {
 			<b className="atlasvoice-preview-title">
 				{ __( 'Preview', 'text-to-audio' ) }
 			</b>
+			{ players.length > 1 && (
+				<SelectControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+					label={ __( 'Player', 'text-to-audio' ) }
+					value={ String( shownId ) }
+					options={ players.map( ( player ) => ( {
+						value: String( player.id ),
+						label: name( player ),
+					} ) ) }
+					onChange={ ( id ) => setPicked( Number( id ) ) }
+				/>
+			) }
+			{ shownId !== savedId && (
+				<Notice
+					status="info"
+					isDismissible={ false }
+					actions={ [
+						{
+							label: __( 'Show my player', 'text-to-audio' ),
+							onClick: () => setPicked( null ),
+						},
+					] }
+				>
+					{ __(
+						'Only a preview. Your visitors get the player of the voice you chose in Voice.',
+						'text-to-audio'
+					) }
+				</Notice>
+			) }
 			<div className="atlasvoice-preview-page">
-				<PlayerPicture
-					values={ values }
+				<EnginePicture
+					look={ values }
+					player={ shown }
+					naturalId={ saved ? saved.naturalId : 0 }
 					hover={ hover }
 					label={ __( 'The player with this look', 'text-to-audio' ) }
 					// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focus shows the hover colours to keyboard users.

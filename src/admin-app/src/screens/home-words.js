@@ -39,10 +39,11 @@ export function audienceWords( shownTo ) {
  * The voice that reads the posts, in one line.
  *
  * @param {Object} voice `voice` of the summary.
- * @return {string} e.g. "Emma · AtlasVoice TTS".
+ * @return {string} e.g. "AtlasVoice TTS · Emma".
  */
 export function voiceWords( voice ) {
-	const parts = [ voice?.voice, voice?.engine ].filter(
+	// The engine first, as on every other screen: "ChatGPT TTS · alloy".
+	const parts = [ voice?.engine, voice?.voice ].filter(
 		( part ) => typeof part === 'string' && part !== ''
 	);
 

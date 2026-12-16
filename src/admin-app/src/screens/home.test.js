@@ -130,7 +130,8 @@ describe( 'The words of Home', () => {
 	} );
 
 	it( 'names the voice and its engine, or says it is not chosen', () => {
-		expect( voiceWords( SUMMARY.voice ) ).toBe( 'Emma · AtlasVoice TTS' );
+		// TTS-347 (owner review 2026-12-16): the engine first, as on every screen.
+		expect( voiceWords( SUMMARY.voice ) ).toBe( 'AtlasVoice TTS · Emma' );
 		expect( voiceWords( { voice: '', engine: 'Default' } ) ).toBe(
 			'Default'
 		);
@@ -327,6 +328,37 @@ describe( 'Home', () => {
 	} );
 
 	describe( 'the setup, step by step', () => {
+		// TTS-347 (owner review 2026-12-16): an engine whose account is not
+		// connected makes no audio, so its step does not show a green tick.
+		it( 'warns on the Voice step when the engine is not connected', async () => {
+			fakeSite(
+				summary( {
+					voice: {
+						...SUMMARY.voice,
+						player_id: 5,
+						engine: 'ChatGPT TTS',
+						voice: 'alloy',
+						account: 'missing',
+					},
+				} )
+			);
+			const { context } = renderWithApp( <Home /> );
+
+			const list = await screen.findByRole( 'list', {
+				name: 'Your setup, step by step',
+			} );
+			const voice = within( list ).getAllByRole( 'button' )[ 0 ];
+			expect( voice ).toHaveTextContent(
+				'ChatGPT TTS · alloy · Not connected'
+			);
+			expect( voice ).toHaveTextContent( 'Connect' );
+			expect( voice ).toHaveClass( 'is-next' );
+			expect( voice ).not.toHaveTextContent( '✓' );
+
+			fireEvent.click( voice );
+			expect( context.go ).toHaveBeenCalledWith( 'voice' );
+		} );
+
 		it( 'shows the four steps with their current values', async () => {
 			fakeSite();
 			renderWithApp( <Home /> );
@@ -338,7 +370,7 @@ describe( 'Home', () => {
 
 			expect( steps ).toHaveLength( 4 );
 			expect( steps[ 0 ] ).toHaveTextContent( 'Voice' );
-			expect( steps[ 0 ] ).toHaveTextContent( 'Emma · AtlasVoice TTS' );
+			expect( steps[ 0 ] ).toHaveTextContent( 'AtlasVoice TTS · Emma' );
 			expect( steps[ 1 ] ).toHaveTextContent( 'Before the content' );
 			expect( steps[ 2 ] ).toHaveTextContent( 'Posts, Pages' );
 			expect( steps[ 3 ] ).toHaveTextContent(

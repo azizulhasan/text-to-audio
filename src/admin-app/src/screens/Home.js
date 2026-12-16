@@ -132,8 +132,19 @@ function Journey( { summary, live, onAsk } ) {
 		{
 			id: 'voice',
 			title: __( 'Voice', 'text-to-audio' ),
-			value: voiceWords( summary.voice ),
-			done: true,
+			// TTS-347: an engine whose account is not connected makes no audio.
+			value:
+				summary.voice && summary.voice.account === 'missing'
+					? sprintf(
+							/* translators: %s: the engine and voice, for example "ChatGPT TTS · alloy". */
+							__( '%s · Not connected', 'text-to-audio' ),
+							voiceWords( summary.voice )
+					  )
+					: voiceWords( summary.voice ),
+			done:
+				summary.voice && summary.voice.account === 'missing'
+					? 'warn'
+					: true,
 			onClick: () => go( 'voice' ),
 		},
 		{
@@ -174,21 +185,25 @@ function Journey( { summary, live, onAsk } ) {
 						type="button"
 						className={
 							'atlasvoice-journey-step ' +
-							( step.done ? 'is-done' : 'is-next' )
+							( step.done === true ? 'is-done' : 'is-next' )
 						}
 						onClick={ step.onClick }
 					>
 						<span className="atlasvoice-step-n" aria-hidden="true">
-							{ step.done ? '✓' : index + 1 }
+							{ step.done === 'warn' && '!' }
+							{ step.done === true && '✓' }
+							{ ! step.done && index + 1 }
 						</span>
 						<span className="atlasvoice-journey-text">
 							<b>{ step.title }</b>
 							<small>{ step.value }</small>
 						</span>
 						<span className="atlasvoice-journey-end">
-							{ step.done
-								? __( 'Change', 'text-to-audio' )
-								: __( 'Go live…', 'text-to-audio' ) }
+							{ step.done === 'warn' &&
+								__( 'Connect', 'text-to-audio' ) }
+							{ step.done === true &&
+								__( 'Change', 'text-to-audio' ) }
+							{ ! step.done && __( 'Go live…', 'text-to-audio' ) }
 						</span>
 					</button>
 				</li>
@@ -523,7 +538,7 @@ export default function Home() {
 				{ summary.setup_finished && (
 					<div className="atlasvoice-grid is-2 atlasvoice-section">
 						<AttentionCard />
-						<PlayerCard />
+						<PlayerCard voice={ summary.voice } />
 					</div>
 				) }
 

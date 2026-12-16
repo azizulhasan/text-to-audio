@@ -107,7 +107,7 @@ class Choice {
 	 *
 	 * @return string connected|missing|'' ('' = needs no account, or not known).
 	 */
-	private static function account_of( $id ) {
+	public static function account_of( $id ) {
 		if ( (int) TTA_AtlasVoice_Service::PLAYER_ID === $id ) {
 			return TTA_AtlasVoice_Service::is_connected() ? 'connected' : 'missing';
 		}

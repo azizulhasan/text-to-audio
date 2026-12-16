@@ -58,7 +58,7 @@ import { safeWebLink } from './home-words';
 import { VoiceAndConnection } from './VoiceVoice';
 import { engineWords } from './VoiceChoice';
 import useRead from '../shell/use-read';
-import { AudioPlayerPicture } from '../shell/PlayerPicture';
+import { EnginePicture, playerKind } from './engine-player';
 
 const ROUTE = 'tta/v1/setup';
 
@@ -355,8 +355,12 @@ export function SetupLookPreview( { draft } ) {
 	return (
 		<>
 			<div className="atlasvoice-setup-preview" aria-hidden="true">
-				{ player && player.stores_audio ? (
-					<AudioPlayerPicture look={ draft } voice={ engine } />
+				{ playerKind( player ) !== 'button' ? (
+					<EnginePicture
+						look={ draft }
+						player={ player }
+						naturalId={ choice.natural_player_id }
+					/>
 				) : (
 					<span
 						className="atlasvoice-setup-button"

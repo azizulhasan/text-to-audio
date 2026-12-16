@@ -10,6 +10,7 @@ namespace TTA\Home;
 use TTA\AtlasVoice\Mode;
 use TTA\TTA_AtlasVoice_Service;
 use TTA\TTA_Helper;
+use TTA\Voice\Choice;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +47,7 @@ class Summary {
 	 *
 	 * @return array {
 	 *     mode: 'production'|'staging', live: bool, setup_finished: bool, is_pro: bool,
-	 *     voice: array{player_id:int, engine:string, stores_audio:bool, language:string, voice:string},
+	 *     voice: array{player_id:int, engine:string, stores_audio:bool, pro:bool, language:string, voice:string, account:string},
 	 *     player: array{position:string, shown_to:string[]},
 	 *     content: array{automatic:bool, post_types:string[]},
 	 *     usage: array{connected:bool, chars_used:int|null, chars_limit:int|null},
@@ -91,8 +92,12 @@ class Summary {
 				'player_id'    => $player_id,
 				'engine'       => isset( $player['name'] ) ? sanitize_text_field( (string) $player['name'] ) : '',
 				'stores_audio' => ! empty( $player['mp3'] ),
+				// TTS-347: with stores_audio, says which player Home's picture draws.
+				'pro'          => ! empty( $player['pro'] ),
 				'language'     => self::text( $listening, 'tta__listening_lang' ),
 				'voice'        => self::voice_name( self::text( $listening, 'tta__listening_voice' ) ),
+				// TTS-347: Home's Voice step warns when the engine's account is not connected.
+				'account'      => Choice::account_of( $player_id ),
 			),
 			'player'         => array(
 				'position' => isset( $button['button_position'] ) ? sanitize_key( (string) $button['button_position'] ) : 'before_content',

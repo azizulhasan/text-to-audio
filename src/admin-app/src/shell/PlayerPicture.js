@@ -109,23 +109,39 @@ export default function PlayerPicture( {
  * @param {string}  props.voice    The engine or voice named in the title.
  * @param {boolean} props.download Draw the download button.
  * @param {string}  props.label    What a screen reader hears.
+ * @param {boolean} props.hover    Draw the hover colours (Player › Look).
+ * @param {Object}  props.rest     Focus and pointer handlers, tabIndex.
  * @return {*} The picture.
  */
-export function AudioPlayerPicture( { look, voice, download = true, label } ) {
+export function AudioPlayerPicture( {
+	look,
+	voice,
+	download = true,
+	label,
+	hover = false,
+	...rest
+} ) {
+	const background =
+		hover && look.hover_background
+			? look.hover_background
+			: look.background;
+	const text = hover && look.hover_text ? look.hover_text : look.text;
+
 	return (
 		<div
 			className="atlasvoice-audio-player"
 			role="img"
 			aria-label={ label }
+			{ ...rest }
 			style={ {
-				background: look.background,
-				color: look.text,
+				background,
+				color: text,
 				borderRadius: Number( look.radius ) || 0,
 			} }
 		>
 			<span
 				className="atlasvoice-audio-play"
-				style={ { background: look.text, color: look.background } }
+				style={ { background: text, color: background } }
 				aria-hidden="true"
 			>
 				▶
