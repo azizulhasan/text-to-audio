@@ -28,3 +28,9 @@ function rule( selector ) {
 test( 'the setup preview box may shrink below the audio player title, so a phone does not scroll sideways', () => {
 	assert.match( rule( '.atlasvoice-root .atlasvoice-setup-preview' ), /min-width:\s*0/ );
 } );
+
+test( 'every picture of the player shows the pointer cursor, the MP3 player too (owner review 2026-12-16)', () => {
+	const rules = css.split( '}' ).filter( ( r ) => /cursor:\s*pointer/.test( r ) ).join( '}' );
+	assert.match( rules, /\.atlasvoice-audio-player[\s,{]/ );
+	assert.match( rules, /\.atlasvoice-look-player[\s,{]/ );
+} );

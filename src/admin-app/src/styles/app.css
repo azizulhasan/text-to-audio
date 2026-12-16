@@ -2675,6 +2675,7 @@ body.atlasvoice-app-page #atlasvoice-app {
 .atlasvoice-root .atlasvoice-look-player,
 .atlasvoice-root .atlasvoice-setup-button,
 .atlasvoice-root .atlasvoice-preview-player,
+.atlasvoice-root .atlasvoice-audio-player,
 .atlasvoice-root .atlasvoice-audio-play {
 	cursor: pointer;
 }
