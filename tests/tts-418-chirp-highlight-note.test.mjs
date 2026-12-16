@@ -30,3 +30,8 @@ test('the note is translatable', () => {
 test('the built dashboard bundle contains the note', () => {
     assert.ok(bundle.includes("Google Cloud's Chirp voices"), 'rebuild with npm run production');
 });
+
+test('the precise-timing note no longer promises word timing without exception', () => {
+    assert.ok(!src.includes('real per-word timing, so word-by-word'), 'old unconditional wording is gone');
+    assert.match(src, /real per-word timing when the voice provides it/);
+});

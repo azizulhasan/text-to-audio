@@ -182,7 +182,7 @@ export default function Highlight() {
                             >
                                 <strong>{__("Precise word timing:", "text-to-audio")}</strong>{" "}
                                 {__(
-                                    "This player generates audio with real per-word timing, so word-by-word highlighting is accurate and works in every browser — no local-voice requirement and no fallback.",
+                                    "This player generates audio with real per-word timing when the voice provides it, so word-by-word highlighting is accurate and works in every browser — no local-voice requirement.",
                                     "text-to-audio"
                                 )}
                             </div>
