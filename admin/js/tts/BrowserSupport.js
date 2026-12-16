@@ -1,3 +1,5 @@
+import { chooseVoice } from "./voice-choice.js";
+
 export default class BrowserSupport {
     #browser = ''
     #ttsObj = {}
@@ -107,24 +109,16 @@ export default class BrowserSupport {
      * 
      */
     defineVoiceAndLang(voice, lang) {
-        let currentVoice, currentLang = '';
         let selectedVoice = voice ? voice : this.#selectedVoice
         let selectedLang = lang ? lang : this.#selectedLang
         let langCountryCode = this.#getCountryCode(selectedLang)
         let filteredVoices = this.#getFilteredVoices(langCountryCode)
         if (filteredVoices.length > 1) {
-            for (let j = 0; j < filteredVoices.length; j++) {
-                currentLang = filteredVoices[j].lang
-                currentVoice = filteredVoices[j].name
-                if (selectedVoice === filteredVoices[j].name) {
-                    this.#voice = currentVoice;
-                    this.#lang = currentLang;
-                    break;
-                } else {
-                    this.#voice = currentVoice;
-                    this.#lang = currentLang;
-                }
-            }
+            // TTS-410: prefer a voice on the device in the site's exact language over
+            // the last (online) voice of the family; see voice-choice.js.
+            const chosen = chooseVoice(filteredVoices, selectedVoice, selectedLang)
+            this.#voice = chosen.name;
+            this.#lang = chosen.lang;
         } else if (filteredVoices.length === 1) {
             this.#voice = filteredVoices[0].name;
             this.#lang = filteredVoices[0].lang
