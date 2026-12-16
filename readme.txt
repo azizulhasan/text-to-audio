@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.2
+Stable tag: 2.4.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -391,6 +391,18 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.3 ( 16 Dec 2026 ) =
+Fixed : When another browser tab starts speaking, the Default and Default Pro players now show Resume instead of staying on Pause with no sound. Resume reads the interrupted sentence again.
+Fixed : If the voice chosen in Listening is not on the visitor's device, the player now uses a voice installed on the device in the site's language, instead of an online voice.
+Improved : The data-sharing notice and its settings now escape all their text, for better security.
+Added : The AtlasVoice TTS player now highlights the sentence being read, when highlighting is turned on.
+Fixed : The AtlasVoice TTS player now plays new audio at once after it is made again, instead of only after a page reload.
+Fixed : The free AtlasVoice TTS plan now shows its correct monthly allowance of 50,000 characters.
+Improved : The AtlasVoice audio box, where you replace or delete a post's audio, now sits at the top of the post sidebar.
+Fixed : If the browser drops the first download of new audio, the AtlasVoice TTS player now loads it again, so Play no longer stays silent until a page reload.
+Improved : The Highlight screen now explains that Google Cloud's Chirp voices highlight whole sentences only, and that a WaveNet voice gives word-by-word highlighting.
+
+
 = 2.4.2 ( 12 Dec 2026 ) =
 Fixed : Read-along highlighting works again for Hebrew and other languages without capital letters, such as Arabic, Japanese, Chinese and Hindi.
 Fixed : Deleting a post's audio now really removes the file, so the audio can be made again. An audio file the post no longer lists shows in the audio box and can be deleted, and a failed delete shows a message.
@@ -618,6 +630,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.3 =
+Fixes the Default player staying silent on Pause when another tab speaks, adds highlighting to the AtlasVoice TTS player and makes remade audio play at once. If you use AtlasVoice Pro, update it to 3.5.3 as well.
 
 = 2.4.2 =
 Fixes highlighting for Hebrew and other languages without capital letters, deleting and remaking a post's audio, and linking a Pro licence when WordPress is in its own folder. If you use AtlasVoice Pro, update it to 3.5.2 as well.
