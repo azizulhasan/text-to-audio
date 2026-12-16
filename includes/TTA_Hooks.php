@@ -34,7 +34,8 @@ class TTA_Hooks {
 
 	public function __construct() {
 		// TODO it should work with new functionality
-		add_action( 'add_meta_boxes', array( $this, 'add_custom_meta_box' ) );
+		// TTS-413: early, so the audio box comes before other plugins' top sidebar boxes.
+		add_action( 'add_meta_boxes', array( $this, 'add_custom_meta_box' ), 1 );
 		// Update hook
 		add_action( 'upgrader_process_complete', [ $this, 'update_tts_default_data' ], 10, 2 );
 
