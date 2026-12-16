@@ -26,6 +26,7 @@ import { generate as generateAudio } from './sdk/audio/generator.js';
 import { hostTransport } from './sdk/transport/host-transport.js';
 import { audio as sdkAudio } from './sdk/sdk-audio.js';
 import { createAudioSentenceHighlighter } from './tts/AudioSentenceHighlighter';
+import { guardAudioLoad } from './tts/AudioLoadGuard';
 
 const { __, sprintf } = wp.i18n;
 
@@ -154,6 +155,15 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
 
         this.bindAnalytics();
         this.bindHighlighter();
+
+        // TTS-417: a cancelled first load left the audio at NO_SOURCE and Play
+        // silent until a reload; load it again. Parts that are playing have
+        // their own error retry (retryLoad), so errors are theirs meanwhile.
+        this.loadGuard = guardAudioLoad({
+            getMedia: () => this.plyr?.media || this.audio,
+            on: (type, fn) => this.plyr.on(type, fn),
+            isBusy: (reason) => !!this.progressive && (this.progressive.active || (reason === 'error' && !!this.progressive.switching)),
+        });
 
         // First play of a post with no audio yet: make it, then play it. A media
         // element without a source never fires `play`, so the click on Plyr's
