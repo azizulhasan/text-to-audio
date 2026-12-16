@@ -399,6 +399,7 @@ Added : The AtlasVoice TTS player now highlights the sentence being read, when h
 Fixed : The AtlasVoice TTS player now plays new audio at once after it is made again, instead of only after a page reload.
 Fixed : The free AtlasVoice TTS plan now shows its correct monthly allowance of 50,000 characters.
 Improved : The AtlasVoice audio box, where you replace or delete a post's audio, now sits at the top of the post sidebar.
+Fixed : If the browser drops the first download of new audio, the AtlasVoice TTS player now loads it again, so Play no longer stays silent until a page reload.
 
 
 = 2.4.2 ( 12 Dec 2026 ) =
