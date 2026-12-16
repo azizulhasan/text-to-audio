@@ -1,6 +1,7 @@
 /**
  * TTS-413: four problems of Free's AtlasVoice TTS player (player 3).
- *  1. The free plan showed the service's 100,000 instead of 50,000.
+ *  1. The free plan showed 100,000: the server's plan is now 50,000, and the
+ *     screens keep showing the server's own number.
  *  2. The "AtlasVoice audio" panel (Delete / Replace) sat last in the sidebar.
  *  3. A remade MP3 kept its address, so the browser's old copy made the host
  *     answer 412 and Play stayed silent until a reload.
@@ -23,12 +24,15 @@ const php = [ process.env.TTA_PHP, 'D:/laragon/bin/php/php-8.3.31-nts-Win32-vs16
 
 const phpRun = () => JSON.parse( execFileSync( php, [ join( root, 'tests/tts-413/service-and-url.php' ) ], { encoding: 'utf8' } ) );
 
-test( '1. the free plan shows 50,000 even when the service answers 100,000', { skip: php ? false : 'no php binary' }, () => {
+test( '1. the screens show the server\'s own limit: 50,000 free, more for an account given extra', { skip: php ? false : 'no php binary' }, () => {
+    // The server's free plan is 50,000 for everyone since TTS-413 (it said
+    // 100,000 before). A plugin-side 50,000 hid a per-account test limit of
+    // 500,000 and called the site "used up", so the server stays the source.
     const r = phpRun();
-    assert.equal( r.free_chars, 50000 );
+    assert.equal( r.before_answer, 50000 );
     assert.equal( r.free_limit, 50000 );
-    assert.equal( r.free_left, 50000 - 387 );
-    assert.equal( r.free_band_45k, 'heads' );
+    assert.equal( r.override_limit, 500000 );
+    assert.equal( r.override_band, 'ok' );
     assert.equal( r.premium_limit, null );
     assert.equal( r.premium_band, 'covered' );
 } );

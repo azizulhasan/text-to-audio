@@ -41,24 +41,23 @@ namespace {
 
 	$out = array();
 
-	// 1. A connected free site whose service answers 100,000.
-	$GLOBALS['tts413_option'] = array(
-		'consent' => true,
-		'api_key' => 'k',
-		'plan'    => 'free',
-		'usage'   => array( 'plan' => 'free', 'chars_limit' => 100000, 'chars_used' => 387, 'chars_remaining' => 99613, 'resets_at' => '2027-01-01T00:00:00Z' ),
-	);
-	$summary = \TTA\TTA_AtlasVoice_Service::usage_summary();
-	$out['free_chars'] = \TTA\TTA_AtlasVoice_Service::free_monthly_chars();
-	$out['free_limit'] = $summary['limit'];
-	$out['free_left']  = $summary['left'];
+	// 1. The screens show the service's own limit (the server is the one
+	// source: 50,000 for the free plan, more for an account given extra).
+	$base = array( 'consent' => true, 'api_key' => 'k', 'plan' => 'free' );
+	$GLOBALS['tts413_option'] = $base;
+	$out['before_answer'] = \TTA\TTA_AtlasVoice_Service::free_monthly_chars();
 
-	// 45,000 of the 50,000 used: the warnings follow the number on screen.
-	$GLOBALS['tts413_option']['usage']['chars_used'] = 45000;
-	$out['free_band_45k'] = \TTA\TTA_AtlasVoice_Service::usage_band();
+	$GLOBALS['tts413_option'] = $base + array( 'usage' => array( 'plan' => 'free', 'chars_limit' => 50000, 'chars_used' => 387, 'chars_remaining' => 49613, 'resets_at' => '2027-01-01T00:00:00Z' ) );
+	$out['free_limit'] = \TTA\TTA_AtlasVoice_Service::usage_summary()['limit'];
+
+	// An account given 500,000 for testing: 99,728 used is not "used up".
+	$GLOBALS['tts413_option'] = $base + array( 'usage' => array( 'plan' => 'free', 'chars_limit' => 500000, 'chars_used' => 99728, 'chars_remaining' => 400272, 'resets_at' => '2027-01-01T00:00:00Z' ) );
+	$summary = \TTA\TTA_AtlasVoice_Service::usage_summary();
+	$out['override_limit'] = $summary['limit'];
+	$out['override_band']  = $summary['band'];
 
 	// Premium (no monthly limit) stays unlimited.
-	$GLOBALS['tts413_option']['usage'] = array( 'plan' => 'premium', 'chars_limit' => null, 'chars_used' => 10 );
+	$GLOBALS['tts413_option'] = $base + array( 'usage' => array( 'plan' => 'premium', 'chars_limit' => null, 'chars_used' => 10 ) );
 	$out['premium_limit'] = \TTA\TTA_AtlasVoice_Service::usage_summary()['limit'];
 	$out['premium_band']  = \TTA\TTA_AtlasVoice_Service::usage_band();
 
