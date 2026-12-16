@@ -7,6 +7,7 @@ exports.default = void 0;
 
 import _utils from "./utils.js";
 import * as _speechQueue from "../../speech-queue.js";
+import * as _interruption from "../../interruption.js";
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
@@ -226,7 +227,10 @@ var SpeakTTS =
               var newListener = function newListener(data) {
                 fn && fn(data, utterance);
 
-                if (listener === 'onerror') {
+                // TTS-410: a sentence cut by another tab ("interrupted"/"canceled") is not a
+                // failure: Chrome may go on with our next sentence, and the reading must still
+                // end normally. The player handles the cut in its own onerror listener.
+                if (listener === 'onerror' && !(0, _interruption.isCutError)(data)) {
                   reject({
                     utterances: utterances,
                     lastUtterance: utterance,
