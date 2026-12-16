@@ -201,18 +201,18 @@ class Promotions {
 			<?php if ( $is_dismissible ) { ?>
 			<button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'text-to-audio' ); ?></span></button>
 			<?php } ?>
-			<div class="<?php echo $ns; ?>-promo-wrap<?php if ( ! $has_columns ) echo ' no-column'; ?>">
+			<div class="<?php echo esc_attr( $ns ); ?>-promo-wrap<?php if ( ! $has_columns ) echo ' no-column'; ?>">
 				<?php if ( isset( $promotion->logo ) && ! empty( $promotion->logo ) ) { ?>
-				<div class="<?php echo $ns; ?>-logo <?php echo $ns; ?>-column">
+				<div class="<?php echo esc_attr( $ns ); ?>-logo <?php echo esc_attr( $ns ); ?>-column">
 					<img src="<?php echo esc_url( $promotion->logo->src ); ?>" alt="<?php echo esc_attr( $promotion->logo->alt ); ?>">
 				</div>
 				<?php } ?>
-				<div class="<?php echo $ns; ?>-details<?php if ( $has_columns ) echo ' ' . $ns . '-column'; ?>">
+				<div class="<?php echo esc_attr( $ns ); ?>-details<?php if ( $has_columns ) echo ' ' . esc_attr( $ns ) . '-column'; ?>">
 					<?php echo wp_kses_post( $promotion->content ); ?>
 				</div>
 				<?php if ( isset( $promotion->button ) && ! empty( $promotion->button ) ) { ?>
-					<div class="<?php echo $ns; ?>-btn-container <?php echo $ns; ?>-column">
-						<a href="<?php echo esc_url( $promotion->button->url ); ?>" class="button <?php echo $ns; ?>-promo-btn" style="<?php echo esc_attr( $buttonStyles ); ?>" target="_blank"><?php echo wp_kses_post( $promotion->button->label ); ?></a>
+					<div class="<?php echo esc_attr( $ns ); ?>-btn-container <?php echo esc_attr( $ns ); ?>-column">
+						<a href="<?php echo esc_url( $promotion->button->url ); ?>" class="button <?php echo esc_attr( $ns ); ?>-promo-btn" style="<?php echo esc_attr( $buttonStyles ); ?>" target="_blank"><?php echo wp_kses_post( $promotion->button->label ); ?></a>
 						<?php
 						if ( isset( $promotion->button->after ) && ! empty( $promotion->button->after ) ) {
 							echo wp_kses_post( $promotion->button->after );
@@ -395,12 +395,12 @@ class Promotions {
 		<!--suppress ES6ConvertVarToLetConst -->
 		<script>
 			(function($){
-                $('body').on('click', '.<?php echo $ns; ?>-promo .notice-dismiss', function (e) {
+                $('body').on('click', '.<?php echo esc_js( $ns ); ?>-promo .notice-dismiss', function (e) {
                     e.preventDefault();
-                    var $parent = $(this).closest( '.<?php echo $ns; ?>-promo' );
+                    var $parent = $(this).closest( '.<?php echo esc_js( $ns ); ?>-promo' );
                     if ( $parent.data( 'dismissing' ) ) { return; }
                     $parent.data( 'dismissing', true );
-                    wp.ajax.post('<?php echo $ns; ?>_dismiss_promo', {
+                    wp.ajax.post('<?php echo esc_js( $ns ); ?>_dismiss_promo', {
                         dismissed:  true,
 	                    hash:       $parent.attr( 'id' ),
                         _wpnonce:   $parent.data( 'nonce' ),
@@ -426,35 +426,35 @@ class Promotions {
 	?>
 		<!--suppress CssUnusedSymbol -->
 		<style>
-			.<?php echo $ns; ?>-promo { border: none; padding: 15px 0; position: relative; }
-			.<?php echo $ns; ?>-promo .notice-dismiss { position: absolute; top: 8px; right: 8px; margin: 0; padding: 6px; border: none; background: transparent; color: inherit; cursor: pointer; line-height: 1; }
-			.<?php echo $ns; ?>-promo .notice-dismiss:before { content: "\00d7"; font-family: inherit; font-size: 24px; font-weight: 400; line-height: 1; color: inherit; opacity: .8; }
-			.<?php echo $ns; ?>-promo .notice-dismiss:hover:before,
-			.<?php echo $ns; ?>-promo .notice-dismiss:focus:before { opacity: 1; }
-			.<?php echo $ns; ?>-promo-wrap { display: flex; justify-content: center; align-items: center; text-align: center; color: inherit; max-width: 1820px; margin: 0 auto; }
-			.<?php echo $ns; ?>-promo-wrap.no-column{ display: block; }
-			.<?php echo $ns; ?>-column.<?php echo $ns; ?>-logo { flex: 0 0 25%; }
-			.<?php echo $ns; ?>-column.<?php echo $ns; ?>-logo img { height: 48px; width: auto; }
-			.<?php echo $ns; ?>-details {display: block;}
-			.<?php echo $ns; ?>-details h3 { color: inherit; font-size: 30px; margin: 12px 0; }
-			.<?php echo $ns; ?>-details p { color: inherit; font-size: 15px; }
-			.<?php echo $ns; ?>-column.<?php echo $ns; ?>-details { flex: 0 0 50%; }
-			.<?php echo $ns; ?>-column.<?php echo $ns; ?>-btn-container { flex: 0 0 25%; }
-			.<?php echo $ns; ?>-promo-wrap .<?php echo $ns; ?>-promo-btn { position: relative; padding: 15px; border-radius: 30px; font-size: 15px; font-weight: 700; display: block; color: inherit; text-decoration: none; max-width: 200px; margin: 0 auto; line-height: normal; height: auto; box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.1); }
-			.<?php echo $ns; ?>-promo-wrap .<?php echo $ns; ?>-promo-btn:focus,
-			.<?php echo $ns; ?>-promo-wrap .<?php echo $ns; ?>-promo-btn:hover,
-			.<?php echo $ns; ?>-promo-wrap .<?php echo $ns; ?>-promo-btn:active { box-shadow: inset 3px 4px 6px 0 rgba(1, 9, 12, 0.25); }
-			.<?php echo $ns; ?>-promo-wrap .<?php echo $ns; ?>-promo-btn:active { top: 1px; }
+			.<?php echo esc_attr( $ns ); ?>-promo { border: none; padding: 15px 0; position: relative; }
+			.<?php echo esc_attr( $ns ); ?>-promo .notice-dismiss { position: absolute; top: 8px; right: 8px; margin: 0; padding: 6px; border: none; background: transparent; color: inherit; cursor: pointer; line-height: 1; }
+			.<?php echo esc_attr( $ns ); ?>-promo .notice-dismiss:before { content: "\00d7"; font-family: inherit; font-size: 24px; font-weight: 400; line-height: 1; color: inherit; opacity: .8; }
+			.<?php echo esc_attr( $ns ); ?>-promo .notice-dismiss:hover:before,
+			.<?php echo esc_attr( $ns ); ?>-promo .notice-dismiss:focus:before { opacity: 1; }
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap { display: flex; justify-content: center; align-items: center; text-align: center; color: inherit; max-width: 1820px; margin: 0 auto; }
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap.no-column{ display: block; }
+			.<?php echo esc_attr( $ns ); ?>-column.<?php echo esc_attr( $ns ); ?>-logo { flex: 0 0 25%; }
+			.<?php echo esc_attr( $ns ); ?>-column.<?php echo esc_attr( $ns ); ?>-logo img { height: 48px; width: auto; }
+			.<?php echo esc_attr( $ns ); ?>-details {display: block;}
+			.<?php echo esc_attr( $ns ); ?>-details h3 { color: inherit; font-size: 30px; margin: 12px 0; }
+			.<?php echo esc_attr( $ns ); ?>-details p { color: inherit; font-size: 15px; }
+			.<?php echo esc_attr( $ns ); ?>-column.<?php echo esc_attr( $ns ); ?>-details { flex: 0 0 50%; }
+			.<?php echo esc_attr( $ns ); ?>-column.<?php echo esc_attr( $ns ); ?>-btn-container { flex: 0 0 25%; }
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap .<?php echo esc_attr( $ns ); ?>-promo-btn { position: relative; padding: 15px; border-radius: 30px; font-size: 15px; font-weight: 700; display: block; color: inherit; text-decoration: none; max-width: 200px; margin: 0 auto; line-height: normal; height: auto; box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.1); }
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap .<?php echo esc_attr( $ns ); ?>-promo-btn:focus,
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap .<?php echo esc_attr( $ns ); ?>-promo-btn:hover,
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap .<?php echo esc_attr( $ns ); ?>-promo-btn:active { box-shadow: inset 3px 4px 6px 0 rgba(1, 9, 12, 0.25); }
+			.<?php echo esc_attr( $ns ); ?>-promo-wrap .<?php echo esc_attr( $ns ); ?>-promo-btn:active { top: 1px; }
 			@media screen and (max-width: 1200px) {
-				.<?php echo $ns; ?>-promo-wrap { display: block; overflow: hidden; }
-				.<?php echo $ns; ?>-column .<?php echo $ns; ?>-logo { width: 100%; margin: 0 auto; }
-				.<?php echo $ns; ?>-column .<?php echo $ns; ?>-details { width: 68%; float: left; margin-right: 4%; margin-top: 32px; }
-				.<?php echo $ns; ?>-column.<?php echo $ns; ?>-btn-container { width: 28%; float: right; margin-top: 42px; }
+				.<?php echo esc_attr( $ns ); ?>-promo-wrap { display: block; overflow: hidden; }
+				.<?php echo esc_attr( $ns ); ?>-column .<?php echo esc_attr( $ns ); ?>-logo { width: 100%; margin: 0 auto; }
+				.<?php echo esc_attr( $ns ); ?>-column .<?php echo esc_attr( $ns ); ?>-details { width: 68%; float: left; margin-right: 4%; margin-top: 32px; }
+				.<?php echo esc_attr( $ns ); ?>-column.<?php echo esc_attr( $ns ); ?>-btn-container { width: 28%; float: right; margin-top: 42px; }
 			}
 			@media screen and (max-width: 782px) {
-				.<?php echo $ns; ?>-promo-wrap .<?php echo $ns; ?>-details { float: none; width: 100%; }
-				.<?php echo $ns; ?>-btn-container { float: none; width: 100%; margin-top: 32px; }
-				.<?php echo $ns; ?>-column.<?php echo $ns; ?>-btn-container { width: 100%; float: right; margin-top: 42px; }
+				.<?php echo esc_attr( $ns ); ?>-promo-wrap .<?php echo esc_attr( $ns ); ?>-details { float: none; width: 100%; }
+				.<?php echo esc_attr( $ns ); ?>-btn-container { float: none; width: 100%; margin-top: 32px; }
+				.<?php echo esc_attr( $ns ); ?>-column.<?php echo esc_attr( $ns ); ?>-btn-container { width: 100%; float: right; margin-top: 42px; }
 			}
 		</style>
 	<?php

@@ -15,6 +15,8 @@ import AtlasVoiceAnalytics from './AtlasVoiceAnalytics';
 import AtlasVoiceProgressivePlayer from './tts/AtlasVoiceProgressivePlayer';
 import RestNonce from './tts/RestNonce';
 import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
+import { createAudioSentenceHighlighter } from './tts/AudioSentenceHighlighter';
+import { guardAudioLoad } from './tts/AudioLoadGuard';
 
 const { __, sprintf } = wp.i18n;
 
@@ -132,6 +134,16 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
         });
 
         this.bindAnalytics();
+        this.bindHighlighter();
+
+        // TTS-417: a cancelled first load left the audio at NO_SOURCE and Play
+        // silent until a reload; load it again. Parts that are playing have
+        // their own error retry (retryLoad), so errors are theirs meanwhile.
+        this.loadGuard = guardAudioLoad({
+            getMedia: () => this.plyr?.media || this.audio,
+            on: (type, fn) => this.plyr.on(type, fn),
+            isBusy: (reason) => !!this.progressive && (this.progressive.active || (reason === 'error' && !!this.progressive.switching)),
+        });
 
         // First play of a post with no audio yet: make it, then play it. A media
         // element without a source never fires `play`, so the click on Plyr's
@@ -151,6 +163,46 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
                 this.generateAndPlay();
             }
         });
+    }
+
+    /**
+     * TTS-413: read-along highlighting, like the Default player's, when it is
+     * turned on in Highlight. Off, nothing is built or listened to.
+     */
+    bindHighlighter() {
+        const settings = window.ttsObj?.settings?.highlight || {};
+        if (!settings.tta__highlight_enabled) {
+            return;
+        }
+        try {
+            this.highlighter = createAudioSentenceHighlighter(this.buttonId, this.content);
+        } catch (e) {
+            this.highlighter = null;
+        }
+        if (!this.highlighter) {
+            return;
+        }
+        const hl = this.highlighter;
+        // Through Plyr, not this.audio: setting plyr.source after the first
+        // play swaps in a new <audio>, and listeners on the old one go quiet.
+        // While parts play, onProgressiveTime() drives it with the post's share.
+        const plyr = this.plyr;
+        plyr.on('timeupdate', () => {
+            if (!this.isProgressiveActive() && plyr.duration) {
+                hl.showAt(plyr.currentTime / plyr.duration);
+            }
+        });
+        plyr.on('seeking', () => hl.reset());
+        plyr.on('ended', () => {
+            if (!this.isProgressiveActive()) {
+                hl.reset(true);
+            }
+        });
+    }
+
+    /** TTS-413: parts are playing; `fraction` is how far through the post. */
+    onProgressiveTime(fraction) {
+        this.highlighter?.showAt(fraction);
     }
 
     /** A file, or (TTS-321) parts of it, to play. */

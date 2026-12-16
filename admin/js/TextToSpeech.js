@@ -5,6 +5,7 @@ import Speech from "./tts/speak-tts/lib/speak-tts.js";
 import BrowserSupport from './tts/BrowserSupport.js'
 import {addHoverColor, getButtonSVGIcon, setSvgColorOnEvent, splitSentences} from "./tts/utilities.js";
 import {sentencesFrom} from "./tts/speech-queue.js";
+import {isCutByOthers} from "./tts/interruption.js";
 import AtlasVoiceAnalytics from "./AtlasVoiceAnalytics";
 import AliasEngine from "./AliasEngine";
 // TTS-256: read-along highlighter — registers wp.hooks listeners on import
@@ -65,6 +66,8 @@ export default class TextToSpeech {
     analytics = null
     playButtonIcon = null;
     _activeSentence = '' // TTS-256: current sentence being spoken (for onboundary)
+    _speakCall = 0 // TTS-410: numbers each speak() so a cut from an older reading is ignored
+    _cutByOthers = false // TTS-410: another tab cut our sentence; Resume re-reads it
 
     constructor(buttonId, content = '', button = null, TTS = window.TTS) {
         this.TTS = TTS
@@ -288,6 +291,11 @@ export default class TextToSpeech {
 
             // set up initial content to replacy.
             this.splittedSentances = splitSentences(window.TTS.contents[this.buttonId])
+            // TTS-410: Resume shortens the content to the cut sentence onwards; reset it,
+            // or Replay starts from that sentence instead of the top of the post.
+            if (window.TTS.contents[this.buttonId]) {
+                this.content = window.TTS.contents[this.buttonId]
+            }
             speech.cancel();
             // TTS-256: reading finished — clear the word highlight and undim.
             wp.hooks.doAction('tts_highlight_clear', this.buttonId)
@@ -339,6 +347,8 @@ export default class TextToSpeech {
             console.warn('AtlasVoice: saved voice not available on this device, using the default voice.', e);
         }
         console.log(content)
+        const speakCall = ++this._speakCall
+        this._cutByOthers = false
         /**
          * 1. Microsoft edge browser has same voices(306 voices) for mobile and desktop
          * It uses the v8 engine as chrome browser.
@@ -353,6 +363,15 @@ export default class TextToSpeech {
                 listeners: {
                     onstart: (utterance, spoken) => {
                         console.log("Start utterance");
+                        // TTS-410: Chrome went on with our next sentence by itself after the cut.
+                        if (this._cutByOthers && speakCall === this._speakCall) {
+                            this._cutByOthers = false
+                            this.isCanceled = false
+                            this.listenStatus = 'pause'
+                            this.displayButtonText(this.listenStatus)
+                            // Player 1's button and player 2 draw their own label.
+                            if (this.callBackAfterEnd) this.callBackAfterEnd()
+                        }
                         this.utterence = utterance
                         // TTS-256: remember the sentence so onboundary can resolve words
                         // against it; the highlighter re-anchors on this sentence text.
@@ -363,6 +382,13 @@ export default class TextToSpeech {
                     },
                     onend: (utterance) => {
                         console.log('End utterance')
+                    },
+                    onerror: (e) => {
+                        // TTS-410: another tab (Chrome has one speech engine for all tabs) cut
+                        // our sentence. Show Resume; Resume re-reads the cut sentence.
+                        if (isCutByOthers(e, speakCall, this._speakCall, this.listenStatus)) {
+                            this._onCutByOthers(e?.target?.text || this._activeSentence)
+                        }
                     },
                     onpause: (utterance) => {
                         console.log('Pause utterance')
@@ -400,6 +426,11 @@ export default class TextToSpeech {
                 }
             })
             .then(data => {
+                // TTS-410: a reading that was paused (by the visitor or another tab) or
+                // replaced by a newer one does not finish by itself.
+                if (speakCall !== this._speakCall || this.listenStatus === 'resume') {
+                    return
+                }
                 this.finishedSpeaking(speech, data)
             })
             .catch(e => {
@@ -429,6 +460,26 @@ export default class TextToSpeech {
 
             }, 13000);
         }
+    }
+
+    /**
+     * TTS-410: our sentence was cut by another tab. Stop the keep-alive (it would
+     * pause the other tab's speech), and act as if paused at the cut sentence, so
+     * Resume re-reads it from its start.
+     *
+     * @param {string} cutSentence Text of the sentence that was cut.
+     */
+    _onCutByOthers(cutSentence) {
+        this._cutByOthers = true
+        clearTimeout(this.timer)
+        this.timer = null
+        this.splittedSentances = sentencesFrom(this.splittedSentances, cutSentence)
+        this.content = this.splittedSentances.join(' ')
+        this.isCanceled = true
+        this.listenStatus = 'resume'
+        this.displayButtonText(this.listenStatus)
+        // Player 1's button and player 2 draw their own label from this state.
+        if (this.callBackAfterEnd) this.callBackAfterEnd()
     }
 
     pause(speech, isClicked = false) {

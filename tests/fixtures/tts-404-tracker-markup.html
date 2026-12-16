@@ -1,0 +1,403 @@
+<!-- promotion notice -->
+		<div class="notice notice-success atlasvoice-promo " id="promo-2026-bf" data-nonce="{NONCE}" style="color: #ffffff;background-color: #1d2327;">
+						<button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss this notice.</span></button>
+						<div class="atlasvoice-promo-wrap">
+								<div class="atlasvoice-logo atlasvoice-column">
+					<img src="https://atlasaidev.com/logo.png" alt="AtlasVoice">
+				</div>
+								<div class="atlasvoice-details atlasvoice-column">
+					<h3>Black Friday</h3><p>Save 40% on <strong>AtlasVoice Pro</strong>.</p>				</div>
+									<div class="atlasvoice-btn-container atlasvoice-column">
+						<a href="https://atlasaidev.com/pricing/" class="button atlasvoice-promo-btn" style="background-color: #2271b1;border-color: #2271b1;color: #fff;" target="_blank">Get the deal</a>
+											</div>
+															</div>
+		</div>
+	<!-- promotion styles -->
+		<!--suppress CssUnusedSymbol -->
+		<style>
+			.atlasvoice-promo { border: none; padding: 15px 0; position: relative; }
+			.atlasvoice-promo .notice-dismiss { position: absolute; top: 8px; right: 8px; margin: 0; padding: 6px; border: none; background: transparent; color: inherit; cursor: pointer; line-height: 1; }
+			.atlasvoice-promo .notice-dismiss:before { content: "\00d7"; font-family: inherit; font-size: 24px; font-weight: 400; line-height: 1; color: inherit; opacity: .8; }
+			.atlasvoice-promo .notice-dismiss:hover:before,
+			.atlasvoice-promo .notice-dismiss:focus:before { opacity: 1; }
+			.atlasvoice-promo-wrap { display: flex; justify-content: center; align-items: center; text-align: center; color: inherit; max-width: 1820px; margin: 0 auto; }
+			.atlasvoice-promo-wrap.no-column{ display: block; }
+			.atlasvoice-column.atlasvoice-logo { flex: 0 0 25%; }
+			.atlasvoice-column.atlasvoice-logo img { height: 48px; width: auto; }
+			.atlasvoice-details {display: block;}
+			.atlasvoice-details h3 { color: inherit; font-size: 30px; margin: 12px 0; }
+			.atlasvoice-details p { color: inherit; font-size: 15px; }
+			.atlasvoice-column.atlasvoice-details { flex: 0 0 50%; }
+			.atlasvoice-column.atlasvoice-btn-container { flex: 0 0 25%; }
+			.atlasvoice-promo-wrap .atlasvoice-promo-btn { position: relative; padding: 15px; border-radius: 30px; font-size: 15px; font-weight: 700; display: block; color: inherit; text-decoration: none; max-width: 200px; margin: 0 auto; line-height: normal; height: auto; box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.1); }
+			.atlasvoice-promo-wrap .atlasvoice-promo-btn:focus,
+			.atlasvoice-promo-wrap .atlasvoice-promo-btn:hover,
+			.atlasvoice-promo-wrap .atlasvoice-promo-btn:active { box-shadow: inset 3px 4px 6px 0 rgba(1, 9, 12, 0.25); }
+			.atlasvoice-promo-wrap .atlasvoice-promo-btn:active { top: 1px; }
+			@media screen and (max-width: 1200px) {
+				.atlasvoice-promo-wrap { display: block; overflow: hidden; }
+				.atlasvoice-column .atlasvoice-logo { width: 100%; margin: 0 auto; }
+				.atlasvoice-column .atlasvoice-details { width: 68%; float: left; margin-right: 4%; margin-top: 32px; }
+				.atlasvoice-column.atlasvoice-btn-container { width: 28%; float: right; margin-top: 42px; }
+			}
+			@media screen and (max-width: 782px) {
+				.atlasvoice-promo-wrap .atlasvoice-details { float: none; width: 100%; }
+				.atlasvoice-btn-container { float: none; width: 100%; margin-top: 32px; }
+				.atlasvoice-column.atlasvoice-btn-container { width: 100%; float: right; margin-top: 42px; }
+			}
+		</style>
+	<!-- promotion script -->
+		<!--suppress ES6ConvertVarToLetConst -->
+		<script>
+			(function($){
+                $('body').on('click', '.atlasvoice-promo .notice-dismiss', function (e) {
+                    e.preventDefault();
+                    var $parent = $(this).closest( '.atlasvoice-promo' );
+                    if ( $parent.data( 'dismissing' ) ) { return; }
+                    $parent.data( 'dismissing', true );
+                    wp.ajax.post('atlasvoice_dismiss_promo', {
+                        dismissed:  true,
+	                    hash:       $parent.attr( 'id' ),
+                        _wpnonce:   $parent.data( 'nonce' ),
+                    });
+                    // TTS-262: hide the notice ourselves. Core's fade/slide handler is
+                    // bound only to buttons it injects into `is-dismissible` notices —
+                    // this promo renders its own button, so nothing else removes it.
+                    $parent.fadeTo( 100, 0, function () {
+                        $parent.slideUp( 100, function () { $parent.remove(); } );
+                    });
+                });
+			})(jQuery);
+		</script>
+	<!-- deactivation modal -->
+		<div class="atlasvoice-dr-modal" id="atlasvoice-dr-modal" aria-label="&ldquo;Text To Speech TTS Accessibility&rdquo; Uninstall Confirmation" role="dialog" aria-modal="true">
+						<div class="atlasvoice-dr-modal-wrap reason">
+				<div class="atlasvoice-dr-modal-header">
+					<h3>If you have a moment, please let us know why you are deactivating:</h3>
+					<a href="javascript:void 0;" class="atlasvoice-dr-modal-close" aria-label="Close">
+						<!--suppress HtmlUnknownAttribute -->
+						<svg class="" focusable="false" viewBox="0 0 24 24" aria-hidden="true" role="presentation">
+							<path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+						</svg>
+					</a>
+				</div>
+				<div class="atlasvoice-dr-modal-body">
+										<ul class="reasons">
+													<li data-type="textarea" data-placeholder="Would you like us to assist you?">
+								<label><input type="radio" name="selected-reason" value="could-not-understand"> I couldn&#039;t understand how to make it work</label>
+							</li>
+													<li data-type="text" data-placeholder="Which plugin?">
+								<label><input type="radio" name="selected-reason" value="found-better-plugin"> I found a better plugin</label>
+							</li>
+													<li data-type="textarea" data-placeholder="Could you tell us more about that feature?">
+								<label><input type="radio" name="selected-reason" value="not-have-that-feature"> The plugin is great, but I need specific feature that you don&#039;t support</label>
+							</li>
+													<li data-type="textarea" data-placeholder="Could you tell us a bit more whats not working?">
+								<label><input type="radio" name="selected-reason" value="is-not-working"> The plugin is not working</label>
+							</li>
+													<li data-type="" data-placeholder="">
+								<label><input type="radio" name="selected-reason" value="looking-for-other"> It&#039;s not what I was looking for</label>
+							</li>
+													<li data-type="textarea" data-placeholder="What did you expect?">
+								<label><input type="radio" name="selected-reason" value="did-not-work-as-expected"> The plugin didn&#039;t work as expected</label>
+							</li>
+													<li data-type="" data-placeholder="">
+								<label><input type="radio" name="selected-reason" value="debugging"> Temporary deactivation for debugging</label>
+							</li>
+													<li data-type="textarea" data-placeholder="Could you tell us a bit more?">
+								<label><input type="radio" name="selected-reason" value="other"> Other</label>
+							</li>
+											</ul>
+				</div>
+				<div class="atlasvoice-dr-modal-footer">
+					<a href="#" class="button button-link dont-bother-me">I rather wouldn&#039;t say</a>
+					<button class="button button-secondary deactivate">Submit &amp; Deactivate</button>
+					<button class="button button-primary modal-close">Cancel</button>
+				</div>
+			</div>
+		</div>
+		<!--suppress CssUnusedSymbol, CssInvalidPseudoSelector, CssFloatPxLength -->
+		<style type="text/css">
+			.atlasvoice-dr-modal, .atlasvoice-dr-modal * { box-sizing: border-box; }
+			.atlasvoice-dr-modal { position: fixed; z-index: 99999; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.5); display: none; }
+			.atlasvoice-dr-modal.modal-active { display: block; }
+			.atlasvoice-dr-modal strong, .atlasvoice-dr-modal b { font-weight: bold; }
+			.atlasvoice-dr-modal-wrap { width: 475px; position: relative; margin: 10% auto; background: #fff; }
+			.atlasvoice-dr-modal-wrap { position: absolute; display: block; top: 0; left: 0; right: 0; /*bottom: 0;*/ z-index: 99; }
+			.atlasvoice-dr-modal-wrap.support { z-index: 999; margin: 6% auto; }
+			.atlasvoice-dr-modal-wrap .response { position: absolute; display: none; background: rgba(0, 150, 136, 0.68); top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; }
+			.atlasvoice-dr-modal .response.show { display: block; }
+			.atlasvoice-dr-modal-wrap .response .wrapper { display: flex; align-items: center; justify-content: center; width: calc(100% - 40px); height: calc(100% - 40px); flex-flow: column; padding: 40px 40px; margin: 20px 20px; text-align: center; background: #FFF; }
+			.atlasvoice-dr-modal .reason .response .wrapper { width: calc(100% - 80px); height: calc(100% - 80px); flex-flow: column; padding: 40px 40px; margin: 40px; }
+			.atlasvoice-dr-modal .button .dashicons { margin: 4px 0; }
+			.atlasvoice-dr-modal-header { border-bottom: 1px solid #eee; padding: 8px 40px 8px 20px; position: relative; display: block; width: 100%; float: left; }
+			.atlasvoice-dr-modal-header h3 { line-height: 150%; margin: 0; }
+			.atlasvoice-dr-modal-close { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); width: 20px; height: 20px; line-height: 0; }
+			.atlasvoice-dr-modal-close svg { font-size: 20px; display: inline-block; width: 1em; height: 1em; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+			.atlasvoice-dr-modal-body { padding: 5px 20px 20px 20px; position: relative; display: block; width: 100%; float: left; box-sizing: border-box; }
+			.atlasvoice-support-banner { background: #f0f6fc; border: 1px solid #c3d1e0; border-radius: 4px; padding: 10px 15px; margin: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+			.atlasvoice-support-banner span { font-size: 13px; color: #1d2327; }
+			.atlasvoice-dr-modal-body .reason-input { margin-top: 5px; margin-left: 20px; }
+			.atlasvoice-dr-modal-footer { border-top: 1px solid #eee; padding: 12px 20px; text-align: right; position: relative; display: block; width: 100%; float: left; }
+			.atlasvoice-dr-modal-footer a, .atlasvoice-dr-modal-footer button { vertical-align: middle; }
+			.support .atlasvoice-dr-modal-footer { text-align: left; }
+			.support .atlasvoice-dr-modal-footer button { float: right; margin-left: 10px; }
+			.atlasvoice-dr-modal .atlasvoice-row { position: relative; width: 100%; display: block; box-sizing: border-box; float: left; margin: 4px auto; }
+			.mui { border: 0; margin: 0; display: inline-flex; padding: 0; min-width: 0; flex-direction: column; vertical-align: top; }
+			.atlasvoice-dr-modal .atlasvoice-row.col-2 { width: calc(50% - 16px); }
+			.atlasvoice-dr-modal .atlasvoice-row.col-3 { width: calc(calc(100% / 3) - 16px); }
+			.atlasvoice-dr-modal .atlasvoice-row.col-left { margin-right: 8px; }
+			.atlasvoice-dr-modal .atlasvoice-row.col-center { margin-left: 8px; margin-right: 8px; }
+			.atlasvoice-dr-modal .atlasvoice-row.col-right { margin-left: 8px; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control { cursor: text; display: inline-flex; position: relative; font-size: 1rem; box-sizing: border-box; align-items: center; line-height: 1.1875em; width: 100%; }
+			.atlasvoice-dr-modal .mui label { color: rgba(0, 0, 0, 0.54); padding: 0; font-size: 1rem; font-weight: 400; line-height: 1; letter-spacing: 0.00938em; display: block; transform-origin: top left; top: 0; left: 0; position: absolute; transform: translate(0, 24px) scale(1); transition: color 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms, transform 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms; }
+			.atlasvoice-dr-modal .mui label.focused { color: #007cba; }
+			p:not(.helper-text).mui-error, div:not(.helper-text).mui-error, .atlasvoice-dr-modal .mui label.mui-error { color: #f44336; }
+			p:not(.helper-text).mui-error, div:not(.helper-text).mui-error { padding: 5px 10px; border: 1px solid #f44336; font-weight: bold; }
+			.atlasvoice-dr-modal .mui label.shrink { transform: translate(0, 1.5px) scale(0.75); transform-origin: top left; }
+			.atlasvoice-dr-modal .mui label + .atlasvoice-form-control { margin-top: 16px; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control:before { left: 0; right: 0; bottom: 0; content: "\00a0"; position: absolute; transition: border-bottom-color 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; border-bottom: 1px solid rgba(0, 0, 0, 0.42); pointer-events: none; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control:hover:not(.disabled):before { border-bottom: 2px solid rgba(0, 0, 0, 0.87); }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control:after { left: 0; right: 0; bottom: 0; content: ""; position: absolute; transform: scaleX(0); transition: transform 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms; border-bottom: 2px solid #007cba; pointer-events: none; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control.focused:after { transform: scaleX(1); }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control.mui-error:after { transform: scaleX(1); border-bottom-color: #f44336; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea { font: inherit; color: currentColor; width: 100%; border: 0; height: 1.1875em; min-height: auto; margin: 0; display: block; padding: 6px 0 7px; min-width: 0; background: none; box-sizing: content-box; -webkit-tap-highlight-color: transparent; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input { animation-name: mui-keyframes-auto-fill-cancel; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input:-moz-autofill,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input:-webkit-autofill { animation-name: mui-keyframes-auto-fill; animation-duration: 5000s; }
+			@-webkit-keyframes mui-keyframes-auto-fill {}
+			@-webkit-keyframes mui-keyframes-auto-fill-cancel {}
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea { height: auto; resize: none; padding: 0; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input::-webkit-search-decoration,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea::-webkit-search-decoration { -webkit-appearance: none; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input::-webkit-input-placeholder,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea::-webkit-input-placeholder { color: currentColor; opacity: 0.42; transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input::-moz-placeholder,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea::-moz-placeholder { color: currentColor; opacity: 0.42; transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input:-ms-input-placeholder,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea:-ms-input-placeholder { color: currentColor; opacity: 0.42; transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input::-ms-input-placeholder,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea::-ms-input-placeholder { color: currentColor; opacity: 0.42; transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; }
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input:focus,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control input:invalid,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea:focus,
+			.atlasvoice-dr-modal .mui .atlasvoice-form-control textarea:invalid { outline: 0; box-shadow: none; }
+			.atlasvoice-dr-modal .mui .helper-text { color: rgba(0, 0, 0, 0.54); margin: 8px 0 0 0; font-size: 0.75rem; min-height: 1em; text-align: left; font-weight: 400; line-height: 1em; letter-spacing: 0.03333em; }
+			.atlasvoice-dr-modal .mui .helper-text.contained { margin: 8px 14px 0; }
+			.atlasvoice-dr-modal .mui .helper-text.mui-error { color: #f44336; }
+			.atlasvoice-dr-modal .button.disabled, .atlasvoice-dr-modal button.disabled { cursor: not-allowed !important; }
+			/*.atlasvoice-dr-modal .atlasvoice-row input, .atlasvoice-dr-modal .atlasvoice-row textarea { width: calc( 100% - 10px ); margin: 0 5px; display: block; vertical-align: middle; box-sizing: border-box; float: left; }*/
+		</style>
+				<!--suppress ES6ConvertVarToLetConst, JSUnresolvedVariable -->
+		<script type="text/javascript">
+            (function ($) {
+                $(function () {
+                    /**
+                     * Ajax Helper For Submitting Deactivation Reasons
+                     * @param {Object} data
+                     * @param {*|jQuery|HTMLElement} buttonElem
+                     * @param {String|Function} cb
+                     * @returns {*|jQuery}
+                     * @private
+                     */
+                    function _ajax(data, buttonElem, cb) {
+                        if (buttonElem.hasClass('disabled')) return;
+                        buttonElem.attr('data-label', buttonElem.text());
+                        return $.ajax({
+                            url: ajaxurl,
+                            type: 'POST',
+                            data: $.fn.extend( {}, {
+                                action: 'text-to-audio_submit-uninstall-reason',
+                                _wpnonce: '{NONCE}'
+                            }, data ), // add default action if action is empty.
+                            beforeSend: function () {
+                                buttonElem.addClass("disabled");
+                                buttonElem.text('Processing...');
+                            },
+                            complete: function (event, xhr, options) {
+                                if ('string' === typeof cb) {
+                                    window.location.href = cb;
+                                } else if ('function' === typeof cb) {
+                                    cb({event: event, xhr: xhr, options: options});
+                                }
+                            }
+                        });
+                    }
+                    // Variables.
+                    var modal = $('#atlasvoice-dr-modal'),
+                        deactivateLink = '',
+	                    reason = modal.find('.reason'),
+	                    support = modal.find('.support'),
+                        supportResponse = support.find('.response'),
+                        reasonResponse = reason.find('.response'),
+                        mui = $('.mui input, .mui textarea, .mui select'),
+                        // sendButton = modal.find('.send-ticket'),
+                        validMessage = false,
+                        preventDefault = function ( e ) { e && e.preventDefault() },
+                        responseButtons = modal.find('.reason .atlasvoice-dr-modal-footer .button'),
+	                    supportURL = '',
+                        closeModal = function (e) {
+                            preventDefault(e);
+                            var buttons = modal.find('.button');
+                            modal.removeClass('modal-active');
+                            // modal.find('.atlasvoice-dr-modal-wrap').show();
+                            supportResponse.hide().find('.wrapper').html('');
+                            reasonResponse.show();
+                            support.hide();
+                            // enable buttons and restore original labels
+                            buttons.removeClass('disabled');
+                            buttons.each(function () {
+                                var self = $(this), label = self.attr('data-label');
+                                if (label) self.text(label);
+                            });
+                            modal.find('input[type="radio"]').prop('checked', false );
+                            $('.reason-input').remove();
+                        },
+                        checkMessageValidity = function (e) {
+                            // e.target.checkValidity();
+                            var target = e && e.target ? e.target : this;
+                            var self = $(this), currentMui = self.closest('.mui'),
+                                label = currentMui.find('label'),
+                                control = currentMui.find('.atlasvoice-form-control');
+                            if (target.checkValidity()) {
+                                if (label.hasClass('mui-error')) label.removeClass('mui-error');
+                                if (control.hasClass('mui-error')) control.removeClass('mui-error');
+                                currentMui.find('p.helper-text').hide().remove();
+                                validMessage = true;
+                            }
+                        },
+                        resetTicketForm = function( clearValues, clearAll ) {
+                            $('p.helper-text.mui-error').remove();
+                            $('.mui-error').removeClass('mui-error');
+                            if( clearValues ) {
+                                if( clearAll ) mui.val('');
+                                else modal.find('#atlasvoice-support-message,#atlasvoice-support-subject').val('');
+                            }
+                        };
+                    // The MUI
+	                {
+                        // any input el except radio, checkbox and select
+                        mui
+                            .not('select')
+                            .not('[type="checkbox"]')
+                            .not('[type="radio"]')
+                            .on('focus', function () {
+                                var self = $(this), currentMui = self.closest('.mui'),
+                                    label = currentMui.find('label'),
+                                    control = currentMui.find('.atlasvoice-form-control');
+                                control.addClass('focused');
+                                label.addClass('focused');
+                                label.addClass('shrink');
+                            })
+                            .on('blur', function () {
+                                var self = $(this), currentMui = self.closest('.mui'),
+                                    label = currentMui.find('label'),
+                                    control = currentMui.find('.atlasvoice-form-control');
+                                control.removeClass('focused');
+                                label.removeClass('focused');
+                                if (self.val() === '') {
+                                    label.removeClass('shrink');
+                                }
+                            });
+                        // any input el in mui
+                        mui
+                            .on('blur', checkMessageValidity)
+                            .on('invalid', function (e) {
+                                preventDefault(e);
+                                var self = $(this), currentMui = self.closest('.mui'),
+                                    label = currentMui.find('label'),
+                                    control = currentMui.find('.atlasvoice-form-control');
+                                currentMui.find('p.helper-text').remove();
+                                validMessage = false;
+                                if (!label.hasClass('mui-error')) label.addClass('mui-error');
+                                if (!control.hasClass('mui-error')) control.addClass('mui-error');
+                                control.after('<p class="helper-text mui-error">' + e.target.validationMessage + '</p>');
+                            });
+	                }
+                    // the clicker
+                    $('#the-list').on('click', 'a.text-to-audio-deactivate-link', function (e) {
+                        preventDefault(e);
+                        modal.addClass('modal-active');
+                        // defensive: never open with stale disabled state.
+                        modal.find('.button').removeClass('disabled');
+                        deactivateLink = $(this).attr('href');
+                        modal.find('a.dont-bother-me').attr('href', deactivateLink).css('float', 'left');
+                    });
+                    // The Modal
+                    modal
+	                    .on( 'click', '.not-interested', function(e) {
+                            preventDefault(e);
+                            $( this ).closest('.response').slideUp( function() {
+                                responseButtons.removeClass('disabled');
+                            } );
+	                    } )
+	                    .on( 'click', '.open-ticket-form', function(e){
+                            preventDefault(e);
+                            support.slideDown();
+                            resetTicketForm( true );
+	                    } )
+                        .on( 'click', '.close-ticket', function (e) {
+                            preventDefault(e);
+                            support.slideUp();
+                            //if( ! reasonResponse.is(':visible') ) responseButtons.removeClass('disabled');
+                        } )
+                        .on( 'click', '.modal-close, .atlasvoice-dr-modal-close', closeModal )
+                        .on( 'click', 'input[type="radio"]', function () {
+                            modal.find('.reason-input').remove();
+                            var parent = $(this).parents('li:first'),
+                                inputType = parent.data('type'),
+                                inputPlaceholder = parent.data('placeholder'),
+                                reasonInputHtml = '<div class="reason-input">' + (('text' === inputType) ? '<input type="text" size="40" />' : '<textarea rows="5" cols="45"></textarea>') + '</div>';
+                            if (inputType !== '') {
+                                parent.append($(reasonInputHtml));
+                                parent.find('input, textarea').attr('placeholder', inputPlaceholder).focus();
+                            }
+                        } )
+                        .on( 'click', '.dont-bother-me', function (e) {
+                            preventDefault(e);
+                            _ajax({
+                                reason_id: 'no-comment',
+                                reason_info: 'I rather wouldn\'t say'
+                            }, $(this), deactivateLink);
+                        } )
+                        .on( 'click', '.deactivate', function (e) {
+                            preventDefault(e);
+                            var $radio = $('input[type="radio"]:checked', modal),
+                                $selected_reason = $radio.parents('li:first'),
+                                $input = $selected_reason.find('textarea, input[type="text"]');
+                            _ajax({
+                                reason_id: (0 === $radio.length) ? 'none' : $radio.val(),
+                                reason_info: (0 !== $input.length) ? $input.val().trim() : ''
+                            }, $(this), deactivateLink);
+                        } )
+                        .on( 'click', '.send-ticket', function (e) {
+                            preventDefault(e);
+                            mui.each(checkMessageValidity);
+                            if (!validMessage) return;
+                            var buttonElem = $(this),
+	                            __BTN_TEXT__ = buttonElem.text(),
+	                            data = {action: 'text-to-audio_submit-support-ticket',};
+                            mui.each( function () { data[$(this).attr('name')] = $(this).val() } );
+                            _ajax(data, $(this), function (jqXhr) {
+                                var response = jqXhr.event.responseJSON;
+                                if ( response.hasOwnProperty('data') ) {
+                                    supportResponse.find('.wrapper').html(response.data);
+                                    supportResponse.show();
+                                }
+                                if( response.success ) {
+                                    modal.find('#atlasvoice-support-message,#atlasvoice-support-subject').val('');
+                                } else {
+                                    setTimeout( function() {
+                                        window.open( supportURL, '_blank' );
+                                        // supportResponse.slideUp();
+                                        buttonElem.hasClass('disabled') && buttonElem.removeClass('disabled');
+                                    }, 5000 );
+                                }
+                                buttonElem.text(__BTN_TEXT__);
+                            });
+                        });
+                });
+            }(jQuery));
+		</script>
+		
