@@ -932,6 +932,16 @@ class TTA_Admin
                 $this->asset_version('js/build/text-to-audio-button.min.js'),
                 plugin_dir_url(__FILE__) . 'js/build/text-to-audio-button.min.js'
             );
+            // TTS-407: its stylesheet and Customize colours, added only with that
+            // bundle. Free's player 3 enqueues them already (enqueue_mp3_player).
+            if (!$renders_mp3_player) {
+                $frontend_localize_data['fallback_button_style'] = add_query_arg(
+                    'ver',
+                    $this->asset_version('css/minify/text-to-audio-button.min.css'),
+                    plugin_dir_url(__FILE__) . 'css/minify/text-to-audio-button.min.css'
+                );
+                $frontend_localize_data['fallback_button_css'] = function_exists('tta_get_player_button_inline_css') ? tta_get_player_button_inline_css() : '';
+            }
 
             wp_enqueue_script('TextToSpeech', plugin_dir_url(__FILE__) . 'js/build/TextToSpeech.min.js', $dependencies, $this->asset_version('js/build/TextToSpeech.min.js'), true);
             wp_localize_script('TextToSpeech', 'ttsObj', $frontend_localize_data);

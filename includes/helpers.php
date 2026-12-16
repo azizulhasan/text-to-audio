@@ -634,6 +634,9 @@ function get_enqueued_js_object($params, $plugin_all_settings)
             'language'            => (string) $language,
             'voice'               => (string) $voice,
             'file_url_key'        => (string) $file_url_key,
+            // TTS-407: file key => whether its read-along timing file exists
+            // (local files only), so the player asks only for files that exist.
+            'timing'              => (object) TTA_Helper::timing_files($mp3_file_urls),
             'compatible_contents' => $compatible_content,
             'excerpt'             => (string) $excerpt_sanitized,
             'text_before_content' => (string) apply_filters( 'atlasvoice__text_before_content', $text_before_content, $post, $language, $voice, $player_number ),

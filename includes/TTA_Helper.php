@@ -1167,6 +1167,41 @@ class TTA_Helper
     }
 
     /**
+     * TTS-407: whether each local MP3 has its read-along timing file ({name}.json).
+     * The player fetched that file for every page view, and audio made by a job
+     * has none, so each view cost a full WordPress 404 page. A file outside this
+     * site's uploads (Cloud Storage) is left out: the player keeps asking for it.
+     *
+     * @param array $urls File key => MP3 URL (TTS.fileURLs).
+     * @return array File key => true when the timing file exists, false when not.
+     */
+    public static function timing_files($urls)
+    {
+        $known = array();
+        if (!is_array($urls) || empty($urls)) {
+            return $known;
+        }
+        $upload  = wp_upload_dir();
+        $baseurl = isset($upload['baseurl']) ? set_url_scheme($upload['baseurl']) : '';
+        $basedir = isset($upload['basedir']) ? $upload['basedir'] : '';
+        if (!$baseurl || !$basedir) {
+            return $known;
+        }
+        foreach ($urls as $key => $url) {
+            if (!is_string($url) || !$url) {
+                continue;
+            }
+            $clean_url = set_url_scheme(strtok($url, '?#'));
+            if (strpos($clean_url, $baseurl . '/') !== 0 || !preg_match('/\.mp3$/i', $clean_url)) {
+                continue;
+            }
+            $path        = $basedir . substr($clean_url, strlen($baseurl));
+            $known[$key] = file_exists(substr($path, 0, -4) . '.json');
+        }
+        return $known;
+    }
+
+    /**
      * @param $url
      *
      * @return string

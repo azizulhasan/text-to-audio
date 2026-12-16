@@ -105,16 +105,17 @@ export default class TextToSpeech {
      * @return {Function|Object} target
      */
     static shareSdk(target, from = window.TextToSpeech) {
-        const sdk = from && (from.SDK || from.constructor.SDK);
-        if (sdk) {
-            // The instance itself, and its class (a class's own constructor is
-            // Function, which is left alone).
-            for (const holder of [target, target.constructor]) {
-                if (holder !== Function && !holder.SDK) {
-                    Object.defineProperty(holder, 'SDK', { value: sdk, writable: true, configurable: true });
-                }
-            }
-        }
+        const fromClass = from && (typeof from === 'function' ? from : from.constructor);
+        const share = (holder, name, value) => value && !(name in holder)
+            && Object.defineProperty(holder, name, { value, writable: true, configurable: true });
+        // The instance itself (a class gets it from the loop below).
+        share(target, 'SDK', from && (from.SDK || fromClass.SDK));
+        // TTS-407: every member the previous copy's class offered, on the new
+        // copy's class. TextToSpeech.min.js adds AudioJob, EditorNote and more;
+        // player 1's bundle, loaded later as the browser-voice fallback, has none,
+        // and Pro lost its job client mid-job. A class's own members are kept.
+        // forEach, not for...of: keeps Babel's iterator helper out of the bundle.
+        fromClass && Object.getOwnPropertyNames(fromClass).forEach((name) => share(typeof target === 'function' ? target : target.constructor, name, fromClass[name]));
         return target;
     }
 
