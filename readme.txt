@@ -400,6 +400,7 @@ Fixed : The AtlasVoice TTS player now plays new audio at once after it is made a
 Fixed : The free AtlasVoice TTS plan now shows its correct monthly allowance of 50,000 characters.
 Improved : The AtlasVoice audio box, where you replace or delete a post's audio, now sits at the top of the post sidebar.
 Fixed : If the browser drops the first download of new audio, the AtlasVoice TTS player now loads it again, so Play no longer stays silent until a page reload.
+Improved : The Highlight screen now explains that Google Cloud's Chirp voices highlight whole sentences only, and that a WaveNet voice gives word-by-word highlighting.
 
 
 = 2.4.2 ( 12 Dec 2026 ) =
