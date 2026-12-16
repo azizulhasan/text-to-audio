@@ -430,7 +430,7 @@ class TTA_Hooks {
 				array( $this, 'atlasvoice_audio_meta_box' ),
 				get_current_screen()->post_type,
 				'side',
-				'default',
+				'high', // TTS-413: first of the sidebar boxes, so Delete/Replace are easy to find.
 				null
 			);
 		}

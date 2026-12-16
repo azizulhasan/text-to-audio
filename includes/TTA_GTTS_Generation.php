@@ -271,6 +271,13 @@ class TTA_GTTS_Generation {
 	}
 
 	private static function ok( $url, $message, $exists ) {
+		// TTS-413: a remade file keeps its name, so the browser may still hold the
+		// old copy and the host answers its range request with 412. The ?v= of
+		// TTS-239 (already on page-load URLs) makes the new file a new address.
+		if ( '' !== $url ) {
+			$url = (string) TTA_Helper::append_cache_buster_to_urls( array( $url ) )[0];
+		}
+
 		return array(
 			'status' => true,
 			'data'   => array( 'url' => $url, 'message' => $message, 'file_already_exists' => $exists ),

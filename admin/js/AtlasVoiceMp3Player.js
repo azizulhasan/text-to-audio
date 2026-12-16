@@ -25,6 +25,7 @@ import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
 import { generate as generateAudio } from './sdk/audio/generator.js';
 import { hostTransport } from './sdk/transport/host-transport.js';
 import { audio as sdkAudio } from './sdk/sdk-audio.js';
+import { createAudioSentenceHighlighter } from './tts/AudioSentenceHighlighter';
 
 const { __, sprintf } = wp.i18n;
 
@@ -152,6 +153,7 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
         });
 
         this.bindAnalytics();
+        this.bindHighlighter();
 
         // First play of a post with no audio yet: make it, then play it. A media
         // element without a source never fires `play`, so the click on Plyr's
@@ -171,6 +173,43 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
                 this.generateAndPlay();
             }
         });
+    }
+
+    /**
+     * TTS-413: read-along highlighting, like the Default player's, when it is
+     * turned on in Highlight. Off, nothing is built or listened to.
+     */
+    bindHighlighter() {
+        const settings = window.ttsObj?.settings?.highlight || {};
+        if (!settings.tta__highlight_enabled) {
+            return;
+        }
+        try {
+            this.highlighter = createAudioSentenceHighlighter(this.buttonId, this.content);
+        } catch (e) {
+            this.highlighter = null;
+        }
+        if (!this.highlighter) {
+            return;
+        }
+        const hl = this.highlighter;
+        // While parts play, onProgressiveTime() drives it with the post's share instead.
+        this.audio.addEventListener('timeupdate', () => {
+            if (!this.isProgressiveActive() && this.audio.duration) {
+                hl.showAt(this.audio.currentTime / this.audio.duration);
+            }
+        });
+        this.audio.addEventListener('seeking', () => hl.reset());
+        this.audio.addEventListener('ended', () => {
+            if (!this.isProgressiveActive()) {
+                hl.reset(true);
+            }
+        });
+    }
+
+    /** TTS-413: parts are playing; `fraction` is how far through the post. */
+    onProgressiveTime(fraction) {
+        this.highlighter?.showAt(fraction);
     }
 
     /** A file, or (TTS-321) parts of it, to play. */
