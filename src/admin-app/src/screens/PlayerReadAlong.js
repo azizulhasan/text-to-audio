@@ -16,6 +16,10 @@ import ContrastLine from '../shell/ContrastLine';
 import { Pane, Section } from '../shell/parts';
 import SaveBar from '../shell/SaveBar';
 import { onWhite } from '../util/contrast';
+import { useSavedPlayer } from './engine-player';
+
+// Google Cloud Text-to-Speech (tta/v1/voice player id).
+const GOOGLE_CLOUD_PLAYER = 4;
 
 // The colour the player fades text to (admin/js/tts/highlighter.js).
 const FADED_TEXT_RGB = [ 60, 64, 67 ];
@@ -136,6 +140,10 @@ export default function PlayerReadAlong() {
 		)
 	);
 	const { values, set } = form;
+	// TTS-418: Google refuses word timing for its Chirp voices, so they read
+	// along by sentence; say so where word highlighting is chosen.
+	const saved = useSavedPlayer();
+	const onGoogleCloud = saved.player?.id === GOOGLE_CLOUD_PLAYER;
 
 	if ( form.failure ) {
 		return (
@@ -264,6 +272,20 @@ export default function PlayerReadAlong() {
 														)
 													}
 												/>
+												{ onGoogleCloud &&
+													mode !== 'sentence' && (
+														<Notice
+															status="info"
+															isDismissible={
+																false
+															}
+														>
+															{ __(
+																'Google Cloud’s Chirp voices (for example Chirp-HD and Chirp3-HD) do not provide word timing, so they highlight whole sentences only. For word-by-word highlighting, choose a WaveNet voice on the Voice screen.',
+																'text-to-audio'
+															) }
+														</Notice>
+													) }
 												{ mode !== 'word' && (
 													<ColorRow
 														label={ __(

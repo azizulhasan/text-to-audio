@@ -35,9 +35,10 @@ const DEFAULTS = {
  * @param {Object} options
  * @param {Object} options.failGet  { status, message } to refuse the load.
  * @param {Object} options.failPost { status, message } to refuse the save.
+ * @param {Object} options.voice    Body of tta/v1/voice (the saved engine).
  * @return {Object} { posts, stored }.
  */
-function fakeSite( start = {}, { failGet, failPost } = {} ) {
+function fakeSite( start = {}, { failGet, failPost, voice } = {} ) {
 	const site = { posts: [], stored: { ...DEFAULTS, ...start } };
 	const reply = ( body, ok = true, status = 200 ) =>
 		Promise.resolve( { ok, status, json: async () => body } );
@@ -56,6 +57,10 @@ function fakeSite( start = {}, { failGet, failPost } = {} ) {
 			site.stored = { ...site.stored, ...sent };
 
 			return reply( site.stored );
+		}
+
+		if ( voice && String( _url ).endsWith( 'tta/v1/voice' ) ) {
+			return reply( voice );
 		}
 
 		return failGet
@@ -440,5 +445,78 @@ describe( 'Player › Read-along', () => {
 		toggle( 'Allow listening to selected text' );
 
 		expect( await axe( container ) ).toHaveNoViolations();
+	} );
+} );
+
+/**
+ * TTS-418 (released in 2.4.3 for the Classic screens): Google refuses word
+ * timing for Chirp voices, so Google Cloud users who ask for word highlight
+ * are told they get sentences, and which voices give words.
+ */
+describe( 'Player › Read-along: Google Cloud Chirp note', () => {
+	const CHIRP = /Chirp voices .* highlight whole sentences only/;
+	// The Notice also speaks its text in the hidden a11y region: look at the notice.
+	const chirpNotice = () =>
+		[ ...document.querySelectorAll( '.components-notice' ) ].find( ( el ) =>
+			CHIRP.test( el.textContent )
+		) || null;
+	const voice = ( id ) => ( {
+		player_id: id,
+		natural_player_id: 3,
+		players: [
+			{ id: 3, name: 'AtlasVoice TTS', pro: false, stores_audio: true },
+			{ id: 4, name: 'Google Cloud', pro: true, stores_audio: true },
+		],
+	} );
+
+	it( 'shows on Google Cloud when words are highlighted', async () => {
+		fakeSite(
+			{ tta__highlight_enabled: true, tta__highlight_mode: 'word' },
+			{ voice: voice( 4 ) }
+		);
+		renderWithApp( <PlayerReadAlong /> );
+
+		await screen.findByRole( 'radio', { name: 'Word' } );
+		await act( async () => {} );
+		expect( chirpNotice() ).not.toBeNull();
+		expect( chirpNotice() ).toHaveTextContent(
+			'choose a WaveNet voice on the Voice screen'
+		);
+	} );
+
+	it( 'is not shown for sentence highlight, another engine, or highlight off', async () => {
+		fakeSite(
+			{ tta__highlight_enabled: true, tta__highlight_mode: 'sentence' },
+			{ voice: voice( 4 ) }
+		);
+		const first = renderWithApp( <PlayerReadAlong /> );
+		await screen.findByRole( 'radio', { name: 'Sentence' } );
+		await act( async () => {} );
+		expect( chirpNotice() ).toBeNull();
+		first.unmount();
+
+		fakeSite(
+			{
+				tta__highlight_enabled: true,
+				tta__highlight_mode: 'word_sentence',
+			},
+			{ voice: voice( 3 ) }
+		);
+		const second = renderWithApp( <PlayerReadAlong /> );
+		await screen.findByRole( 'radio', { name: 'Both' } );
+		await act( async () => {} );
+		expect( chirpNotice() ).toBeNull();
+		second.unmount();
+
+		fakeSite(
+			{ tta__highlight_enabled: false, tta__highlight_mode: 'word' },
+			{ voice: voice( 4 ) }
+		);
+		renderWithApp( <PlayerReadAlong /> );
+		await screen.findByRole( 'checkbox', {
+			name: 'Highlight while reading',
+		} );
+		await act( async () => {} );
+		expect( chirpNotice() ).toBeNull();
 	} );
 } );
