@@ -392,7 +392,7 @@ Help us and the WordPress community translate the plugin. [Contact us](https://a
 
 
 = 2.4.3 ( 16 Dec 2026 ) =
-Fixed : When another browser tab starts speaking, the Default player now shows Resume instead of staying on Pause with no sound. Resume reads the interrupted sentence again.
+Fixed : When another browser tab starts speaking, the Default and Default Pro players now show Resume instead of staying on Pause with no sound. Resume reads the interrupted sentence again.
 Fixed : If the voice chosen in Listening is not on the visitor's device, the player now uses a voice installed on the device in the site's language, instead of an online voice.
 Improved : The data-sharing notice and its settings now escape all their text, for better security.
 
