@@ -28,8 +28,8 @@ class TTA_AtlasVoice_Service {
 
 	/**
 	 * Characters a month on the free plan, per AtlasVoice account (one email),
-	 * shared by every site connected with it. Owner decision 2026-12-04.
-	 * The screens always show this number for the free plan (TTS-413).
+	 * shared by every site connected with it. Owner decision 2026-12-04. Shown
+	 * only until the service has answered; then its own chars_limit is used.
 	 */
 	const FREE_MONTHLY_CHARS = 50000;
 
@@ -359,7 +359,7 @@ class TTA_AtlasVoice_Service {
 			return 'covered';
 		}
 
-		$limit = (int) self::shown_limit( $usage );
+		$limit = (int) $usage['chars_limit'];
 		if ( $limit <= 0 ) {
 			return 'none';
 		}
@@ -381,39 +381,23 @@ class TTA_AtlasVoice_Service {
 
 	/**
 	 * The free plan's monthly characters, the one number every screen, notice
-	 * and wizard step shows.
-	 *
-	 * TTS-413: always the plugin's own number (owner decision 2026-12-04). The
-	 * service's free plan still answers 100,000, which the screens showed.
+	 * and wizard step shows: the service's own limit once it has answered
+	 * (saved usage, no remote call), otherwise FREE_MONTHLY_CHARS.
 	 *
 	 * @return int
 	 */
 	public static function free_monthly_chars() {
+		$usage = self::get()['usage'];
+		if ( self::is_connected() && is_array( $usage ) && isset( $usage['chars_limit'] ) && (int) $usage['chars_limit'] > 0 ) {
+			return (int) $usage['chars_limit'];
+		}
+
 		/**
 		 * Characters a month on AtlasVoice TTS's free plan, per account.
 		 *
 		 * @param int $chars
 		 */
 		return max( 1, (int) apply_filters( 'atlasvoice_free_monthly_chars', self::FREE_MONTHLY_CHARS ) );
-	}
-
-	/**
-	 * TTS-413: the monthly limit the screens show. The free plan shows
-	 * free_monthly_chars(); other plans show the service's limit, and null
-	 * (no monthly limit) stays null.
-	 *
-	 * @param array $usage Saved usage from the service.
-	 * @return int|null
-	 */
-	private static function shown_limit( $usage ) {
-		if ( ! is_array( $usage ) || ! array_key_exists( 'chars_limit', $usage ) || null === $usage['chars_limit'] ) {
-			return null;
-		}
-		if ( isset( $usage['plan'] ) && 'free' === (string) $usage['plan'] ) {
-			return self::free_monthly_chars();
-		}
-
-		return (int) $usage['chars_limit'];
 	}
 
 	/**
@@ -424,7 +408,7 @@ class TTA_AtlasVoice_Service {
 	public static function usage_summary() {
 		$usage  = self::get()['usage'];
 		$usage  = is_array( $usage ) ? $usage : array();
-		$limit  = self::shown_limit( $usage );
+		$limit  = array_key_exists( 'chars_limit', $usage ) && null !== $usage['chars_limit'] ? (int) $usage['chars_limit'] : null;
 		$used   = isset( $usage['chars_used'] ) ? (int) $usage['chars_used'] : 0;
 		$resets = ! empty( $usage['resets_at'] ) ? (int) strtotime( (string) $usage['resets_at'] ) : 0;
 
