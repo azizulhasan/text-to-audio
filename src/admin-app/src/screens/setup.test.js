@@ -1334,3 +1334,80 @@ describe( 'Setup', () => {
 		} );
 	} );
 } );
+
+/**
+ * TTS-347 (phone width, 2026-12-17): the step rail scrolls sideways at phone
+ * width and stayed at its start, so Done and the later steps were off the
+ * edge. The current step is scrolled into view.
+ */
+describe( 'Setup step rail at phone width', () => {
+	const proto = window.HTMLOListElement.prototype;
+	const saved = {};
+
+	beforeEach( () => {
+		saved.rect = window.Element.prototype.getBoundingClientRect;
+		// A 300 px wide rail of 800 px, with the current step at 500..580.
+		Object.defineProperty( proto, 'scrollWidth', {
+			configurable: true,
+			get: () => 800,
+		} );
+		Object.defineProperty( proto, 'clientWidth', {
+			configurable: true,
+			get: () => 300,
+		} );
+		Object.defineProperty( proto, 'scrollLeft', {
+			configurable: true,
+			get() {
+				return this._left || 0;
+			},
+			set( value ) {
+				this._left = value;
+			},
+		} );
+		window.Element.prototype.getBoundingClientRect = function () {
+			if ( this.tagName === 'OL' ) {
+				return {
+					left: 0,
+					right: 300,
+					width: 300,
+					top: 0,
+					bottom: 40,
+					height: 40,
+				};
+			}
+			if ( this.getAttribute( 'aria-current' ) === 'step' ) {
+				return {
+					left: 500,
+					right: 580,
+					width: 80,
+					top: 0,
+					bottom: 40,
+					height: 40,
+				};
+			}
+			return saved.rect.call( this );
+		};
+	} );
+
+	afterEach( () => {
+		delete proto.scrollWidth;
+		delete proto.clientWidth;
+		delete proto.scrollLeft;
+		window.Element.prototype.getBoundingClientRect = saved.rect;
+		delete window.speechSynthesis;
+		delete window.SpeechSynthesisUtterance;
+	} );
+
+	it( 'scrolls the current step into the middle of the rail', async () => {
+		fakeSite();
+		fakeVoice();
+		renderWithApp( <Setup />, { hash: '#/setup' } );
+		await stepTitle( 'Here is your newest post, read aloud' );
+
+		const list = screen
+			.getByRole( 'navigation', { name: 'Setup steps' } )
+			.querySelector( 'ol' );
+		// 500 - 0 - ( 300 - 80 ) / 2
+		expect( list.scrollLeft ).toBe( 390 );
+	} );
+} );

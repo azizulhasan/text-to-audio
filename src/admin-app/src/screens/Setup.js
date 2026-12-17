@@ -853,6 +853,23 @@ export default function Setup() {
 	const [ goLive, setGoLive ] = useState( MODE_STAGING );
 	const [ opened, setOpened ] = useState( false );
 	const heading = useRef( null );
+	// The step rail; at phone width it scrolls sideways (app.css).
+	const stepRail = useRef( null );
+	// At phone width only a few steps fit: keep the current one in view, so
+	// "Done" and the later steps are not hidden off the edge.
+	useEffect( () => {
+		const list = stepRail.current;
+		const current = list && list.querySelector( '[aria-current="step"]' );
+		if ( ! current || list.scrollWidth <= list.clientWidth ) {
+			return;
+		}
+		const box = list.getBoundingClientRect();
+		const item = current.getBoundingClientRect();
+		if ( item.left < box.left || item.right > box.right ) {
+			list.scrollLeft +=
+				item.left - box.left - ( box.width - item.width ) / 2;
+		}
+	}, [ index, done, setup ] );
 	// What an extension's step asked to run on Continue, and why it blocks it.
 	const extensionSave = useRef( null );
 	const [ extensionBlocked, setExtensionBlocked ] = useState( '' );
@@ -1600,7 +1617,7 @@ export default function Setup() {
 						className="atlasvoice-setup-steps"
 						aria-label={ __( 'Setup steps', 'text-to-audio' ) }
 					>
-						<ol>
+						<ol ref={ stepRail }>
 							{ rail.map( ( id, position ) => (
 								<li key={ id }>
 									<button
