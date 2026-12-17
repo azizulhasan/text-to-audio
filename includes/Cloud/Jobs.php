@@ -87,7 +87,7 @@ class Jobs {
 	 * A job nothing has touched for this long, with no check planned, lost its check.
 	 */
 	const LOST_AFTER = 120;
-	const MAX_WAIT = 300;
+	const MAX_WAIT   = 300;
 
 	/**
 	 * Whether an editor switched audio off for a post (TTS-347).

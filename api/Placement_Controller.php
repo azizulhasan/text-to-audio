@@ -50,20 +50,20 @@ class Placement_Controller {
 					'callback'            => array( __CLASS__, 'save' ),
 					'permission_callback' => array( Route_Access::class, 'admin' ),
 					'args'                => array(
-						'position' => array(
+						'position'  => array(
 							'type'        => 'string',
 							'enum'        => Placement::POSITIONS,
 							'description' => __( 'Where the player sits: before_content, after_content, or manual (only where a shortcode, block or widget adds it).', 'text-to-audio' ),
 						),
-						'dock'     => array(
+						'dock'      => array(
 							'type'        => 'string',
 							'enum'        => Placement::DOCKS,
 							'description' => __( 'Where the player docks once the reader scrolls past it: bottom_fixed (full width), bottom_right, bottom_left, sticky_top, or none to keep it in the text.', 'text-to-audio' ),
 						),
-						'show_to'  => $roles + array(
+						'show_to'   => $roles + array(
 							'description' => __( 'Who sees the player: ["all"] for everyone, or a list of user roles of this site. With a list of roles, visitors who are not logged in do not see the player.', 'text-to-audio' ),
 						),
-						'download' => $roles + array(
+						'download'  => $roles + array(
 							'description' => __( 'Who may download the audio file: ["all"] for everyone, or a list of user roles of this site. It applies to players that have a download button.', 'text-to-audio' ),
 						),
 						'date_from' => array(
