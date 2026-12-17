@@ -348,21 +348,21 @@ class ConnectionTest extends WP_UnitTestCase {
 
 	public function refused_bodies() {
 		return array(
-			'consent false'      => array(
+			'consent false'     => array(
 				array(
 					'email'   => 'owner@example.org',
 					'consent' => false,
 				),
 			),
-			'no consent'         => array( array( 'email' => 'owner@example.org' ) ),
-			'no email'           => array( array( 'consent' => true ) ),
-			'not an email'       => array(
+			'no consent'        => array( array( 'email' => 'owner@example.org' ) ),
+			'no email'          => array( array( 'consent' => true ) ),
+			'not an email'      => array(
 				array(
 					'email'   => 'owner',
 					'consent' => true,
 				),
 			),
-			'consent as a word'  => array(
+			'consent as a word' => array(
 				array(
 					'email'   => 'owner@example.org',
 					'consent' => 'maybe',

@@ -40,14 +40,14 @@ class WhereTest extends WP_UnitTestCase {
 			Where::OPTION,
 			(object) array_replace(
 				array(
-					'tta__settings_enable_button_add'                => true,
-					'tta__settings_allow_listening_for_post_types'   => array( 'post' ),
+					'tta__settings_enable_button_add'  => true,
+					'tta__settings_allow_listening_for_post_types' => array( 'post' ),
 					'tta__settings_allow_listening_for_posts_status' => array( 'publish' ),
-					'tta__settings_exclude_post_ids'                 => array(),
-					'tta__settings_exclude_categories'               => array(),
-					'tta__settings_exclude_wp_tags'                  => array(),
-					'tta__settings_atlasvoice_mode'                  => 'live',
-					'tta__settings_exclude_tags'                     => 'aside|figure',
+					'tta__settings_exclude_post_ids'   => array(),
+					'tta__settings_exclude_categories' => array(),
+					'tta__settings_exclude_wp_tags'    => array(),
+					'tta__settings_atlasvoice_mode'    => 'live',
+					'tta__settings_exclude_tags'       => 'aside|figure',
 				),
 				$settings
 			)
@@ -91,12 +91,12 @@ class WhereTest extends WP_UnitTestCase {
 		$post = self::factory()->post->create( array( 'post_title' => 'About <b>us</b>' ) );
 		$this->classic(
 			array(
-				'tta__settings_enable_button_add'              => false,
+				'tta__settings_enable_button_add'  => false,
 				'tta__settings_allow_listening_for_post_types' => array( 'post', 'page' ),
-				'tta__settings_exclude_categories'             => array( 'podcasts' ),
-				'tta__settings_exclude_wp_tags'                => array( 'video' ),
+				'tta__settings_exclude_categories' => array( 'podcasts' ),
+				'tta__settings_exclude_wp_tags'    => array( 'video' ),
 				// The classic textarea stores numbers as text, sometimes with a space.
-				'tta__settings_exclude_post_ids'               => array( (string) $post, ' 999999', '' ),
+				'tta__settings_exclude_post_ids'   => array( (string) $post, ' 999999', '' ),
 			)
 		);
 

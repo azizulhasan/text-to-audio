@@ -28,7 +28,7 @@ class WizardTest extends WP_UnitTestCase {
 			self::SETTINGS,
 			(object) array(
 				'tta__settings_allow_listening_for_post_types' => array( 'post' ),
-				'tta__settings_enable_button_add'              => true,
+				'tta__settings_enable_button_add' => true,
 			)
 		);
 		\TTA\TTA_Cache::flush();

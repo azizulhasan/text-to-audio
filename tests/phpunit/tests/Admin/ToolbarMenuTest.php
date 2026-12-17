@@ -29,8 +29,8 @@ class ToolbarMenuTest extends WP_UnitTestCase {
 			self::SETTINGS,
 			(object) array(
 				'tta__settings_allow_listening_for_post_types' => array( 'post' ),
-				'tta__settings_exclude_post_ids'               => array(),
-				'tta__settings_show_mode_bar'                  => true,
+				'tta__settings_exclude_post_ids' => array(),
+				'tta__settings_show_mode_bar'    => true,
 			)
 		);
 		\TTA\TTA_Cache::flush();
@@ -144,7 +144,7 @@ class ToolbarMenuTest extends WP_UnitTestCase {
 				return false;
 			}
 		);
-		$_GET = array(
+		$_GET     = array(
 			'post'     => (string) $post_id,
 			'shown'    => '0',
 			'back'     => rawurlencode( $back ),
@@ -169,7 +169,7 @@ class ToolbarMenuTest extends WP_UnitTestCase {
 				return false;
 			}
 		);
-		$_GET = array(
+		$_GET     = array(
 			'post'     => (string) $post_id,
 			'shown'    => '0',
 			'back'     => rawurlencode( 'https://evil.example/phish' ),

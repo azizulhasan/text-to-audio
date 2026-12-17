@@ -32,17 +32,23 @@ class ProLinksTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_site_address_can_be_changed_by_a_filter_to_our_own_hosts_only() {
-		add_filter( 'tts_marketing_site', static function () {
-			return 'https://atlasaidev.com/';
-		} );
+		add_filter(
+			'tts_marketing_site',
+			static function () {
+				return 'https://atlasaidev.com/';
+			}
+		);
 		$this->assertSame( 'https://atlasaidev.com', TTA_Helper::get_marketing_site() );
 		$this->assertStringStartsWith( 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/?', TTA_Helper::get_pro_url() );
 
 		foreach ( array( 'https://evil.example', 'http://atlasaidev.com', 'https://atlasaidev.com.evil.example', 'javascript:alert(1)', array() ) as $bad ) {
 			remove_all_filters( 'tts_marketing_site' );
-			add_filter( 'tts_marketing_site', static function () use ( $bad ) {
-				return $bad;
-			} );
+			add_filter(
+				'tts_marketing_site',
+				static function () use ( $bad ) {
+					return $bad;
+				}
+			);
 			$this->assertSame( TTA_Helper::MARKETING_SITE, TTA_Helper::get_marketing_site(), 'refused: ' . wp_json_encode( $bad ) );
 		}
 	}
@@ -92,10 +98,15 @@ class ProLinksTest extends WP_UnitTestCase {
 
 	public function test_the_filter_still_sees_every_part_and_the_plan() {
 		$seen = array();
-		add_filter( 'tts_pro_url', static function ( $url, ...$args ) use ( &$seen ) {
-			$seen = $args;
-			return $url;
-		}, 10, 5 );
+		add_filter(
+			'tts_pro_url',
+			static function ( $url, ...$args ) use ( &$seen ) {
+				$seen = $args;
+				return $url;
+			},
+			10,
+			5
+		);
 
 		TTA_Helper::get_pro_url( 'admin', 'home_card', 'pricing', '5-lifetime' );
 

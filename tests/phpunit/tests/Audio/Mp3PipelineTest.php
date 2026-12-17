@@ -95,7 +95,14 @@ class Mp3PipelineTest extends WP_UnitTestCase {
 		);
 		$this->title   = self::title_for( $this->post_id );
 		add_filter( 'tts_get_player_id', array( $this, 'player_three' ), 9999 );
-		update_option( Service::OPTION, array( 'consent' => true, 'api_key' => 'av_live_pipeline000000000000000000000000' ), false );
+		update_option(
+			Service::OPTION,
+			array(
+				'consent' => true,
+				'api_key' => 'av_live_pipeline000000000000000000000000',
+			),
+			false
+		);
 	}
 
 	public function tear_down() {
@@ -231,7 +238,17 @@ class Mp3PipelineTest extends WP_UnitTestCase {
 	public function test_a_body_that_is_not_an_array_is_refused_before_anything_else() {
 		$answer = ( new AtlasVoice_Pipeline( new Mp3_Pipeline_Test_Provider( array( __CLASS__, 'audio_for' ) ) ) )->run( 'text' );
 
-		$this->assertSame( array( 'status' => false, 'data' => array( 'url' => '', 'message' => 'invalid_body', 'file_already_exists' => false ) ), $answer );
+		$this->assertSame(
+			array(
+				'status' => false,
+				'data'   => array(
+					'url'                 => '',
+					'message'             => 'invalid_body',
+					'file_already_exists' => false,
+				),
+			),
+			$answer
+		);
 	}
 
 	public function test_the_service_provider_keeps_the_services_own_codes() {

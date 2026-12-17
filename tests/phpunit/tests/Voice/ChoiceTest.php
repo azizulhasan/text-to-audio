@@ -125,14 +125,35 @@ class ChoiceTest extends WP_UnitTestCase {
 
 	public function test_an_extension_says_whether_its_engine_account_is_connected() {
 		$players = function ( $list ) {
-			$list[9]  = array( 'id' => 9, 'name' => 'Keyed', 'pro' => true, 'mp3' => true, 'kind' => 'own' );
-			$list[10] = array( 'id' => 10, 'name' => 'Keyless', 'pro' => true, 'mp3' => true, 'kind' => 'own' );
-			$list[11] = array( 'id' => 11, 'name' => 'Odd', 'pro' => true, 'mp3' => true );
+			$list[9]  = array(
+				'id'   => 9,
+				'name' => 'Keyed',
+				'pro'  => true,
+				'mp3'  => true,
+				'kind' => 'own',
+			);
+			$list[10] = array(
+				'id'   => 10,
+				'name' => 'Keyless',
+				'pro'  => true,
+				'mp3'  => true,
+				'kind' => 'own',
+			);
+			$list[11] = array(
+				'id'   => 11,
+				'name' => 'Odd',
+				'pro'  => true,
+				'mp3'  => true,
+			);
 
 			return $list;
 		};
 		$account = function ( $state, $id ) {
-			return array( 9 => 'connected', 10 => 'missing', 11 => 'yes<b>' )[ $id ] ?? $state;
+			return array(
+				9  => 'connected',
+				10 => 'missing',
+				11 => 'yes<b>',
+			)[ $id ] ?? $state;
 		};
 		add_filter( 'tts_available_players', $players );
 		add_filter( 'atlasvoice_engine_account', $account, 10, 2 );

@@ -1180,16 +1180,16 @@ class JobsTest extends WP_UnitTestCase {
 
 	public function values_that_are_no_language_code() {
 		return array(
-			'typed with a space'   => array( 'e n!' ),
-			'a word'               => array( 'english' ),
-			'one letter'           => array( 'e' ),
-			'a path'               => array( '../../wp-config' ),
-			'markup'               => array( '<b>en</b>' ),
-			'a code and more'      => array( 'en; DROP TABLE' ),
-			'a list'               => array( array( 'en' ) ),
-			'a number'             => array( 7 ),
-			'true'                 => array( true ),
-			'too many parts'       => array( 'en-a1-b2-c3-d4' ),
+			'typed with a space' => array( 'e n!' ),
+			'a word'             => array( 'english' ),
+			'one letter'         => array( 'e' ),
+			'a path'             => array( '../../wp-config' ),
+			'markup'             => array( '<b>en</b>' ),
+			'a code and more'    => array( 'en; DROP TABLE' ),
+			'a list'             => array( array( 'en' ) ),
+			'a number'           => array( 7 ),
+			'true'               => array( true ),
+			'too many parts'     => array( 'en-a1-b2-c3-d4' ),
 		);
 	}
 
@@ -1207,12 +1207,12 @@ class JobsTest extends WP_UnitTestCase {
 
 	public function values_that_are_a_language_code() {
 		return array(
-			'two letters'          => array( 'fr' ),
-			'three letters'        => array( 'fil' ),
-			'with a region'        => array( 'pt-BR' ),
-			'with an underscore'   => array( 'zh_CN' ),
-			'with a script'        => array( 'zh-Hans-CN' ),
-			'with spaces around'   => array( ' de ' ),
+			'two letters'        => array( 'fr' ),
+			'three letters'      => array( 'fil' ),
+			'with a region'      => array( 'pt-BR' ),
+			'with an underscore' => array( 'zh_CN' ),
+			'with a script'      => array( 'zh-Hans-CN' ),
+			'with spaces around' => array( ' de ' ),
 		);
 	}
 

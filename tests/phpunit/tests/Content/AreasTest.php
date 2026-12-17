@@ -244,20 +244,20 @@ class AreasTest extends WP_UnitTestCase {
 
 	public function wrong_values() {
 		return array(
-			'markup as a selector'    => array( 'selector', '<script>alert(1)</script>' ),
+			'markup as a selector'     => array( 'selector', '<script>alert(1)</script>' ),
 			'a css rule as a selector' => array( 'selector', '.x{display:none}' ),
-			'two lines as a selector' => array( 'selector', ".a\n.b" ),
-			'a selector too long'     => array( 'selector', str_repeat( 'a', 2049 ) ),
-			'a selector as a list'    => array( 'selector', array( '.a' ) ),
-			'markup as an area'       => array( 'skip_areas', array( '.a', '<b>' ) ),
-			'a tag with markup'       => array( 'skip_tags', array( '<figure>' ) ),
-			'a tag with a class'      => array( 'skip_tags', array( 'div.promo' ) ),
-			'a phrase too long'       => array( 'skip_phrases', array( str_repeat( 'a', 201 ) ) ),
-			'a phrase as a list'      => array( 'skip_phrases', array( array( 'x' ) ) ),
-			'a list as a number'      => array( 'skip_areas', 7 ),
-			'too many items'          => array( 'skip_phrases', array_map( 'strval', range( 1, 101 ) ) ),
-			'a content type rule'     => array( 'types', array() ),
-			'an unknown setting'      => array( 'tta__settings_atlasvoice_mode', 'live' ),
+			'two lines as a selector'  => array( 'selector', ".a\n.b" ),
+			'a selector too long'      => array( 'selector', str_repeat( 'a', 2049 ) ),
+			'a selector as a list'     => array( 'selector', array( '.a' ) ),
+			'markup as an area'        => array( 'skip_areas', array( '.a', '<b>' ) ),
+			'a tag with markup'        => array( 'skip_tags', array( '<figure>' ) ),
+			'a tag with a class'       => array( 'skip_tags', array( 'div.promo' ) ),
+			'a phrase too long'        => array( 'skip_phrases', array( str_repeat( 'a', 201 ) ) ),
+			'a phrase as a list'       => array( 'skip_phrases', array( array( 'x' ) ) ),
+			'a list as a number'       => array( 'skip_areas', 7 ),
+			'too many items'           => array( 'skip_phrases', array_map( 'strval', range( 1, 101 ) ) ),
+			'a content type rule'      => array( 'types', array() ),
+			'an unknown setting'       => array( 'tta__settings_atlasvoice_mode', 'live' ),
 		);
 	}
 

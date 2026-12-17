@@ -46,15 +46,15 @@ class TextTest extends WP_UnitTestCase {
 			Text::OPTION,
 			(object) array_replace(
 				array(
-					'tta__settings_add_post_title_to_read'   => true,
+					'tta__settings_add_post_title_to_read' => true,
 					'tta__settings_add_post_excerpt_to_read' => false,
-					'tta__settings_text_before_content'      => '',
-					'tta__settings_text_after_content'       => '',
-					'tta__settings_apply_number_format'      => false,
-					'tta__settings_read_content_from_dom'    => true,
-					'tta__settings_emit_legacy_wrapper'      => true,
-					'tta__settings_enable_tts_status'        => true,
-					'tta__settings_atlasvoice_mode'          => 'live',
+					'tta__settings_text_before_content'    => '',
+					'tta__settings_text_after_content'     => '',
+					'tta__settings_apply_number_format'    => false,
+					'tta__settings_read_content_from_dom'  => true,
+					'tta__settings_emit_legacy_wrapper'    => true,
+					'tta__settings_enable_tts_status'      => true,
+					'tta__settings_atlasvoice_mode'        => 'live',
 					'tta__settings_allow_listening_for_post_types' => array( 'post' ),
 				),
 				$settings
@@ -222,12 +222,12 @@ class TextTest extends WP_UnitTestCase {
 
 	public function wrong_values() {
 		return array(
-			'a switch as a word'  => array( 'title', 'maybe' ),
-			'a switch as a list'  => array( 'wrapper', array( true ) ),
+			'a switch as a word'   => array( 'title', 'maybe' ),
+			'a switch as a list'   => array( 'wrapper', array( true ) ),
 			'a sentence as a list' => array( 'intro', array( 'Welcome.' ) ),
-			'a sentence too long' => array( 'outro', str_repeat( 'a', 1001 ) ),
-			'an unknown setting'  => array( 'tta__settings_atlasvoice_mode', 'live' ),
-			'a read-only answer'  => array( 'extras_available', true ),
+			'a sentence too long'  => array( 'outro', str_repeat( 'a', 1001 ) ),
+			'an unknown setting'   => array( 'tta__settings_atlasvoice_mode', 'live' ),
+			'a read-only answer'   => array( 'extras_available', true ),
 		);
 	}
 

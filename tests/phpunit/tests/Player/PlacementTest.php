@@ -77,10 +77,10 @@ class PlacementTest extends WP_UnitTestCase {
 			Placement::SETTINGS_OPTION,
 			(object) array_replace(
 				array(
-					'tta__settings_enable_button_add'                => true,
-					'tta__settings_stop_floating_button'             => false,
-					'tta__settings_allow_listening_for_post_types'   => array( 'post', 'page' ),
-					'tta__settings_atlasvoice_mode'                  => 'live',
+					'tta__settings_enable_button_add'    => true,
+					'tta__settings_stop_floating_button' => false,
+					'tta__settings_allow_listening_for_post_types' => array( 'post', 'page' ),
+					'tta__settings_atlasvoice_mode'      => 'live',
 				),
 				$settings
 			)
@@ -464,14 +464,14 @@ class PlacementTest extends WP_UnitTestCase {
 
 	public function wrong_values() {
 		return array(
-			'an unknown position'  => array( 'position', 'bottom_right' ),
-			'an unknown dock'      => array( 'dock', 'bottom_center' ),
+			'an unknown position'   => array( 'position', 'bottom_right' ),
+			'an unknown dock'       => array( 'dock', 'bottom_center' ),
 			'a dock that is a list' => array( 'dock', array( 'none' ) ),
-			'an unknown role'      => array( 'show_to', array( 'editor', 'wizard' ) ),
-			'no role at all'       => array( 'show_to', array() ),
+			'an unknown role'       => array( 'show_to', array( 'editor', 'wizard' ) ),
+			'no role at all'        => array( 'show_to', array() ),
 			'a role that is a list' => array( 'download', array( array( 'editor' ) ) ),
-			'markup as a role'     => array( 'download', array( '<script>alert(1)</script>' ) ),
-			'an unknown setting'   => array( 'colour', 'red' ),
+			'markup as a role'      => array( 'download', array( '<script>alert(1)</script>' ) ),
+			'an unknown setting'    => array( 'colour', 'red' ),
 		);
 	}
 

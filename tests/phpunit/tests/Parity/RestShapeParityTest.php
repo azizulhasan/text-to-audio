@@ -170,11 +170,11 @@ class RestShapeParityTest extends WP_UnitTestCase {
 			}
 
 			list( $pattern, $endpoints ) = $found;
-			$entry = array(
+			$entry                       = array(
 				'route'     => $pattern,
 				'endpoints' => array(),
 			);
-			$has_get = false;
+			$has_get                     = false;
 			foreach ( $endpoints as $endpoint ) {
 				$methods = array_keys( $endpoint['methods'] );
 				sort( $methods );
@@ -187,7 +187,7 @@ class RestShapeParityTest extends WP_UnitTestCase {
 					'methods' => $methods,
 					'args'    => $args,
 				);
-				$has_get = $has_get || in_array( 'GET', $methods, true );
+				$has_get              = $has_get || in_array( 'GET', $methods, true );
 			}
 
 			if ( $has_get ) {
@@ -197,8 +197,8 @@ class RestShapeParityTest extends WP_UnitTestCase {
 				foreach ( $query as $key => $value ) {
 					$request->set_param( $key, $value );
 				}
-				$response       = rest_get_server()->dispatch( $request );
-				$entry['get']   = array(
+				$response     = rest_get_server()->dispatch( $request );
+				$entry['get'] = array(
 					'status' => $response->get_status(),
 					'shape'  => Parity_Golden::shape( $response->get_data() ),
 				);

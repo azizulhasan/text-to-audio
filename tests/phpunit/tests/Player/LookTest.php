@@ -161,14 +161,14 @@ class LookTest extends WP_UnitTestCase {
 
 	public function stored_rubbish() {
 		return array(
-			'a colour name'     => array( 'backgroundColor', 'red', 'background', '#184c53' ),
-			'markup as colour'  => array( 'color', '"><script>', 'text', '#ffffff' ),
-			'a list as colour'  => array( 'border_color', array( '#fff' ), 'border_color', '#000000' ),
-			'text as a number'  => array( 'height', 'tall', 'height', 50 ),
-			'above the limit'   => array( 'width', '250', 'width', 100 ),
-			'below the limit'   => array( 'fontSize', '0', 'font_size', 10 ),
-			'a decimal'         => array( 'borderRadius', '7.6', 'radius', 8 ),
-			'an empty value'    => array( 'border', '', 'border', 0 ),
+			'a colour name'    => array( 'backgroundColor', 'red', 'background', '#184c53' ),
+			'markup as colour' => array( 'color', '"><script>', 'text', '#ffffff' ),
+			'a list as colour' => array( 'border_color', array( '#fff' ), 'border_color', '#000000' ),
+			'text as a number' => array( 'height', 'tall', 'height', 50 ),
+			'above the limit'  => array( 'width', '250', 'width', 100 ),
+			'below the limit'  => array( 'fontSize', '0', 'font_size', 10 ),
+			'a decimal'        => array( 'borderRadius', '7.6', 'radius', 8 ),
+			'an empty value'   => array( 'border', '', 'border', 0 ),
 		);
 	}
 
@@ -263,18 +263,18 @@ class LookTest extends WP_UnitTestCase {
 
 	public function wrong_values() {
 		return array(
-			'a colour name'       => array( 'background', 'red' ),
-			'a colour with css'   => array( 'text', '#fff;background:url(x)' ),
-			'an rgb colour'       => array( 'hover_text', 'rgb(0,0,0)' ),
-			'a colour as a list'  => array( 'border_color', array( '#fff' ) ),
+			'a colour name'        => array( 'background', 'red' ),
+			'a colour with css'    => array( 'text', '#fff;background:url(x)' ),
+			'an rgb colour'        => array( 'hover_text', 'rgb(0,0,0)' ),
+			'a colour as a list'   => array( 'border_color', array( '#fff' ) ),
 			'a number with a unit' => array( 'radius', '10px' ),
-			'a decimal'           => array( 'font_size', 14.5 ),
-			'below the limit'     => array( 'font_size', 2 ),
-			'above the limit'     => array( 'width', 101 ),
-			'a negative margin'   => array( 'margin_top', -5 ),
-			'a number as a list'  => array( 'border', array( 1 ) ),
-			'an unknown setting'  => array( 'custom_css', 'body{display:none}' ),
-			'a stored field name' => array( 'backgroundColor', '#ffffff' ),
+			'a decimal'            => array( 'font_size', 14.5 ),
+			'below the limit'      => array( 'font_size', 2 ),
+			'above the limit'      => array( 'width', 101 ),
+			'a negative margin'    => array( 'margin_top', -5 ),
+			'a number as a list'   => array( 'border', array( 1 ) ),
+			'an unknown setting'   => array( 'custom_css', 'body{display:none}' ),
+			'a stored field name'  => array( 'backgroundColor', '#ffffff' ),
 		);
 	}
 

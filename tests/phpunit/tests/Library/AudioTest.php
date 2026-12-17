@@ -355,10 +355,10 @@ class AudioTest extends WP_UnitTestCase {
 
 	public function posts_that_get_no_job() {
 		return array(
-			'a draft'                       => array( array( 'post_status' => 'draft' ) ),
-			'a type without a player'       => array( array( 'post_type' => 'page' ) ),
-			'a post behind a password'      => array( array( 'post_password' => 'pass' ) ),
-			'a post that is still private'  => array( array( 'post_status' => 'private' ) ),
+			'a draft'                      => array( array( 'post_status' => 'draft' ) ),
+			'a type without a player'      => array( array( 'post_type' => 'page' ) ),
+			'a post behind a password'     => array( array( 'post_password' => 'pass' ) ),
+			'a post that is still private' => array( array( 'post_status' => 'private' ) ),
 		);
 	}
 

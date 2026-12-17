@@ -63,9 +63,9 @@ class HealthTest extends WP_UnitTestCase {
 			'tta_settings_data',
 			(object) array_replace(
 				array(
-					'tta__settings_enable_button_add'              => true,
+					'tta__settings_enable_button_add' => true,
 					'tta__settings_allow_listening_for_post_types' => array( 'post' ),
-					'tta__settings_atlasvoice_mode'                => \TTA\AtlasVoice\Mode::MODE_PRODUCTION,
+					'tta__settings_atlasvoice_mode'   => \TTA\AtlasVoice\Mode::MODE_PRODUCTION,
 				),
 				$settings
 			)

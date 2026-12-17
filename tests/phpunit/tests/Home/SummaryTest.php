@@ -75,7 +75,12 @@ class SummaryTest extends WP_UnitTestCase {
 		$this->assertSame( '', $voice['account'], 'The browser voice needs no account.' );
 
 		$players = function ( $list ) {
-			$list[9] = array( 'id' => 9, 'name' => 'Keyed', 'pro' => true, 'mp3' => true );
+			$list[9] = array(
+				'id'   => 9,
+				'name' => 'Keyed',
+				'pro'  => true,
+				'mp3'  => true,
+			);
 
 			return $list;
 		};
@@ -125,7 +130,7 @@ class SummaryTest extends WP_UnitTestCase {
 		update_option(
 			'tta_settings_data',
 			array(
-				'tta__settings_enable_button_add'              => false,
+				'tta__settings_enable_button_add' => false,
 				'tta__settings_allow_listening_for_post_types' => array( 'post', 'page', 'gone_type' ),
 			)
 		);

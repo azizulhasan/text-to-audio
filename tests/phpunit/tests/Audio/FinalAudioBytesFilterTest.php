@@ -63,10 +63,21 @@ class FinalAudioBytesFilterTest extends WP_UnitTestCase {
 			)
 		);
 		$title   = Mp3PipelineTest::title_for( $post_id );
-		add_filter( 'tts_get_player_id', static function () {
-			return Service::PLAYER_ID;
-		}, 9999 );
-		update_option( Service::OPTION, array( 'consent' => true, 'api_key' => 'av_live_pipeline000000000000000000000000' ), false );
+		add_filter(
+			'tts_get_player_id',
+			static function () {
+				return Service::PLAYER_ID;
+			},
+			9999
+		);
+		update_option(
+			Service::OPTION,
+			array(
+				'consent' => true,
+				'api_key' => 'av_live_pipeline000000000000000000000000',
+			),
+			false
+		);
 
 		$calls = array();
 		add_filter(
@@ -108,7 +119,15 @@ class FinalAudioBytesFilterTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'completed', $answer['data']['message'] );
 		$this->assertCount( 1, $calls, 'one call for the finished file' );
-		$this->assertSame( array( 'post_id' => $post_id, 'language' => 'en', 'player_id' => 3, 'source' => 'pipeline' ), $calls[0][1] );
+		$this->assertSame(
+			array(
+				'post_id'   => $post_id,
+				'language'  => 'en',
+				'player_id' => 3,
+				'source'    => 'pipeline',
+			),
+			$calls[0][1]
+		);
 		$this->assertStringEndsWith( 'MARK', (string) file_get_contents( $dir . $title . '.mp3' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	}
 }

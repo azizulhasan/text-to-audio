@@ -40,8 +40,8 @@ class PostPanelTest extends WP_UnitTestCase {
 			self::SETTINGS,
 			(object) array(
 				'tta__settings_allow_listening_for_post_types' => array( 'post' ),
-				'tta__settings_exclude_post_ids'               => array(),
-				'tta__settings_exclude_tags'                   => 'aside|figure',
+				'tta__settings_exclude_post_ids' => array(),
+				'tta__settings_exclude_tags'     => 'aside|figure',
 			)
 		);
 		update_option( 'tta_listening_settings', array( 'tta__listening_lang' => 'en' ) );

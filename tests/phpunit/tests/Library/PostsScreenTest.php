@@ -366,8 +366,8 @@ class PostsScreenTest extends WP_UnitTestCase {
 		$run = static function ( $status ) {
 			global $wp_the_query;
 			$_GET[ Posts_Screen::FILTER ] = $status;
-			$query                       = new WP_Query();
-			$wp_the_query                = $query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			$query                        = new WP_Query();
+			$wp_the_query                 = $query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 			Posts_Screen::apply_filter( $query );
 
 			return $query->get( 'post__in' );
@@ -579,8 +579,8 @@ class PostsScreenTest extends WP_UnitTestCase {
 		$run = static function ( $status ) {
 			global $wp_the_query;
 			$_GET[ Posts_Screen::FILTER ] = $status;
-			$query                       = new WP_Query();
-			$wp_the_query                = $query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			$query                        = new WP_Query();
+			$wp_the_query                 = $query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 			Posts_Screen::apply_filter( $query );
 
 			return $query->get( 'post__in' );

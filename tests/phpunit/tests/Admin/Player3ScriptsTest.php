@@ -49,9 +49,12 @@ class Player3ScriptsTest extends WP_UnitTestCase {
 		$this->enqueue_player_3();
 
 		$this->assertFalse( wp_script_is( 'atlasvoice-sdk-audio', 'registered' ) );
-		$ours = array_filter( array_keys( wp_scripts()->registered ), static function ( $handle ) {
-			return 0 === strpos( $handle, 'atlasvoice-' );
-		} );
+		$ours = array_filter(
+			array_keys( wp_scripts()->registered ),
+			static function ( $handle ) {
+				return 0 === strpos( $handle, 'atlasvoice-' );
+			}
+		);
 		$this->assertSame( array( 'atlasvoice-mp3-player' ), array_values( $ours ), 'the only atlasvoice-* script on a player 3 page' );
 	}
 }

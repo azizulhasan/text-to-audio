@@ -138,11 +138,11 @@ class ProvidersTest extends WP_UnitTestCase {
 
 	public function leaked_details() {
 		return array(
-			'an api key'           => array( self::SECRET ),
-			'a key in a sentence'  => array( 'Connected with ' . self::SECRET ),
-			'a private key'        => array( '-----BEGIN PRIVATE KEY----- abc' ),
-			'a list instead'       => array( array( self::SECRET ) ),
-			'a long token'         => array( str_repeat( 'a1B2', 12 ) ),
+			'an api key'          => array( self::SECRET ),
+			'a key in a sentence' => array( 'Connected with ' . self::SECRET ),
+			'a private key'       => array( '-----BEGIN PRIVATE KEY----- abc' ),
+			'a list instead'      => array( array( self::SECRET ) ),
+			'a long token'        => array( str_repeat( 'a1B2', 12 ) ),
 		);
 	}
 
@@ -293,10 +293,38 @@ class ProvidersTest extends WP_UnitTestCase {
 			array(
 				'available' => false,
 				'providers' => array(
-					array( 'id' => 'google', 'name' => 'Google Cloud Text-to-Speech', 'kind' => 'voice', 'available' => false, 'connected' => false, 'detail' => '' ),
-					array( 'id' => 'openai', 'name' => 'OpenAI', 'kind' => 'voice', 'available' => false, 'connected' => false, 'detail' => '' ),
-					array( 'id' => 'elevenlabs', 'name' => 'ElevenLabs', 'kind' => 'voice', 'available' => false, 'connected' => false, 'detail' => '' ),
-					array( 'id' => 'gcs', 'name' => 'Google Cloud Storage', 'kind' => 'storage', 'available' => false, 'connected' => false, 'detail' => '' ),
+					array(
+						'id'        => 'google',
+						'name'      => 'Google Cloud Text-to-Speech',
+						'kind'      => 'voice',
+						'available' => false,
+						'connected' => false,
+						'detail'    => '',
+					),
+					array(
+						'id'        => 'openai',
+						'name'      => 'OpenAI',
+						'kind'      => 'voice',
+						'available' => false,
+						'connected' => false,
+						'detail'    => '',
+					),
+					array(
+						'id'        => 'elevenlabs',
+						'name'      => 'ElevenLabs',
+						'kind'      => 'voice',
+						'available' => false,
+						'connected' => false,
+						'detail'    => '',
+					),
+					array(
+						'id'        => 'gcs',
+						'name'      => 'Google Cloud Storage',
+						'kind'      => 'storage',
+						'available' => false,
+						'connected' => false,
+						'detail'    => '',
+					),
 				),
 			),
 			Providers::get()
@@ -306,18 +334,36 @@ class ProvidersTest extends WP_UnitTestCase {
 	public function test_a_provider_added_by_the_filter_is_one_more_row_of_the_same_shape() {
 		$this->known(
 			static function ( $known ) {
-				$known['my-voices'] = array( 'name' => 'My Voices', 'kind' => 'voice' );
+				$known['my-voices'] = array(
+					'name' => 'My Voices',
+					'kind' => 'voice',
+				);
 				return $known;
 			}
 		);
-		$this->report( array( 'my-voices' => array( 'available' => true, 'connected' => true, 'detail' => 'studio account' ) ) );
+		$this->report(
+			array(
+				'my-voices' => array(
+					'available' => true,
+					'connected' => true,
+					'detail'    => 'studio account',
+				),
+			)
+		);
 
 		$data = Providers::get();
 
 		$this->assertSame( array( 'google', 'openai', 'elevenlabs', 'gcs', 'my-voices' ), wp_list_pluck( $data['providers'], 'id' ) );
 		$this->assertTrue( $data['available'] );
 		$this->assertSame(
-			array( 'id' => 'my-voices', 'name' => 'My Voices', 'kind' => 'voice', 'available' => true, 'connected' => true, 'detail' => 'studio account' ),
+			array(
+				'id'        => 'my-voices',
+				'name'      => 'My Voices',
+				'kind'      => 'voice',
+				'available' => true,
+				'connected' => true,
+				'detail'    => 'studio account',
+			),
 			end( $data['providers'] )
 		);
 		foreach ( $data['providers'] as $row ) {
@@ -329,8 +375,14 @@ class ProvidersTest extends WP_UnitTestCase {
 	public function test_the_filter_cannot_remove_rename_or_move_the_four_rows() {
 		$this->known(
 			array(
-				'gcs'       => array( 'name' => 'Renamed storage', 'kind' => 'voice' ),
-				'new-voice' => array( 'name' => 'New voice', 'kind' => 'voice' ),
+				'gcs'       => array(
+					'name' => 'Renamed storage',
+					'kind' => 'voice',
+				),
+				'new-voice' => array(
+					'name' => 'New voice',
+					'kind' => 'voice',
+				),
 			)
 		);
 
@@ -344,13 +396,31 @@ class ProvidersTest extends WP_UnitTestCase {
 	public function test_rows_that_do_not_fit_are_left_out() {
 		$this->known(
 			static function ( $known ) {
-				$known['x']              = array( 'name' => 'Too short', 'kind' => 'voice' );
-				$known['Upper']          = array( 'name' => 'Capitals', 'kind' => 'voice' );
-				$known['no-name']        = array( 'name' => '', 'kind' => 'voice' );
-				$known['bad-kind']       = array( 'name' => 'Bad kind', 'kind' => 'video' );
-				$known['not-an-array']   = 'Some text';
-				$known[7]                = array( 'name' => 'A number', 'kind' => 'voice' );
-				$known['tagged']         = array( 'name' => '<b>Tagged</b> ' . str_repeat( 'x', 100 ), 'kind' => 'storage' );
+				$known['x']            = array(
+					'name' => 'Too short',
+					'kind' => 'voice',
+				);
+				$known['Upper']        = array(
+					'name' => 'Capitals',
+					'kind' => 'voice',
+				);
+				$known['no-name']      = array(
+					'name' => '',
+					'kind' => 'voice',
+				);
+				$known['bad-kind']     = array(
+					'name' => 'Bad kind',
+					'kind' => 'video',
+				);
+				$known['not-an-array'] = 'Some text';
+				$known[7]              = array(
+					'name' => 'A number',
+					'kind' => 'voice',
+				);
+				$known['tagged']       = array(
+					'name' => '<b>Tagged</b> ' . str_repeat( 'x', 100 ),
+					'kind' => 'storage',
+				);
 				return $known;
 			}
 		);
@@ -369,9 +439,18 @@ class ProvidersTest extends WP_UnitTestCase {
 	public function test_an_id_ending_in_a_newline_is_left_out() {
 		$this->known(
 			static function ( $known ) {
-				$known["newline\n"]   = array( 'name' => 'Newline', 'kind' => 'voice' );
-				$known["crlf\r\n"]    = array( 'name' => 'CRLF', 'kind' => 'voice' );
-				$known['clean-id']    = array( 'name' => 'Clean', 'kind' => 'voice' );
+				$known["newline\n"] = array(
+					'name' => 'Newline',
+					'kind' => 'voice',
+				);
+				$known["crlf\r\n"]  = array(
+					'name' => 'CRLF',
+					'kind' => 'voice',
+				);
+				$known['clean-id']  = array(
+					'name' => 'Clean',
+					'kind' => 'voice',
+				);
 				return $known;
 			}
 		);
@@ -393,14 +472,23 @@ class ProvidersTest extends WP_UnitTestCase {
 	public function test_every_provider_id_is_listed_once() {
 		$this->known(
 			static function ( $known ) {
-				$known['google']    = array( 'name' => 'Another Google', 'kind' => 'storage' );
-				$known['my-voices'] = array( 'name' => 'My Voices', 'kind' => 'voice' );
+				$known['google']    = array(
+					'name' => 'Another Google',
+					'kind' => 'storage',
+				);
+				$known['my-voices'] = array(
+					'name' => 'My Voices',
+					'kind' => 'voice',
+				);
 				return $known;
 			}
 		);
 		$this->known(
 			static function ( $known ) {
-				$known['my-voices'] = array( 'name' => 'My Voices again', 'kind' => 'voice' );
+				$known['my-voices'] = array(
+					'name' => 'My Voices again',
+					'kind' => 'voice',
+				);
 				return $known;
 			}
 		);
