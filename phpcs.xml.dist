@@ -91,6 +91,15 @@
 		<exclude-pattern>*/tests/phpunit/*</exclude-pattern>
 	</rule>
 
+	<!--
+		libs/AtlasVoice/Sdk is copied from the AtlasVoice PHP SDK by its own tool,
+		and tests/sdk-php-copy.test.mjs requires the copy to equal the SDK. A hand
+		edit here would break that, so its end-of-line comments are fixed in the SDK.
+	-->
+	<rule ref="Squiz.Commenting.PostStatementComment">
+		<exclude-pattern>*/libs/AtlasVoice/Sdk/*</exclude-pattern>
+	</rule>
+
 	<!-- A test file may hold its small stand-in classes beside the test. -->
 	<rule ref="Generic.Files.OneObjectStructurePerFile">
 		<exclude-pattern>*/tests/phpunit/*</exclude-pattern>

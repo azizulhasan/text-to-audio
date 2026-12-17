@@ -1,0 +1,4 @@
+# PHP is stored and checked out with LF line endings on every OS, so the
+# WordPress Coding Standards check (Generic.Files.LineEndings) gives the same
+# result on Windows as on Linux CI.
+*.php text eol=lf

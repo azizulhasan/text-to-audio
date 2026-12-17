@@ -77,6 +77,7 @@ const productionSrc = [
 	'!.browserslistrc',
 	'!.eslintrc',
 	'!.gitignore',
+	'!.gitattributes',
 	'!gulpfile.js',
 	'!package.json',
 	'!composer.lock',
