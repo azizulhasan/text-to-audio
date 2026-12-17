@@ -284,7 +284,12 @@ export default function TTSCustomizationButton({
                         ?.who_can_download_mp3_file || ["all"]
                     }
                     selectionLimit={100}
-                    options={userRoles}
+                    // TTS-347: the new screens save "Nobody" as ['none'];
+                    // list it so that choice shows here instead of nothing.
+                    options={{
+                      ...userRoles,
+                      none: __("Nobody", "text-to-audio"),
+                    }}
                     onChange={handleChange}
                   />
                 </Form.Group>

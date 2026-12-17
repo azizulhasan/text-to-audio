@@ -403,7 +403,8 @@ final class TTA_Lib_AtlasAiDev {
         // Whether MP3 download is allowed for visitors. Measures demand for
         // downloadable audio — influences Pro upsell and feature gating.
         $download_roles = isset( $btn['who_can_download_mp3_file'] ) ? (array) $btn['who_can_download_mp3_file'] : array();
-        $data['av_download_enabled'] = ! empty( $download_roles );
+        // TTS-347: ['none'] is the saved "Nobody may download" of the new screens.
+        $data['av_download_enabled'] = ! empty( array_diff( $download_roles, array( 'none' ) ) );
 
         // Whether custom CSS is added to the button. High adoption means
         // the default button design doesn't meet user needs.
