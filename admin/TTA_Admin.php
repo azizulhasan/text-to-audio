@@ -129,6 +129,9 @@ class TTA_Admin
             'rest_nonce' => wp_create_nonce('wp_rest'),
             'VERSION' => is_atlasvoice_addon_functional() ? get_option('TTA_PRO_VERSION') : TEXT_TO_AUDIO_VERSION,
             'is_logged_in' => is_user_logged_in(),
+            // Admins only: the player reports a full play once a day, one of the
+            // signs the review request waits for (TTA_Review_Prompt).
+            'review_signal' => \TTA\TTA_Review_Prompt::wants_play_signal(),
             'user_id' => get_current_user_id(),
             'is_dashboard' => is_admin(),
             // TTS-250: new key; 'is_pro_active' kept as a backward-compatible alias.
@@ -395,10 +398,12 @@ class TTA_Admin
                 'is_atlasvoice_addon_functional' => TTA_Helper::is_atlasvoice_addon_functional(),
                 'is_pro_active'     => TTA_Helper::is_atlasvoice_addon_functional(),
                 'is_pro_wizard'     => TTA_Helper::is_atlasvoice_addon_functional() && ! get_option( 'tta_pro_onboarding_completed' ),
-                // TTS-352: AtlasMCP card on the finish screen.
+                // AtlasMCP box on the wizard's step 6 (install / activate / hidden when active).
                 'atlasmcp'          => TTA_Helper::get_atlasmcp_promo(),
                 'nonce'             => wp_create_nonce( 'wp_rest' ),
                 'api_url'           => esc_url_raw( rest_url( 'tta/v1/' ) ),
+                // Step 6 installs AtlasMCP through core's wp/v2/plugins route.
+                'rest_root'         => esc_url_raw( rest_url() ),
                 // TTS-258: back-compat default + campaign config for the React
                 // proUrl() helper (window.ttsWizardData.pro). medium=onboarding.
                 'pro_url'           => TTA_Helper::get_pro_url( 'wizard', 'wizard_generic' ),

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import AtlasMcpWizardCard from '../AtlasMcpWizardCard';
 import { __, sprintf } from '@wordpress/i18n';
 import { proUrl } from '../../proUrl';
 
@@ -12,7 +11,7 @@ const wizardData = window.ttsWizardData || {};
  * staging (player hidden, no MP3 cost) so the admin commits to production
  * here, only after configuring + verifying content.
  */
-const StepFinish = ({ selectedPostType, listening, customize, analytics }) => {
+const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMcpResult = null }) => {
     const [goneLive, setGoneLive] = useState(false);
     const [goingLive, setGoingLive] = useState(false);
     const [liveErr, setLiveErr] = useState('');
@@ -427,8 +426,12 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics }) => {
             {/* Section 4: Cross-Promo — AI Agent Hub                         */}
             {/* ============================================================ */}
             <div style={styles.crossSection}>
-                {/* TTS-352: AtlasMCP promotion, above "Explore all AtlasAiDev plugins". */}
-                <AtlasMcpWizardCard promo={wizardData.atlasmcp} />
+                {/* AtlasMCP is offered once, on step 6. Here only a failed install is reported. */}
+                {atlasMcpResult && !atlasMcpResult.ok && (
+                    <p role="status" style={{ maxWidth: 560, margin: '0 auto 12px', fontSize: 13, color: '#8a2424' }}>
+                        {__('AtlasMCP could not be installed automatically. You can install it later from Plugins → Add New.', 'text-to-audio')}
+                    </p>
+                )}
                 <a
                     href={(wizardData.admin_url || '') + 'admin.php?page=atlasvoice-other-plugins'}
                     style={styles.exploreBtn}

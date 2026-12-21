@@ -3397,6 +3397,13 @@ class TTA_Helper
             $status = ( 0 === validate_plugin( $file ) ) ? 'installed' : 'missing';
         }
 
+        // Test mode only (`wp atlasvoice test atlasmcp <status>`): pretend another
+        // state, so the wizard box can be checked without removing the plugin.
+        $forced = TTA_Review_Prompt::test_overrides( 'atlasmcp' );
+        if ( isset( $forced['status'] ) && in_array( $forced['status'], array( 'missing', 'installed', 'active' ), true ) ) {
+            $status = $forced['status'];
+        }
+
         // On multisite only the network admin can install or activate plugins.
         $admin = is_multisite() ? 'network_admin_url' : 'admin_url';
         $url   = '';
@@ -3406,10 +3413,26 @@ class TTA_Helper
             $url = $admin( 'plugins.php?s=AtlasMCP' );
         }
 
+        // The setup wizard's step 6 box installs/activates in place through core's
+        // wp/v2/plugins route. Single site only: on multisite the network admin
+        // manages plugins, so the finish screen keeps its link there.
+        $inline = '';
+        if ( ! is_multisite() ) {
+            if ( 'missing' === $status && current_user_can( 'install_plugins' ) && current_user_can( 'activate_plugins' ) ) {
+                $inline = 'install';
+            } elseif ( 'installed' === $status && current_user_can( 'activate_plugins' ) ) {
+                $inline = 'activate';
+            }
+        }
+
         return apply_filters( 'tts_atlasmcp_promo', array(
-            'status'     => $status,
-            'action_url' => $url,
-            'wporg_url'  => 'https://wordpress.org/plugins/' . $slug . '/',
+            'status'        => $status,
+            'action_url'    => $url,
+            'wporg_url'     => 'https://wordpress.org/plugins/' . $slug . '/',
+            'slug'          => $slug,
+            // wp/v2/plugins/<plugin> takes the basename without ".php".
+            'plugin'        => $slug . '/' . $slug,
+            'inline_action' => $inline,
         ) );
     }
 
