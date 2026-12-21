@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.3
+Stable tag: 2.4.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -391,6 +391,12 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.4 ( 21 Dec 2026 ) =
+Improved : The setup wizard's analytics step now starts with analytics turned off, so you choose whether to collect listening data.
+Added : The last step of the setup wizard offers our free AtlasMCP plugin from WordPress.org, ticked by default. Leave it ticked and it is installed and turned on when you finish; untick it to skip. If AtlasMCP is already active, the box is not shown.
+Improved : The setup finish screen no longer shows the AtlasMCP card a second time.
+
+
 = 2.4.3 ( 16 Dec 2026 ) =
 Fixed : When another browser tab starts speaking, the Default and Default Pro players now show Resume instead of staying on Pause with no sound. Resume reads the interrupted sentence again.
 Fixed : If the voice chosen in Listening is not on the visitor's device, the player now uses a voice installed on the device in the site's language, instead of an online voice.
@@ -630,6 +636,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.4 =
+The setup wizard now starts with analytics off and offers our free AtlasMCP plugin on its last step, which you can untick to skip. No change for sites that already finished setup.
 
 = 2.4.3 =
 Fixes the Default player staying silent on Pause when another tab speaks, adds highlighting to the AtlasVoice TTS player and makes remade audio play at once. If you use AtlasVoice Pro, update it to 3.5.3 as well.
