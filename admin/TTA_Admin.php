@@ -399,6 +399,8 @@ class TTA_Admin
                 'atlasmcp'          => TTA_Helper::get_atlasmcp_promo(),
                 'nonce'             => wp_create_nonce( 'wp_rest' ),
                 'api_url'           => esc_url_raw( rest_url( 'tta/v1/' ) ),
+                // Step 6 installs AtlasMCP through core's wp/v2/plugins route.
+                'rest_root'         => esc_url_raw( rest_url() ),
                 // TTS-258: back-compat default + campaign config for the React
                 // proUrl() helper (window.ttsWizardData.pro). medium=onboarding.
                 'pro_url'           => TTA_Helper::get_pro_url( 'wizard', 'wizard_generic' ),
