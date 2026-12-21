@@ -108,3 +108,17 @@ test( 'built wizard bundle carries the new button text', () => {
         .map( ( f ) => readFileSync( join( dir, f ), 'utf8' ) ).join( '\n' );
     assert.match( bundle, /Install and finish setup/, 'run npm run production' );
 } );
+
+test( 'finish screen does not offer AtlasMCP a second time', () => {
+    const finish = source( 'src/dashboard/welcome/steps/StepFinish.js' );
+    assert.doesNotMatch( finish, /AtlasMcpWizardCard/, 'no AtlasMCP card on the finish screen' );
+    assert.doesNotMatch( finish, /Run your site from Claude/, 'no AtlasMCP pitch on the finish screen' );
+    assert.ok( ! existsSync( join( root, 'src/dashboard/welcome/AtlasMcpWizardCard.js' ) ), 'the old card component is gone' );
+} );
+
+test( 'box: install when missing, activate when inactive, hidden when active', () => {
+    const php = source( 'includes/TTA_Helper.php' );
+    assert.match( php, /'missing' === \$status && current_user_can\( 'install_plugins' \)[^\n]*\n\s*\$inline = 'install';/ );
+    assert.match( php, /'installed' === \$status && current_user_can\( 'activate_plugins' \)[^\n]*\n\s*\$inline = 'activate';/ );
+    assert.equal( helper.atlasMcpWizardAction( { status: 'active', inline_action: '' } ), '', 'active plugin: no box' );
+} );
