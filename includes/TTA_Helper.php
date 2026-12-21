@@ -3397,6 +3397,13 @@ class TTA_Helper
             $status = ( 0 === validate_plugin( $file ) ) ? 'installed' : 'missing';
         }
 
+        // Test mode only (`wp atlasvoice test atlasmcp <status>`): pretend another
+        // state, so the wizard box can be checked without removing the plugin.
+        $forced = TTA_Review_Prompt::test_overrides( 'atlasmcp' );
+        if ( isset( $forced['status'] ) && in_array( $forced['status'], array( 'missing', 'installed', 'active' ), true ) ) {
+            $status = $forced['status'];
+        }
+
         // On multisite only the network admin can install or activate plugins.
         $admin = is_multisite() ? 'network_admin_url' : 'admin_url';
         $url   = '';
