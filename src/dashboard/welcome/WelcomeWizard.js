@@ -9,6 +9,7 @@ import StepAnalytics from './steps/StepAnalytics';
 import StepFinish from './steps/StepFinish';
 import StepHearDifference from './steps/StepHearDifference';
 import StepContentCheck from './steps/StepContentCheck';
+import { atlasMcpWizardAction, finishButtonLabel, installAtlasMcp } from './atlasMcpInstall';
 
 const TOTAL_STEPS = 6;
 
@@ -137,13 +138,20 @@ const WelcomeWizard = () => {
     });
 
     const [analytics, setAnalytics] = useState({
-        enableAnalytics: true,
+        // Off by default: the owner turns listen tracking on when they want it.
+        enableAnalytics: false,
         // TTS-250: track every post by default (the "all" sentinel); the free
         // plugin no longer caps the number of trackable posts.
         trackablePostIds: ['all'],
     });
 
     const [saving, setSaving] = useState(false);
+
+    // Step 6: install/activate AtlasMCP on finish. Ticked by default (owner's
+    // choice); the button says so ("Install and finish setup").
+    const atlasMcpAction = atlasMcpWizardAction(wizardData.atlasmcp);
+    const [installAtlasMcpChecked, setInstallAtlasMcpChecked] = useState(true);
+    const [atlasMcpResult, setAtlasMcpResult] = useState(null);
 
     /** Track wizard start time for duration calculation. */
     const startTimeRef = useRef(Date.now());
@@ -211,6 +219,16 @@ const WelcomeWizard = () => {
 
             await Promise.all(requests);
 
+            // Settings are saved first, so a failed install never loses them.
+            if (atlasMcpAction && installAtlasMcpChecked) {
+                setAtlasMcpResult(await installAtlasMcp(
+                    wizardData.atlasmcp,
+                    wizardData.rest_root || '',
+                    wizardData.nonce,
+                    window.fetch.bind(window)
+                ));
+            }
+
             // Track wizard completion with duration (fire-and-forget).
             const timeSpent = Math.round((Date.now() - startTimeRef.current) / 1000);
             trackOnboardingEvent('wizard_completed', null, {
@@ -225,7 +243,7 @@ const WelcomeWizard = () => {
         } finally {
             setSaving(false);
         }
-    }, [settings, listening, customize, analytics]);
+    }, [settings, listening, customize, analytics, atlasMcpAction, installAtlasMcpChecked]);
 
     /* ------------------------------------------------------------------ */
     /*  Skip handler — mark onboarding complete and redirect               */
@@ -309,7 +327,7 @@ const WelcomeWizard = () => {
         if (step === TOTAL_STEPS) {
             return saving
                 ? __('Saving...', 'text-to-audio')
-                : __('Finish Setup', 'text-to-audio');
+                : finishButtonLabel(atlasMcpAction, installAtlasMcpChecked, __);
         }
         if (needsConnect) {
             return connecting
@@ -372,6 +390,9 @@ const WelcomeWizard = () => {
                         data={analytics}
                         onChange={setAnalytics}
                         selectedPostType={settings.postType}
+                        atlasMcpAction={atlasMcpAction}
+                        installAtlasMcp={installAtlasMcpChecked}
+                        onInstallAtlasMcpChange={setInstallAtlasMcpChecked}
                     />
                 );
             case TOTAL_STEPS + 1:
@@ -381,6 +402,7 @@ const WelcomeWizard = () => {
                         listening={listening}
                         customize={customize}
                         analytics={analytics}
+                        atlasMcpResult={atlasMcpResult}
                     />
                 );
             default:

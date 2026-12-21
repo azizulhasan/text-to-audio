@@ -13,8 +13,11 @@ const TRACK_ALL = 'all';
  * @param {Object}   props
  * @param {Object}   props.data     - { enableAnalytics: boolean, trackablePostIds: number[] }
  * @param {Function} props.onChange  - Receives updated data object.
+ * @param {string}   props.atlasMcpAction - 'install' | 'activate' | '' (box hidden).
+ * @param {boolean}  props.installAtlasMcp - The AtlasMCP box is ticked.
+ * @param {Function} props.onInstallAtlasMcpChange - Receives the new ticked state.
  */
-const StepAnalytics = ({ data, onChange, selectedPostType }) => {
+const StepAnalytics = ({ data, onChange, selectedPostType, atlasMcpAction = '', installAtlasMcp = false, onInstallAtlasMcpChange = () => {} }) => {
     const postsByType  = wizardData.recent_posts_by_type || {};
     const recentPosts  = postsByType[ selectedPostType ] || postsByType['post'] || [];
 
@@ -237,6 +240,27 @@ const StepAnalytics = ({ data, onChange, selectedPostType }) => {
             textDecoration: 'none',
             fontWeight: 500,
         },
+        mcpBox: {
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 12,
+            marginTop: 20,
+            padding: '14px 16px',
+            border: '1px solid #dcdcde',
+            borderRadius: 8,
+            backgroundColor: '#ffffff',
+            cursor: 'pointer',
+        },
+        mcpCheckbox: {
+            width: 18,
+            height: 18,
+            marginTop: 2,
+            accentColor: '#FF7853',
+            flexShrink: 0,
+            cursor: 'pointer',
+        },
+        mcpTitle: { display: 'block', fontSize: 14, fontWeight: 600, color: '#1d2327' },
+        mcpText: { display: 'block', fontSize: 13, color: '#50575e', lineHeight: 1.5, marginTop: 2 },
     };
 
     /* ------------------------------------------------------------------ */
@@ -474,6 +498,29 @@ const StepAnalytics = ({ data, onChange, selectedPostType }) => {
                     {__('Learn about Pro Analytics', 'text-to-audio')}
                 </a>
             </div>
+
+            {/* AtlasMCP: installed from WordPress.org when the user finishes setup. */}
+            {atlasMcpAction && (
+                <label htmlFor="tts-install-atlasmcp" style={styles.mcpBox}>
+                    <input
+                        type="checkbox"
+                        id="tts-install-atlasmcp"
+                        checked={installAtlasMcp}
+                        onChange={(e) => onInstallAtlasMcpChange(e.target.checked)}
+                        style={styles.mcpCheckbox}
+                    />
+                    <span>
+                        <span style={styles.mcpTitle}>
+                            {atlasMcpAction === 'activate'
+                                ? __('Also activate AtlasMCP (free)', 'text-to-audio')
+                                : __('Also install AtlasMCP (free)', 'text-to-audio')}
+                        </span>
+                        <span style={styles.mcpText}>
+                            {__('Our free plugin from WordPress.org: run your site from Claude, ChatGPT and more (posts, WooCommerce, media and SEO, by chat). Untick to skip.', 'text-to-audio')}
+                        </span>
+                    </span>
+                </label>
+            )}
         </div>
     );
 };
