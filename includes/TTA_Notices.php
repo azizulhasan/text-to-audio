@@ -193,6 +193,10 @@ class TTA_Notices {
 			'legacy_option_key'     => '',
 			'version'               => '',
 			'version_option'        => '',
+			// Shown only when no other of our notices rendered on this page.
+			'solo'                  => false,
+			// Called once the notice is printed.
+			'on_render'             => null,
 		);
 
 		$notice = wp_parse_args( $args, $defaults );
@@ -485,73 +489,56 @@ class TTA_Notices {
 			update_option( 'tta_activated_at', time() - ( DAY_IN_SECONDS * 30 ), false );
 		}
 
-		$total_plays    = $this->get_cached_total_plays();
-		$activated_at   = (int) get_option( 'tta_activated_at', 0 );
-		$days_active    = $activated_at ? ( time() - $activated_at ) / DAY_IN_SECONDS : 0;
-		$wizard_done    = (bool) get_option( 'tta_onboarding_completed', false );
-
-		// Build dynamic message with play count.
-		$review_message = sprintf(
-			/* translators: %1$s: emoji, %2$s: play count, %3$s: plugin name */
-			__( '%1$s Your audio player has reached %2$s plays! If you\'re enjoying %3$s, would you consider leaving a quick review? It really helps us improve and reach more users.', 'text-to-audio' ),
-			'<span style="font-size: 16px;">🎉</span>',
-			'<strong>' . number_format_i18n( $total_plays ) . '</strong>',
-			'<strong>' . esc_html__( 'AtlasVoice', 'text-to-audio' ) . '</strong>'
-		);
+		// Asked only on a live site where AtlasVoice clearly works, right after a
+		// success and never after an error. The rules: TTA_Review_Prompt::evaluate().
+		$review = TTA_Review_Prompt::evaluate( TTA_Review_Prompt::signals( $this->get_cached_total_plays() ) );
 
 		$this->register_notice( array(
 			'id'                  => 'review',
-			'title'               => sprintf( '<h3>%s</h3>', esc_html__( 'AtlasVoice — Your Listeners Love It!', 'text-to-audio' ) ),
-			'message'             => $review_message,
+			'title'               => sprintf( '<h3>%s</h3>', esc_html__( 'Is AtlasVoice working well for you?', 'text-to-audio' ) ),
+			'message'             => $this->get_review_message( $review ),
 			'type'                => 'info',
 			'dismissible'         => true,
-			'reshow_after_days'   => 90,
-			'condition'           => function() use ( $total_plays, $days_active, $wizard_done ) {
-				// 1. Must be an admin.
-				if ( ! current_user_can( 'manage_options' ) ) {
+			'reshow_after_days'   => TTA_Review_Prompt::SNOOZE_DAYS,
+			// Never beside another of our notices, never in the setup wizard.
+			'solo'                => true,
+			'screens'             => self::atlasvoice_screens(),
+			'condition'           => function() use ( $review ) {
+				if ( ! current_user_can( 'manage_options' ) || ! $review['due'] ) {
 					return false;
 				}
-				// 2. Never show to Pro users.
-				if ( TTA_Helper::is_atlasvoice_addon_functional() ) {
-					return false;
-				}
-				// 3. Must be active for at least 7 days.
-				if ( $days_active < 7 ) {
-					return false;
-				}
-				// 4. Wizard completed OR active for 14+ days (existing users).
-				if ( ! $wizard_done && $days_active < 14 ) {
-					return false;
-				}
-				// 5. Must have at least 100 plays.
-				if ( $total_plays < 100 ) {
-					return false;
-				}
-				return true;
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check.
+				return ! isset( $_GET['welcome'] );
 			},
+			'on_render'           => array( TTA_Review_Prompt::class, 'mark_shown' ),
 			'buttons'             => array(
 				array(
-					'text'   => __( '⭐ Leave a Review', 'text-to-audio' ),
-					'type'   => 'primary',
-					'action' => 'given',
-					'track'  => true,
+					'text'    => __( 'Yes, leave a review', 'text-to-audio' ),
+					'type'    => 'primary',
+					'action'  => 'given',
+					'track'   => true,
+					// A real link: opening it after the AJAX call is blocked as a pop-up.
+					'url'     => 'https://wordpress.org/support/plugin/text-to-audio/reviews/?rate=5#new-post',
+					'new_tab' => true,
 				),
 				array(
-					'text'   => __( 'Remind Me Later', 'text-to-audio' ),
+					'text'    => __( 'Not really, I need help', 'text-to-audio' ),
+					'type'    => 'secondary',
+					'action'  => 'help',
+					'track'   => true,
+					'url'     => 'https://wordpress.org/support/plugin/text-to-audio/',
+					'new_tab' => true,
+				),
+				array(
+					'text'   => __( 'Ask me later', 'text-to-audio' ),
 					'type'   => 'secondary',
 					'action' => 'later',
 					'track'  => true,
 				),
 				array(
-					'text'   => __( 'Already Done!', 'text-to-audio' ),
+					'text'   => __( 'I already did', 'text-to-audio' ),
 					'type'   => 'secondary',
 					'action' => 'done',
-					'track'  => true,
-				),
-				array(
-					'text'   => __( 'Never Ask Again', 'text-to-audio' ),
-					'type'   => 'secondary',
-					'action' => 'never',
 					'track'  => true,
 				),
 			),
@@ -1005,6 +992,8 @@ class TTA_Notices {
 	private static function dismiss_policy( $notice_id ) {
 		$policies = array(
 			'atlasvoice_tts_intro'   => array( 'reshow_after_days' => 30, 'max_dismissals' => 3 ),
+			// The X on the review request waits like "Ask me later".
+			'review'                 => array( 'reshow_after_days' => TTA_Review_Prompt::SNOOZE_DAYS, 'max_dismissals' => 0 ),
 			// One id per month / per version: dismissed means gone for good.
 			'atlasvoice_usage_low_*' => array( 'reshow_after_days' => 0, 'max_dismissals' => 0 ),
 			'atlasvoice_usage_out_*' => array( 'reshow_after_days' => 0, 'max_dismissals' => 0 ),
@@ -1029,9 +1018,36 @@ class TTA_Notices {
 	 * Display all active notices.
 	 */
 	public function display_notices() {
+		$shown = 0;
 		foreach ( $this->notices as $notice_id => $notice ) {
-			$this->display_notice( $notice_id, $notice );
+			if ( empty( $notice['solo'] ) && $this->print_notice( $notice_id, $notice ) ) {
+				++$shown;
+			}
 		}
+		// A 'solo' notice (the review request) never shares the page with
+		// another of our notices, and only one solo notice shows at a time.
+		foreach ( $this->notices as $notice_id => $notice ) {
+			if ( ! empty( $notice['solo'] ) && 0 === $shown && $this->print_notice( $notice_id, $notice ) ) {
+				++$shown;
+			}
+		}
+	}
+
+	/**
+	 * Print one notice and say whether anything visible was printed. Some
+	 * render callbacks output nothing (their work moved to JavaScript), so they
+	 * must not count as a notice on the page.
+	 *
+	 * @param string $notice_id Notice ID.
+	 * @param array  $notice    Notice configuration.
+	 * @return bool
+	 */
+	private function print_notice( $notice_id, $notice ) {
+		ob_start();
+		$this->display_notice( $notice_id, $notice );
+		$html = (string) ob_get_contents();
+		ob_end_flush();
+		return '' !== trim( $html );
 	}
 
 	/**
@@ -1039,12 +1055,13 @@ class TTA_Notices {
 	 *
 	 * @param string $notice_id Notice ID.
 	 * @param array  $notice    Notice configuration.
+	 * @return bool True when the notice was printed.
 	 */
 	private function display_notice( $notice_id, $notice ) {
 
 		// 1. Condition check.
 		if ( is_callable( $notice['condition'] ) && ! call_user_func( $notice['condition'] ) ) {
-			return;
+			return false;
 		}
 
 		// 2. Auto-dismiss condition.
@@ -1055,12 +1072,12 @@ class TTA_Notices {
 			if ( ! empty( $notice['legacy_dismiss_meta'] ) ) {
 				update_user_meta( $user_id, $notice['legacy_dismiss_meta'], true );
 			}
-			return;
+			return false;
 		}
 
 		// 3. Screen check.
 		if ( ! empty( $notice['screens'] ) && ! $this->is_current_screen( $notice['screens'] ) ) {
-			return;
+			return false;
 		}
 
 		// 4. Version reset check.
@@ -1085,7 +1102,7 @@ class TTA_Notices {
 
 		// 5. Dismissed check.
 		if ( $notice['dismissible'] && $this->is_dismissed( $notice_id, $notice ) ) {
-			return;
+			return false;
 		}
 
 		// 6. Show-once check.
@@ -1093,7 +1110,7 @@ class TTA_Notices {
 			$user_id = get_current_user_id();
 			$shown   = get_user_meta( $user_id, 'tta_shown_' . $notice_id, true );
 			if ( $shown ) {
-				return;
+				return false;
 			}
 			update_user_meta( $user_id, 'tta_shown_' . $notice_id, true );
 		}
@@ -1106,7 +1123,7 @@ class TTA_Notices {
 			$user_clicked = get_user_meta( get_current_user_id(), 'tta_clicked_' . $notice_id, true );
 
 			if ( $notice['max_clicks'] > 0 && $total_clicks >= $notice['max_clicks'] ) {
-				return;
+				return false;
 			}
 		}
 
@@ -1121,6 +1138,12 @@ class TTA_Notices {
 		} else {
 			$this->render_notice( $notice_id, $notice, $total_clicks, $user_clicked );
 		}
+
+		if ( is_callable( $notice['on_render'] ) ) {
+			call_user_func( $notice['on_render'], $notice_id );
+		}
+
+		return true;
 	}
 
 	// =========================================================================
@@ -1272,7 +1295,7 @@ class TTA_Notices {
 		   data-notice-id="<?php echo esc_attr( $notice_id ); ?>"
 		   <?php echo $data_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each name and value was passed through esc_attr() above. ?>
 		   style="<?php echo esc_attr( $btn_style ); ?>"
-		   <?php echo ( ! empty( $btn['action'] ) || ! $btn['new_tab'] ) ? '' : 'target="_blank"'; ?>>
+		   <?php echo ( $btn['new_tab'] && $btn['url'] && '#' !== $btn['url'] ) ? 'target="_blank" rel="noopener"' : ''; ?>>
 			<?php if ( ! empty( $btn['icon'] ) ) : ?>
 			<span class="dashicons dashicons-<?php echo esc_attr( $btn['icon'] ); ?>" style="margin-top: 3px;"></span>
 			<?php endif; ?>
@@ -1390,6 +1413,9 @@ class TTA_Notices {
 		$policy = self::dismiss_policy( $notice_id );
 		if ( ! $notice && $policy ) {
 			update_user_meta( $user_id, 'tta_dismiss_' . $notice_id, true );
+			if ( 'review' === $notice_id ) {
+				TTA_Review_Prompt::answer( 'later' );
+			}
 
 			$count = (int) get_user_meta( $user_id, 'tta_dismiss_count_' . $notice_id, true ) + 1;
 			update_user_meta( $user_id, 'tta_dismiss_count_' . $notice_id, $count );
@@ -1482,6 +1508,14 @@ class TTA_Notices {
 
 		$notice_id   = isset( $_POST['notice_id'] ) ? sanitize_text_field( wp_unslash( $_POST['notice_id'] ) ) : '';
 		$action_name = isset( $_POST['action_name'] ) ? sanitize_text_field( wp_unslash( $_POST['action_name'] ) ) : '';
+
+		// Notices are not registered during AJAX (see lazy_register_notices), so
+		// a notice whose buttons have their own handler is answered from here.
+		$handlers = array( 'review' => array( $this, 'handle_review_action' ) );
+		if ( ! isset( $this->notices[ $notice_id ] ) && isset( $handlers[ $notice_id ] ) ) {
+			$result = call_user_func( $handlers[ $notice_id ], $notice_id, $action_name, wp_get_current_user() );
+			wp_send_json_success( is_array( $result ) ? $result : array( 'dismiss' => true ) );
+		}
 
 		if ( empty( $notice_id ) || ! isset( $this->notices[ $notice_id ] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid notice ID.', 'text-to-audio' ) ) );
@@ -1697,32 +1731,51 @@ class TTA_Notices {
 	public function handle_review_action( $notice_id, $action_name, $user ) {
 		$user_id = $user->ID;
 		$result  = array( 'dismiss' => true );
-
-		switch ( $action_name ) {
-			case 'given':
-				update_user_meta( $user_id, 'tta_dismiss_' . $notice_id, true );
-				update_user_meta( $user_id, 'tta_review_notice_dismissed', true );
-				update_option( 'tta_review_notice_next_show_time', 0, false );
-				$result['redirect_url'] = 'https://wordpress.org/support/plugin/text-to-audio/reviews/?rate=5#new-post';
-				break;
-
-			case 'later':
-				update_user_meta( $user_id, 'tta_dismiss_' . $notice_id, true );
-				update_user_meta( $user_id, 'tta_review_notice_dismissed', true );
-				$next_time = time() + ( DAY_IN_SECONDS * 14 );
-				update_option( 'tta_review_notice_next_show_time', $next_time, false );
-				update_option( 'tta_reshow_' . $notice_id, $next_time, false );
-				break;
-
-			case 'done':
-			case 'never':
-				update_user_meta( $user_id, 'tta_dismiss_' . $notice_id, true );
-				update_user_meta( $user_id, 'tta_review_notice_dismissed', true );
-				update_option( 'tta_review_notice_next_show_time', 0, false );
-				break;
+		if ( ! in_array( $action_name, array( 'given', 'done', 'never', 'later', 'help' ), true ) ) {
+			$action_name = 'later';
 		}
 
+		update_user_meta( $user_id, 'tta_dismiss_' . $notice_id, true );
+		update_user_meta( $user_id, 'tta_review_notice_dismissed', true );
+
+		if ( in_array( $action_name, array( 'later', 'help' ), true ) ) {
+			$next_time = time() + ( DAY_IN_SECONDS * TTA_Review_Prompt::SNOOZE_DAYS );
+			update_option( 'tta_review_notice_next_show_time', $next_time, false );
+			update_option( 'tta_reshow_' . $notice_id, $next_time, false );
+		} else {
+			// given, done, never: stop for good. The review link itself opened in
+			// a new tab from the button, so nothing is redirected here.
+			update_option( 'tta_review_notice_next_show_time', 0, false );
+		}
+
+		TTA_Review_Prompt::answer( $action_name );
+
 		return $result;
+	}
+
+	/**
+	 * The review message, quoting the site's own success.
+	 *
+	 * @param array $review Result of TTA_Review_Prompt::evaluate().
+	 * @return string HTML.
+	 */
+	private function get_review_message( $review ) {
+		$count = '<strong>' . esc_html( number_format_i18n( (int) $review['count'] ) ) . '</strong>';
+
+		switch ( $review['proof'] ) {
+			case 'plays':
+				/* translators: %s: number of plays. */
+				$lead = sprintf( esc_html__( 'Your visitors have played your audio %s times.', 'text-to-audio' ), $count );
+				break;
+			case 'audio':
+				/* translators: %s: number of posts. */
+				$lead = sprintf( esc_html__( 'AtlasVoice has made audio for %s of your posts.', 'text-to-audio' ), $count );
+				break;
+			default:
+				$lead = esc_html__( 'Your AtlasVoice player is live and reading your posts aloud.', 'text-to-audio' );
+		}
+
+		return '<p>' . $lead . ' ' . esc_html__( 'If it helps your site, a short review on WordPress.org helps other site owners find it. If something is not working, tell us and we will help.', 'text-to-audio' ) . '</p>';
 	}
 
 	/**

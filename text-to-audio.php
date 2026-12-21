@@ -220,6 +220,9 @@ class TTA_Init
                 TTA_Cache::get_rest_api_url();
             }
             TTA_Notices::instance();
+            // Records the few events the review prompt needs (live date, audio made, failures).
+            \TTA\TTA_Review_Prompt::init();
+            \TTA\TTA_Review_CLI::register();
             //Rest api init.
             new TTA_Api_Routes();
         }, 9999);

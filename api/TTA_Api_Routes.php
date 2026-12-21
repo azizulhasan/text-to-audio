@@ -499,6 +499,19 @@ class TTA_Api_Routes {
 		// register onboarding-event route (wizard analytics).
 		register_rest_route(
 			$this->namespace,
+			'/review-signal',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'handle_review_signal' ),
+					'permission_callback' => array( $this, 'get_route_access' ),
+					'description'         => __( 'Records that a site administrator heard the audio player play to the end today, one of the signs used to decide when to ask for a review. Stored in the site\'s own options; nothing is sent off the site. Administrators only (manage_options).', 'text-to-audio' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/onboarding-event',
 			array(
 				array(
@@ -1651,6 +1664,15 @@ class TTA_Api_Routes {
         ) );
     }
 
+    /**
+     * An administrator heard a full play: counted once per day.
+     *
+     * @return \WP_REST_Response
+     */
+    public function handle_review_signal() {
+        return rest_ensure_response( array( 'recorded' => \TTA\TTA_Review_Prompt::record_admin_play() ) );
+    }
+
     public function get_route_access( $request ) {
         $route  = $request->get_route();
 
@@ -1681,6 +1703,8 @@ class TTA_Api_Routes {
             // check (see Pro's TTA_Pro_Api_Routes + TTA_Pro_AtlasVoice_Analytics).
             '/tta/v1/filtered_insights',
             '/tta/v1/onboarding-event',
+            // An admin heard a full play (review request signal).
+            '/tta/v1/review-signal',
             // TTS-247: new admin-only route for the Danger zone reset button.
             '/tta/v1/reset_plugin_data',
             // TTS-314: connecting to the speech service records consent for the site.

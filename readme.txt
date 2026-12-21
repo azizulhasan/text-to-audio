@@ -395,6 +395,8 @@ Help us and the WordPress community translate the plugin. [Contact us](https://a
 Improved : The setup wizard's analytics step now starts with analytics turned off, so you choose whether to collect listening data.
 Added : The last step of the setup wizard offers our free AtlasMCP plugin from WordPress.org, ticked by default. Leave it ticked and it is installed and turned on when you finish; untick it to skip. If AtlasMCP is already active, the box is not shown.
 Improved : The setup finish screen no longer shows the AtlasMCP card a second time.
+Improved : The request for a WordPress.org review now appears only when AtlasVoice is live on your site and clearly working (audio made for your posts, your visitors' plays, or a full play you listened to), never right after an error, at most three times, and never next to another AtlasVoice notice. It also offers a link to get help.
+Fixed : The buttons on the review request now work.
 
 
 = 2.4.3 ( 16 Dec 2026 ) =
@@ -638,7 +640,7 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 == Upgrade Notice ==
 
 = 2.4.4 =
-The setup wizard now starts with analytics off and offers our free AtlasMCP plugin on its last step, which you can untick to skip. No change for sites that already finished setup.
+The setup wizard starts with analytics off and offers our free AtlasMCP plugin, which you can untick. The review request now shows only when AtlasVoice clearly works on your site.
 
 = 2.4.3 =
 Fixes the Default player staying silent on Pause when another tab speaks, adds highlighting to the AtlasVoice TTS player and makes remade audio play at once. If you use AtlasVoice Pro, update it to 3.5.3 as well.

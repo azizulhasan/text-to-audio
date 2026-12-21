@@ -129,6 +129,9 @@ class TTA_Admin
             'rest_nonce' => wp_create_nonce('wp_rest'),
             'VERSION' => is_atlasvoice_addon_functional() ? get_option('TTA_PRO_VERSION') : TEXT_TO_AUDIO_VERSION,
             'is_logged_in' => is_user_logged_in(),
+            // Admins only: the player reports a full play once a day, one of the
+            // signs the review request waits for (TTA_Review_Prompt).
+            'review_signal' => \TTA\TTA_Review_Prompt::wants_play_signal(),
             'user_id' => get_current_user_id(),
             'is_dashboard' => is_admin(),
             // TTS-250: new key; 'is_pro_active' kept as a backward-compatible alias.
