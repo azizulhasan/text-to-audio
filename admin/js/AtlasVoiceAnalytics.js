@@ -50,6 +50,31 @@ class AtlasVoiceAnalytics {
     }
 
 
+    /**
+     * Admins only (ttsObj.review_signal): a full play shows the player works on
+     * this site, which the review request waits for. Sent at most once a day
+     * per browser; visitors never send it.
+     */
+    static sendReviewSignal() {
+        if (!window?.ttsObj?.review_signal) {
+            return;
+        }
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+            if (window.localStorage.getItem('atlasvoice_review_signal') === today) {
+                return;
+            }
+            window.localStorage.setItem('atlasvoice_review_signal', today);
+        } catch (e) {
+            // Storage blocked: the server still counts one play per day.
+        }
+        fetch(ttsObj.api_url + ttsObj.api_namespace + '/' + ttsObj.api_version + '/review-signal', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'X-WP-Nonce': ttsObj.rest_nonce},
+        }).catch(() => {});
+    }
+
     get startTimeTracking() {
         return this._startTimeTracking;
     }
@@ -108,6 +133,7 @@ class AtlasVoiceAnalytics {
 
     trackEnd() {
         this.startTimeTracking = false;
+        AtlasVoiceAnalytics.sendReviewSignal();
         this.addEvent('end');
         // Reset milestones for next play
         this.resetMilestones();

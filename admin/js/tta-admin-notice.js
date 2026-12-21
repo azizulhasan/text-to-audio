@@ -64,9 +64,24 @@
 		 * Handle action button clicks (AJAX buttons with data-action).
 		 */
 		$(document).on('click', '.tta-admin-notice .tta-notice-action-btn', function(e) {
+			var $button      = $(this);
+
+			// A button that is also a real link (the review page) opens in a new
+			// tab by itself; only record the answer here. Opening it after the
+			// AJAX call would be blocked as a pop-up.
+			if ( $button.attr('target') === '_blank' ) {
+				$.post(ttaNoticeData.ajaxurl, {
+					action:      'tta_track_notice_action',
+					nonce:       ttaNoticeData.nonce,
+					notice_id:   $button.closest('.tta-admin-notice').data('notice-id'),
+					action_name: $button.data('action')
+				});
+				$button.closest('.tta-admin-notice').fadeOut(300, function() { $(this).remove(); });
+				return;
+			}
+
 			e.preventDefault();
 
-			var $button      = $(this);
 			var $notice      = $button.closest('.tta-admin-notice');
 			var noticeId     = $notice.data('notice-id');
 			var actionName   = $button.data('action');

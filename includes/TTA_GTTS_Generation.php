@@ -151,11 +151,11 @@ class TTA_GTTS_Generation {
 			 * @param bool $auto
 			 */
 			if ( ! apply_filters( 'atlasvoice_service_auto_connect', false ) ) {
-				return self::fail( 'not_connected' );
+				return self::failed( 'not_connected' );
 			}
 			$connected = TTA_AtlasVoice_Service::connect( get_option( 'admin_email' ) );
 			if ( is_wp_error( $connected ) ) {
-				return self::fail( 'not_connected' );
+				return self::failed( 'not_connected' );
 			}
 		}
 
@@ -193,7 +193,7 @@ class TTA_GTTS_Generation {
 		if ( ! $result['ok'] && ! $skipped ) {
 			TTA_Generation_Lock::release( $post_id );
 
-			return self::fail( $result['code'] );
+			return self::failed( $result['code'] );
 		}
 
 		if ( $skipped ) {
@@ -207,7 +207,7 @@ class TTA_GTTS_Generation {
 		if ( ! $skipped && ! TTA_Audio_Storage::put_contents( $dir . $temp_title . '.mp3', $result['audio'] ) ) {
 			TTA_Generation_Lock::release( $post_id );
 
-			return self::fail( 'not_writable' );
+			return self::failed( 'not_writable' );
 		}
 
 		if ( ! $is_last ) {
@@ -222,7 +222,7 @@ class TTA_GTTS_Generation {
 			}
 			TTA_Generation_Lock::release( $post_id );
 
-			return self::fail( 'merge_failed' );
+			return self::failed( 'merge_failed' );
 		}
 		array_map( 'wp_delete_file', $parts );
 		TTA_Generation_Lock::release( $post_id );
@@ -282,6 +282,19 @@ class TTA_GTTS_Generation {
 			'status' => true,
 			'data'   => array( 'url' => $url, 'message' => $message, 'file_already_exists' => $exists ),
 		);
+	}
+
+	/**
+	 * The site could not make audio (not a bad request): tell listeners, such
+	 * as the review prompt, which then waits before asking for a review.
+	 *
+	 * @param string $code
+	 * @return array
+	 */
+	private static function failed( $code ) {
+		do_action( 'atlasvoice_audio_failed', (string) $code );
+
+		return self::fail( $code );
 	}
 
 	private static function fail( $message ) {

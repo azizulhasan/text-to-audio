@@ -19,8 +19,10 @@ export const BASELINE_BYTES = {
     // members survive the fallback swap; the bundle was then 229,910. TTS-410
     // (released in 2.4.3: Resume after another tab cuts the speech) adds 1,453
     // bytes, measured 231,363; the limit moves to 231,420 for that code only
-    // (owner decision 2026-12-17: keep it).
-    'admin/js/build/TextToSpeech.min.js': 220400,
+    // (owner decision 2026-12-17: keep it). Free 2.4.4's review request adds
+    // the "played to the end" ping (about 530 bytes), measured 231,892; the
+    // limit moves to 231,892 for that released code only (owner decision 2026-12-21).
+    'admin/js/build/TextToSpeech.min.js': 220850,
     'admin/js/build/text-to-audio-button.min.js': 245741, // player 1
     // Player 3: 218,218 before the SDK work. TTS-378 step 4 puts the core's audio
     // part in this bundle (only player 3's pages load it), measured 230,773 (owner
