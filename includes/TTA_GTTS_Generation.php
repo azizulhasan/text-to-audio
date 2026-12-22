@@ -112,6 +112,12 @@ class TTA_GTTS_Generation {
 			}
 		}
 
+		// The MP3 of a password post has a public address: visitors hear the audio it
+		// has (above), and only people who can edit the post make a new file.
+		if ( '' !== (string) $post->post_password && ! current_user_can( 'edit_post', $post_id ) ) {
+			return self::fail( 'post_not_available' );
+		}
+
 		if ( ! TTA_AtlasVoice_Service::is_connected() ) {
 			/**
 			 * Whether to connect to the service automatically with the admin email
