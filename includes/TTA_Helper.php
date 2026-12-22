@@ -311,6 +311,13 @@ class TTA_Helper
             $reason             = __('the site is still in Staging, so only logged-in admins see the player', 'text-to-audio');
         }
 
+        // The page still asks for the post's password: there is nothing to read
+        // yet, and the player's data would carry the address of the audio.
+        if ($should_load_button && ! self::is_edit_page() && post_password_required($current_post)) {
+            $should_load_button = false;
+            $reason             = __('this post asks for its password first; the player shows once it is entered', 'text-to-audio');
+        }
+
         if ($should_load_button) {
             $reason = '';
         }

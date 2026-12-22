@@ -82,6 +82,7 @@ class Mode {
 		add_action( 'wp_footer',        array( __CLASS__, 'render_inline_script' ), 99 );
 		add_action( 'admin_footer',     array( __CLASS__, 'render_inline_script' ), 99 );
 		add_action( 'template_redirect', array( __CLASS__, 'no_cache_preview' ) );
+		add_action( 'wp_head',          array( __CLASS__, 'keep_preview_address' ), 0 );
 	}
 
 	/**
@@ -141,6 +142,18 @@ class Mode {
 
 		return isset( $args[ self::PREVIEW_ARG ] ) && is_string( $args[ self::PREVIEW_ARG ] )
 			&& self::is_preview_token( $args[ self::PREVIEW_ARG ] );
+	}
+
+	/**
+	 * A site may tell browsers not to send page addresses, and
+	 * is_play_from_preview() needs this one. It still never leaves the site.
+	 *
+	 * @return void
+	 */
+	public static function keep_preview_address() {
+		if ( self::is_preview_request() ) {
+			echo '<meta name="referrer" content="same-origin">' . "\n";
+		}
 	}
 
 	/**
