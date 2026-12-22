@@ -123,11 +123,36 @@ class Mode {
 		self::$preview_request = false;
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only token in a shared link, validated against a stored hash.
-		$token = isset( $_GET[ self::PREVIEW_ARG ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_GET[ self::PREVIEW_ARG ] ) ) ) : '';
-		if ( 32 === strlen( $token ) && ! self::is_production() ) {
-			self::$preview_request = false !== get_transient( self::preview_key( $token ) );
-		}
+		$token = isset( $_GET[ self::PREVIEW_ARG ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PREVIEW_ARG ] ) ) : '';
+
+		self::$preview_request = self::is_preview_token( $token );
 		return self::$preview_request;
+	}
+
+	/**
+	 * The player's own requests carry no token: it is in the address of the
+	 * preview page they come from.
+	 *
+	 * @return bool
+	 */
+	public static function is_play_from_preview() {
+		$args = array();
+		wp_parse_str( (string) wp_parse_url( (string) wp_get_raw_referer(), PHP_URL_QUERY ), $args );
+
+		return isset( $args[ self::PREVIEW_ARG ] ) && is_string( $args[ self::PREVIEW_ARG ] )
+			&& self::is_preview_token( $args[ self::PREVIEW_ARG ] );
+	}
+
+	/**
+	 * Is this the token of an unexpired preview link of a site in staging?
+	 *
+	 * @param string $token Token as it was sent.
+	 * @return bool
+	 */
+	private static function is_preview_token( $token ) {
+		$token = preg_replace( '/[^A-Za-z0-9]/', '', $token );
+
+		return 32 === strlen( $token ) && ! self::is_production() && false !== get_transient( self::preview_key( $token ) );
 	}
 
 	/**

@@ -50,6 +50,10 @@ class Text_Gate {
 			return new \WP_Error( 'invalid_post' );
 		}
 
+		if ( $post && ! $editor && ! self::visitor_sees_player( $post ) ) {
+			return new \WP_Error( 'invalid_post' );
+		}
+
 		$title      = isset( $body['title'] ) ? (string) $body['title'] : '';
 		$temp_title = isset( $body['temp_title'] ) ? (string) $body['temp_title'] : '';
 
@@ -93,6 +97,24 @@ class Text_Gate {
 		}
 
 		return $body;
+	}
+
+	/**
+	 * Could a visitor have a player for this post at all? Only what no page can
+	 * override is asked here. Excluded posts and categories are left out: a
+	 * shortcode in the post shows the player there after all.
+	 *
+	 * @param \WP_Post $post Post the audio is for.
+	 * @return bool
+	 */
+	public static function visitor_sees_player( $post ) {
+		if ( post_password_required( $post ) ) {
+			return false;
+		}
+
+		$mode = '\TTA\AtlasVoice\Mode';
+
+		return ! class_exists( $mode ) || $mode::is_production() || $mode::is_play_from_preview();
 	}
 
 	/**
