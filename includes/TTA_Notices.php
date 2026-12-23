@@ -970,15 +970,16 @@ class TTA_Notices {
 		}
 
 		$how = is_atlasvoice_addon_functional()
-			? __( 'To make the audio of a post, play it once while you are logged in, or use Bulk MP3 for many posts.', 'text-to-audio' )
-			: __( 'To make the audio of a post, play it once while you are logged in.', 'text-to-audio' );
+			? __( 'Saved MP3s still play, and other posts use the visitor\'s browser voice. To create an MP3, log in and play the post once, or use Bulk MP3.', 'text-to-audio' )
+			: __( 'Saved MP3s still play, and other posts use the visitor\'s browser voice. To create an MP3, log in and play the post once.', 'text-to-audio' );
 
 		$this->register_notice( array(
 			'id'          => 'atlasvoice_audio_makers',
-			'title'       => '<h3>' . esc_html__( 'AtlasVoice: visitors no longer create MP3 files', 'text-to-audio' ) . '</h3>',
-			'message'     => '<p>' . esc_html__( 'Only administrators, editors, authors and other roles that can publish posts create them now. You can change the roles in Customize. Audio you already have keeps playing.', 'text-to-audio' ) . '</p>'
-				. '<p>' . esc_html( $how ) . ' ' . esc_html__( 'Until then, visitors hear their browser’s voice. Some devices have no voice for some languages, so posts with their own MP3 work for everyone.', 'text-to-audio' ) . '</p>',
+			'title'       => '<h3>' . esc_html__( 'AtlasVoice security update: visitors no longer create MP3 files', 'text-to-audio' ) . '</h3>',
+			'message'     => '<p>' . esc_html__( 'For security, only people who can publish posts on your site can now create MP3 files, so strangers cannot use your site to make audio or use up your voice allowance.', 'text-to-audio' ) . '</p>'
+				. '<p>' . esc_html( $how ) . '</p>',
 			'type'        => 'info',
+			'priority'    => 'update',
 			'dismissible' => true,
 			'screens'     => self::atlasvoice_screens(),
 			'condition'   => function () {
@@ -987,11 +988,20 @@ class TTA_Notices {
 			'buttons'     => array(
 				array(
 					'text' => __( 'Choose who can create MP3 files', 'text-to-audio' ),
-					'url'  => admin_url( 'admin.php?page=text-to-audio#/customize' ),
+					'url'  => self::audio_makers_url(),
 					'type' => 'primary',
 				),
 			),
 		) );
+	}
+
+	/**
+	 * Where "Who Can Generate MP3 File" is set.
+	 *
+	 * @return string
+	 */
+	public static function audio_makers_url() {
+		return admin_url( 'admin.php?page=text-to-audio#/customize' );
 	}
 
 	/**
