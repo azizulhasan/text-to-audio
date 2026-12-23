@@ -65,7 +65,8 @@ abstract class TTA_Rollback_Source {
 	 * What this build knows about older releases: per version, the lowest
 	 * partner version it works with ('min_partner'), the highest PHP it was
 	 * tested on ('php_max'), the release that fixed a security problem in it
-	 * ('security_fixed_in'), and the partner release shipped with it
+	 * ('security_fixed_in'), the partner version that keeps that problem closed
+	 * ('security_covered_by'), and the partner release shipped with it
 	 * ('partner'). The installed plugin is always the newest, so it knows
 	 * about every version it can go back to.
 	 *
@@ -171,16 +172,37 @@ abstract class TTA_Rollback_Source {
 
 	/**
 	 * @param string $version
-	 * @return array{php_max:string, security_fixed_in:string}
+	 * @return array{php_max:string, security_fixed_in:string, security_covered_by:string}
 	 */
 	public function release_facts( $version ) {
 		$releases = $this->releases();
 		$facts    = isset( $releases[ $version ] ) ? $releases[ $version ] : array();
 
 		return array(
-			'php_max'           => isset( $facts['php_max'] ) ? (string) $facts['php_max'] : '',
-			'security_fixed_in' => isset( $facts['security_fixed_in'] ) ? (string) $facts['security_fixed_in'] : '',
+			'php_max'             => isset( $facts['php_max'] ) ? (string) $facts['php_max'] : '',
+			'security_fixed_in'   => isset( $facts['security_fixed_in'] ) ? (string) $facts['security_fixed_in'] : '',
+			'security_covered_by' => isset( $facts['security_covered_by'] ) ? (string) $facts['security_covered_by'] : '',
 		);
+	}
+
+	/**
+	 * The release that fixed a security problem which is open again when
+	 * $version runs next to $partner_version.
+	 *
+	 * @param string $version         This plugin's version after the rollback.
+	 * @param string $partner_version The other plugin's version after the rollback, '' without it.
+	 * @return string '' when no problem is open.
+	 */
+	public function open_security_problem( $version, $partner_version ) {
+		$facts = $this->release_facts( $version );
+
+		// A beta of the covering release has its protection.
+		$partner = preg_replace( '/-.*$/', '', (string) $partner_version );
+		if ( '' !== $facts['security_covered_by'] && '' !== $partner && version_compare( $partner, $facts['security_covered_by'], '>=' ) ) {
+			return '';
+		}
+
+		return $facts['security_fixed_in'];
 	}
 
 	/**

@@ -10,7 +10,8 @@ import "../atlasvoice/atlasvoice.css";
  * something. Permanent from the release that introduced it.
  *
  * The server (TTA_Rollback::plan) decides, for this site, whether each older
- * version is safe, works with changes, or is blocked; this screen only shows
+ * version is safe, works with changes, has a known security problem (the owner
+ * must confirm it) or is blocked; this screen only shows
  * that and runs the steps. With Pro installed the two plugins roll back as a
  * pair, Pro first (Pro through its own route).
  */
@@ -36,6 +37,7 @@ async function request(action, fields = {}) {
 const STATUS = {
   safe: { className: "tta-status--safe", label: () => __("Safe", "text-to-audio") },
   changes: { className: "tta-status--changes", label: () => __("Works, with changes", "text-to-audio") },
+  unsafe: { className: "tta-status--blocked", label: () => __("Security problem", "text-to-audio") },
   blocked: { className: "tta-status--blocked", label: () => __("Blocked", "text-to-audio") },
 };
 
@@ -66,11 +68,15 @@ export default function Versions() {
   const activeMode = modes[mode] ? mode : modes.both ? "both" : "free";
   const rows = modes[activeMode] || [];
 
-  // Keep a valid, unblocked selection: the recommended row by default.
+  // Keep a valid, unblocked selection: the recommended row by default. A version
+  // with a security problem is never selected for the owner.
   const selectedRow = useMemo(() => {
     const row = rows.find((r) => r.version === selected && r.status !== "blocked");
     return row || rows.find((r) => r.recommended) || null;
   }, [rows, selected]);
+
+  const risky = (selectedRow?.security || []).length > 0;
+  const needsConfirm = risky || (selectedRow?.changes || []).length > 0;
 
   useEffect(() => setConfirmed(false), [activeMode, selectedRow?.version]);
 
@@ -269,6 +275,7 @@ export default function Versions() {
 
               {rows.map((row) => {
                 const blocked = row.status === "blocked";
+                const problems = [...(blocked ? row.blocks : []), ...(row.security || [])];
                 const isSelected = selectedRow && selectedRow.version === row.version;
                 const status = STATUS[row.status] || STATUS.safe;
                 return (
@@ -286,7 +293,7 @@ export default function Versions() {
                         <span className={`tta-status ${status.className}`}>{status.label()}</span>
                         {row.recommended && <span className="badge bg-success">{__("Recommended", "text-to-audio")}</span>}
                       </span>
-                      {blocked && row.blocks.map((block, i) => (
+                      {problems.map((block, i) => (
                         <span key={i} className="d-block tta-versions-why">
                           {block.text}{" "}
                           {block.fix && (
@@ -306,6 +313,13 @@ export default function Versions() {
                   <h4 className="h6">
                     {sprintf(/* translators: %s: versions, e.g. "AtlasVoice 2.3.16". */ __("Before you roll back to %s", "text-to-audio"), selectedRow.label)}
                   </h4>
+                  {risky && (
+                    <Alert variant="danger" className="mt-2 mb-2">
+                      <p className="mb-1"><strong>{__("This version has a known security problem", "text-to-audio")}</strong></p>
+                      {selectedRow.security.map((item) => <p key={item.text} className="mb-1">{item.text}</p>)}
+                      <p className="mb-0">{__("Use it only for a short time, and update again as soon as you can.", "text-to-audio")}</p>
+                    </Alert>
+                  )}
                   {selectedRow.changes.length > 0 && (
                     <div className="tta-usage-alert tta-usage-alert--heads mt-2">
                       <p><strong>{__("What will change on your site", "text-to-audio")}</strong></p>
@@ -317,13 +331,15 @@ export default function Versions() {
                   <ul className="text-secondary mt-2 ps-3">
                     {selectedRow.notes.map((text) => <li key={text}>{text}</li>)}
                   </ul>
-                  {selectedRow.changes.length > 0 && (
+                  {needsConfirm && (
                     <Form.Check
                       id="tta_rollback_confirm"
                       className="mb-2"
                       checked={confirmed}
                       onChange={(e) => setConfirmed(e.target.checked)}
-                      label={__("I understand what will change", "text-to-audio")}
+                      label={risky
+                        ? __("I understand the security risk and want to go back anyway", "text-to-audio")
+                        : __("I understand what will change", "text-to-audio")}
                     />
                   )}
                   <Form.Check
@@ -333,7 +349,7 @@ export default function Versions() {
                     onChange={(e) => setPauseAuto(e.target.checked)}
                     label={__("Also turn off WordPress auto-updates for AtlasVoice (Plugins screen), so WordPress does not reinstall the newer version tonight", "text-to-audio")}
                   />
-                  <Button className="tta-launch-btn" disabled={(plan.vcs || []).length > 0 || (selectedRow.changes.length > 0 && !confirmed)} onClick={start}>
+                  <Button className="tta-launch-btn" disabled={(plan.vcs || []).length > 0 || (needsConfirm && !confirmed)} onClick={start}>
                     {sprintf(/* translators: %s: versions, e.g. "AtlasVoice 2.3.16". */ __("Roll back to %s", "text-to-audio"), selectedRow.label)}
                   </Button>
                 </div>

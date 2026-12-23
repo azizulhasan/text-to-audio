@@ -209,9 +209,9 @@ class TTA_Rollback {
 			) );
 		}
 
-		// The newest version that is not blocked is the one to suggest.
+		// Suggest the newest version that is neither blocked nor open to a known security problem.
 		foreach ( $rows as $i => $row ) {
-			if ( 'blocked' !== $row['status'] ) {
+			if ( ! in_array( $row['status'], array( 'blocked', 'unsafe' ), true ) ) {
 				$rows[ $i ]['recommended'] = true;
 				break;
 			}
@@ -263,14 +263,15 @@ class TTA_Rollback {
 	 * @param array  $target   {free, pro}
 	 * @param array  $sources
 	 * @param array  $versions Available versions per source.
-	 * @return array{status:string, blocks:array, changes:string[], notes:string[]}
+	 * @return array{status:string, blocks:array, security:array, changes:string[], notes:string[]}
 	 */
 	private static function evaluate( $mode, array $target, array $sources, array $versions ) {
-		$free    = $sources['free'];
-		$pro     = isset( $sources['pro'] ) ? $sources['pro'] : null;
-		$blocks  = array();
-		$changes = array();
-		$notes   = array();
+		$free     = $sources['free'];
+		$pro      = isset( $sources['pro'] ) ? $sources['pro'] : null;
+		$blocks   = array();
+		$security = array();
+		$changes  = array();
+		$notes    = array();
 
 		$free_changes = $target['free'] !== $free->installed_version();
 		$pro_changes  = $pro && $target['pro'] && $target['pro'] !== $pro->installed_version();
@@ -376,11 +377,14 @@ class TTA_Rollback {
 			$facts   = $sources[ $id ]->release_facts( $version );
 			$name    = $sources[ $id ]->label();
 
-			if ( '' !== $facts['security_fixed_in'] ) {
-				$blocks[] = array(
+			// Warned about and confirmed, not blocked: a site that breaks after an
+			// update needs a way back.
+			$fixed_in = $sources[ $id ]->open_security_problem( $version, $target[ 'free' === $id ? 'pro' : 'free' ] );
+			if ( '' !== $fixed_in ) {
+				$security[] = array(
 					/* translators: 1: plugin name, 2: version, 3: version that fixed it. */
-					'text' => sprintf( __( '%1$s %2$s has a security problem that was fixed in %3$s.', 'text-to-audio' ), $name, $version, $facts['security_fixed_in'] ),
-					'fix'  => $pair_broken ? null : $newer_fix(),
+					'text' => sprintf( __( '%1$s %2$s has a security problem that was fixed in %3$s.', 'text-to-audio' ), $name, $version, $fixed_in ),
+					'fix'  => $pair_broken || $security ? null : $newer_fix(),
 				);
 			}
 			if ( '' !== $facts['php_max'] && version_compare( self::php_version(), $facts['php_max'], '>' ) ) {
@@ -409,15 +413,16 @@ class TTA_Rollback {
 		$notes[] = __( 'If you use a caching plugin, clear its cache afterwards so visitors get the matching player files.', 'text-to-audio' );
 
 		return array(
-			'status'  => $blocks ? 'blocked' : ( $changes ? 'changes' : 'safe' ),
-			'blocks'  => $blocks,
-			'changes' => array_values( array_unique( $changes ) ),
-			'notes'   => $notes,
+			'status'   => $blocks ? 'blocked' : ( $security ? 'unsafe' : ( $changes ? 'changes' : 'safe' ) ),
+			'blocks'   => $blocks,
+			'security' => $security,
+			'changes'  => array_values( array_unique( $changes ) ),
+			'notes'    => $notes,
 		);
 	}
 
 	/**
-	 * Does a target pass every check that cannot be confirmed away?
+	 * Does a target pass every check, with no known security problem open?
 	 */
 	private static function is_clean( array $target, array $sources, array $versions ) {
 		$free = $sources['free'];
@@ -431,7 +436,7 @@ class TTA_Rollback {
 				return false;
 			}
 			$facts = $source->release_facts( $target[ $id ] );
-			if ( '' !== $facts['security_fixed_in'] || ( '' !== $facts['php_max'] && version_compare( self::php_version(), $facts['php_max'], '>' ) ) ) {
+			if ( '' !== $source->open_security_problem( $target[ $id ], $target[ 'free' === $id ? 'pro' : 'free' ] ) || ( '' !== $facts['php_max'] && version_compare( self::php_version(), $facts['php_max'], '>' ) ) ) {
 				return false;
 			}
 		}
@@ -564,6 +569,9 @@ class TTA_Rollback {
 		$check  = self::evaluate( $mode, self::target( $mode, $version, $sources ), $sources, $versions );
 		if ( 'blocked' === $check['status'] ) {
 			return new \WP_Error( 'rollback_blocked', $check['blocks'][0]['text'], array( 'status' => 409 ) );
+		}
+		if ( $check['security'] && ! $confirmed ) {
+			return new \WP_Error( 'rollback_unconfirmed', __( 'Confirm the security warning before rolling back.', 'text-to-audio' ), array( 'status' => 409 ) );
 		}
 		if ( $check['changes'] && ! $confirmed ) {
 			return new \WP_Error( 'rollback_unconfirmed', __( 'Confirm what will change before rolling back.', 'text-to-audio' ), array( 'status' => 409 ) );
