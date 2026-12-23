@@ -67,7 +67,8 @@ beforeEach(async () => {
     };
     globalThis.customElements = { get: () => undefined, whenDefined: () => Promise.resolve() };
     globalThis.window = {
-        speechSynthesis: {},
+        speechSynthesis: { getVoices: () => [] },
+        SpeechSynthesisUtterance: function () {},
         ttsObj: { fallback_button_script: 'https://example.test/button.js' },
         TextToSpeech: FakeSpeaker,
         TTS: {},
@@ -94,12 +95,16 @@ test('Pro reaches it when window.TextToSpeech is an instance, not the class (TTS
     assert.deepEqual(spoken, ['Bonjour.']);
 });
 
-test('a browser without speech says so to the caller instead of throwing', async () => {
+test('a browser without speech, and no audio: the whole player goes, whatever stopped the audio', async () => {
     delete window.speechSynthesis;
-    const wrapper = element('div');
-    const ok = await fallback.mount(wrapper, { buttonId: '3', content: 'Hi.' });
-    assert.equal(ok, false);
-    assert.equal(wrapper.children.length, 0, 'the player is left in place for the message');
+    const host = element('tts-play-button');
+    const wrapper = Object.assign(element('div'), { closest: () => host });
+    let torn = 0;
+    const done = await fallback.mount(wrapper, { buttonId: '3', content: 'Hi.', clear: () => { torn += 1; } });
+    assert.equal(host.style.set.display, 'none');
+    assert.equal(torn, 1, 'the old player is stopped');
+    assert.equal(wrapper.children.length, 0, 'no button that does nothing');
+    assert.equal(done, true, 'the caller has nothing left to say');
 });
 
 test('no fallback script on the page: still the browser voice', async () => {

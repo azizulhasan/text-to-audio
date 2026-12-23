@@ -132,24 +132,30 @@ export default class BrowserVoiceFallback {
      * @param {Object}      [opts.TTS]    Page data printed by the plugin.
      * @param {Function}    [opts.clear]  Tears the old player down (e.g. Plyr's destroy).
      * @param {boolean}     [opts.start]  Read right away; false waits for a press.
-     * @return {Promise<boolean>} False when the browser cannot speak; the caller shows a message.
+     * Without a speech engine there is nothing to play and nothing to read with,
+     * so the whole player goes, whatever stopped the audio.
+     *
+     * @return {Promise<boolean>} False when the post cannot be read here; the caller shows a message.
      */
     static mount(wrapper, { buttonId, content, TTS = window.TTS, clear = null, start = true }) {
+        if (!BrowserVoiceFallback.canSpeak()) {
+            try { clear?.(); } catch (e) { /* already gone */ }
+            BrowserVoiceFallback.hide(wrapper);
+            return Promise.resolve(true);
+        }
         // Never speak on a page nobody has touched: Pro's players may fail while
         // the page is still loading.
         const begin = start && navigator.userActivation?.hasBeenActive !== false;
         const language = TTS?.extra?.[buttonId]?.language || '';
-        if (BrowserVoiceFallback.canSpeak()) {
-            window.speechSynthesis.getVoices(); // Asks the browser to load them.
-            // Checked at every press: the voices are known by then.
-            wrapper.addEventListener('click', (event) => {
-                if (BrowserVoiceFallback.lacksVoice(language)) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    BrowserVoiceFallback.showNoVoice(wrapper);
-                }
-            }, true);
-        }
+        window.speechSynthesis.getVoices(); // Asks the browser to load them.
+        // Checked at every press: the voices are known by then.
+        wrapper.addEventListener('click', (event) => {
+            if (BrowserVoiceFallback.lacksVoice(language)) {
+                event.preventDefault();
+                event.stopPropagation();
+                BrowserVoiceFallback.showNoVoice(wrapper);
+            }
+        }, true);
         const teardown = () => {
             try { clear?.(); } catch (e) { /* already gone */ }
             wrapper.innerHTML = '';

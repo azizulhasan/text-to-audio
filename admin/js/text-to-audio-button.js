@@ -843,6 +843,13 @@ class TTSPlayButton extends HTMLElement {
      * Initialize NEW player with settings modal functionality
      */
     initNewPlayer(shadow, buttonId, contents, settings) {
+        // No speech engine (some in-app browsers): this player can never play, so
+        // it is not shown and not counted.
+        if (!TextToSpeech.hasSpeechEngine()) {
+            this.style.setProperty('display', 'none', 'important');
+            return;
+        }
+
         console.log(contents[buttonId])
 
         // Initialize modal manager
@@ -872,12 +879,6 @@ class TTSPlayButton extends HTMLElement {
         const handlePlayClick = (e) => {
             // Prevent click if clicking on settings icon
             if (e.target.closest('.tts-settings-icon')) {
-                return;
-            }
-
-            // TTS-350: say why nothing plays instead of switching to "Pause" silently.
-            if (!TextToSpeech.hasSpeechEngine()) {
-                this.showNoSpeechEngine(wrapper);
                 return;
             }
 
@@ -1051,22 +1052,6 @@ class TTSPlayButton extends HTMLElement {
             </button>
             <div class="tts-sr-only tts-live-region" role="status" aria-live="polite" aria-atomic="true"></div>
         `;
-    }
-
-    /**
-     * TTS-350: shown on click when the browser has no speech engine (in-app
-     * browsers, app web views). The label and live region carry the message.
-     */
-    showNoSpeechEngine(wrapper) {
-        const message = __('Listening is not available in this browser. Open the page in Chrome or Safari.', 'text-to-audio');
-        const label = wrapper.querySelector('.tts-button-left span');
-        if (label) {
-            label.textContent = message;
-        }
-        const liveRegion = wrapper.querySelector('.tts-live-region');
-        if (liveRegion) {
-            liveRegion.textContent = message;
-        }
     }
 
     /**
