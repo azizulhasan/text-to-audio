@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Text To Speech TTS Accessibility 2.4.4\n"
+"Project-Id-Version: Text To Speech TTS Accessibility 2.4.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/atlasvoice-routine-release-6d5124\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

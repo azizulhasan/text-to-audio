@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.4
+Stable tag: 2.4.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -391,6 +391,16 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.5 ( 23 Dec 2026 ) =
+Security : Visitors no longer create MP3 files, so strangers cannot use your site to make audio or use up your voice allowance. Saved MP3s still play, and other posts use the visitor's browser voice.
+Security : Saved audio data is handled more safely. Please update soon.
+Added : "Who Can Generate MP3 File" in Customization. Choose which roles can create MP3 files. By default these are the roles that can publish posts.
+Improved : The Versions screen warns you before you go back to a version with a known security problem.
+Fixed : A post with a password shows no player until the password is entered.
+Fixed : In a browser that cannot read text aloud, a post without an MP3 no longer shows a Listen button that does nothing.
+Fixed : The delete button removes only audio files, and also finds MP3 files in your media library.
+
+
 = 2.4.4 ( 21 Dec 2026 ) =
 Improved : The setup wizard's analytics step now starts with analytics turned off, so you choose whether to collect listening data.
 Added : The last step of the setup wizard offers our free AtlasMCP plugin from WordPress.org, ticked by default. Leave it ticked and it is installed and turned on when you finish; untick it to skip. If AtlasMCP is already active, the box is not shown.
@@ -638,6 +648,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.5 =
+Security update: visitors no longer create MP3 files, so strangers cannot use up your voice allowance. Choose which roles can in Customization. Saved MP3s still play. If you use AtlasVoice Pro, update it to 3.5.4 as well.
 
 = 2.4.4 =
 The setup wizard starts with analytics off and offers our free AtlasMCP plugin, which you can untick. The review request now shows only when AtlasVoice clearly works on your site.
