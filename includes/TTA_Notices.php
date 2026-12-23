@@ -337,6 +337,7 @@ class TTA_Notices {
 		$this->register_pause_notice();
 
 		// ── 4d. Just updated: the way back (TTS-320) ──
+		$this->register_audio_makers_notice();
 		$this->register_updated_notice();
 
 		// ── 5. Pro Features (free only, random features) ── (TTS-247: temporarily disabled in free)
@@ -944,6 +945,52 @@ class TTA_Notices {
 				return current_user_can( 'manage_options' );
 			},
 			'buttons'     => array( $listening ),
+		) );
+	}
+
+	/**
+	 * Whether this site was updated from a version where a visitor's first play
+	 * made a post's MP3. A new site never worked that way, so it is told nothing.
+	 *
+	 * @param array{current:string, previous:string} $history TTA_Rollback::version_history().
+	 * @param int                                    $player  Player id.
+	 * @return bool
+	 */
+	public static function visitors_made_audio_before( $history, $player ) {
+		return $player > 2 && '' !== $history['previous'] && version_compare( $history['previous'], '2.4.5', '<' );
+	}
+
+	/**
+	 * Visitors no longer make MP3s: tell the site's admin who does now, and how.
+	 * One notice for Free and Pro, because Free runs on every Pro site.
+	 */
+	private function register_audio_makers_notice() {
+		if ( ! self::visitors_made_audio_before( TTA_Rollback::version_history(), (int) get_player_id() ) ) {
+			return;
+		}
+
+		$how = is_atlasvoice_addon_functional()
+			? __( 'To make the audio of a post, play it once while you are logged in, or use Bulk MP3 for many posts.', 'text-to-audio' )
+			: __( 'To make the audio of a post, play it once while you are logged in.', 'text-to-audio' );
+
+		$this->register_notice( array(
+			'id'          => 'atlasvoice_audio_makers',
+			'title'       => '<h3>' . esc_html__( 'AtlasVoice: visitors no longer create MP3 files', 'text-to-audio' ) . '</h3>',
+			'message'     => '<p>' . esc_html__( 'Only administrators, editors, authors and other roles that can publish posts create them now. You can change the roles in Customize. Audio you already have keeps playing.', 'text-to-audio' ) . '</p>'
+				. '<p>' . esc_html( $how ) . ' ' . esc_html__( 'Until then, visitors hear their browser’s voice. Some devices have no voice for some languages, so posts with their own MP3 work for everyone.', 'text-to-audio' ) . '</p>',
+			'type'        => 'info',
+			'dismissible' => true,
+			'screens'     => self::atlasvoice_screens(),
+			'condition'   => function () {
+				return current_user_can( 'manage_options' );
+			},
+			'buttons'     => array(
+				array(
+					'text' => __( 'Choose who can create MP3 files', 'text-to-audio' ),
+					'url'  => admin_url( 'admin.php?page=text-to-audio#/customize' ),
+					'type' => 'primary',
+				),
+			),
 		) );
 	}
 
