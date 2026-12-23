@@ -860,6 +860,8 @@ class TTA_Api_Routes {
 				}
 			}
 
+			$fields = \TTA\Audio\Audio_Makers::clean_settings( $fields );
+
 			update_option( 'tta_customize_settings', $fields );
 
 			$response['data'] = get_option( 'tta_customize_settings' );
@@ -1160,6 +1162,10 @@ class TTA_Api_Routes {
 		$response['status'] = true;
 
 		$response['data'] = $user_roles;
+
+		// "Who Can Generate MP3 File" offers only roles that write posts.
+		$response['generate_roles']         = \TTA\Audio\Audio_Makers::writing_roles();
+		$response['generate_roles_default'] = \TTA\Audio\Audio_Makers::default_roles();
 
 		return rest_ensure_response( $response );
 	}
@@ -1479,7 +1485,8 @@ class TTA_Api_Routes {
 
             // TTS-400: only forget the file once it is really gone. Dropping the
             // record while the MP3 stayed made later remakes fail without a word.
-            if ( $path && ! $this->atlasvoice_delete_local_audio( $path ) ) {
+            // A record that points at anything but our MP3 is dropped; the file stays.
+            if ( $path && \TTA\TTA_Helper::atlasvoice_may_delete_audio_file( $path, $url ) && ! $this->atlasvoice_delete_local_audio( $path ) ) {
                 $failed[] = $key;
                 continue;
             }
@@ -1539,7 +1546,7 @@ class TTA_Api_Routes {
         $fs = \TTA\TTA_Audio_Storage::filesystem();
 
         // TTS-256: the word-timing sidecar belongs to the same audio.
-        $sidecar = preg_replace( '/\.mp3$/', '.json', $path );
+        $sidecar = preg_replace( '/\.mp3$/i', '.json', $path );
         foreach ( array_unique( array_filter( array( $path, $sidecar ) ) ) as $file ) {
             if ( file_exists( $file ) ) {
                 if ( $fs ) {

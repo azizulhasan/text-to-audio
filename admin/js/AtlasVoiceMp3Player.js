@@ -104,6 +104,15 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
         return key ? urls[key] : '';
     }
 
+    /**
+     * This visitor may not make audio and the post has none: nothing is asked
+     * from the server. The browser reads, or without a speech engine there is no
+     * player. Undefined (a page from an older version) means: ask as before.
+     */
+    readsWithBrowserOnly() {
+        return this.extra.can_generate === false && !this.url;
+    }
+
     mount() {
         this.host.innerHTML = '';
 
@@ -126,6 +135,17 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
 
         this.wrapper.append(this.audio, this.status);
         this.host.append(this.wrapper);
+
+        if (this.readsWithBrowserOnly()) {
+            if (!BrowserVoiceFallback.canSpeak() || !String(this.content || '').trim()) {
+                BrowserVoiceFallback.hide(this.wrapper);
+                return;
+            }
+            // Ready at once, so the press itself starts the voice (iPhones insist).
+            BrowserVoiceFallback.mount(this.wrapper, { buttonId: this.buttonId, content: this.content, TTS: this.TTS, start: false })
+                .then((ready) => { if (!ready) { BrowserVoiceFallback.hide(this.wrapper); } });
+            return;
+        }
 
         this.plyr = new Plyr(this.audio, {
             controls: ['play', 'progress', 'current-time', 'mute', 'volume', 'settings'],
@@ -387,7 +407,9 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
             TTS: this.TTS,
             clear: () => this.plyr.destroy(),
         }).then((spoken) => {
-            if (!spoken) {
+            if (!spoken && code === 'audio_not_allowed') {
+                BrowserVoiceFallback.hide(this.wrapper);
+            } else if (!spoken) {
                 unavailable();
             }
         });
