@@ -83,6 +83,8 @@ $post  = $published[0];
 $draft = wp_insert_post( array( 'post_title' => 'Player 3 checks draft', 'post_status' => 'draft', 'post_type' => 'post' ) );
 
 wp_set_current_user( 0 ); // a visitor, as on the front end
+// Whoever may make audio (Customize: "Who Can Generate MP3 File"); visitors may not.
+$maker = (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 );
 
 // The finished file is recorded on the post. Each scenario starts with no
 // stored audio; the post's real records are put back once, at the end.
@@ -144,6 +146,11 @@ try {
 	check( 'oversized batch refused', 'content_too_long', $call( $batch( 1, false, array( 'content' => str_repeat( 'a', Text_Gate::MAX_BATCH_CHARS + 1 ) ) ) ) );
 	check( 'no service call for refused requests', 0, $service_calls );
 
+	check( 'a visitor cannot make audio', 'audio_not_allowed', $call( $batch( 1, true ) ) );
+	check( '… and the service is not called', 0, $service_calls );
+	check( '… and nothing is written', array(), glob( $dir . $title . '*' ) );
+	wp_set_current_user( $maker );
+
 	// Run not open: batch 2 without batch 1 is not made.
 	$clean();
 	check( 'batch 2 without batch 1 is not made', 'incomplete_audio', $call( $batch( 2, true ) ) );
@@ -170,6 +177,9 @@ try {
 
 	// Already made: answered from disk, no new synthesis.
 	check( 'existing final file is returned', '', $call( $batch( 1, false ) ) );
+	wp_set_current_user( 0 );
+	check( '… to a visitor too', '', $call( $batch( 1, false ) ) );
+	wp_set_current_user( $maker );
 	check( '… without a service call', 2, $service_calls );
 
 	// Missing middle batch: the join refuses and keeps batch 1 for the next run.
