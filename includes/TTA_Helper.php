@@ -1536,6 +1536,14 @@ class TTA_Helper
             return false;
         }
 
+        // Looked up from the file itself: a stored address can differ from the
+        // library's (with or without "www", http or https) and still be this file.
+        $uploads = wp_upload_dir();
+        $folder  = trailingslashit(wp_normalize_path($uploads['basedir']));
+        $file    = wp_normalize_path((string) $path);
+        if (0 === strpos($file, $folder)) {
+            $url = trailingslashit($uploads['baseurl']) . substr($file, strlen($folder));
+        }
         $attachment = '' === (string) $url ? 0 : attachment_url_to_postid(strtok($url, '?'));
 
         return !$attachment || current_user_can('delete_post', $attachment);
