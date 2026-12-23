@@ -1168,7 +1168,8 @@ function tta_get_player_button_inline_css()
     $hover_color     = isset($customize['hoverTextColor']) ? $customize['hoverTextColor'] : '#ffffff';
     $icon_display    = (isset($settings['tta__settings_display_btn_icon']) && $settings['tta__settings_display_btn_icon']) ? 'inline-block' : 'none';
 
-    $css  = '.tts__listent_content{';
+    // TTS-407: player 1's <button> only; Pro's MP3 player uses the class on a <div>.
+    $css  = ':where(button).tts__listent_content{';
     $css .= 'background-color:' . esc_attr($backgroundColor) . ';';
     $css .= 'color:' . esc_attr($color) . ';';
     $css .= 'width:' . esc_attr($width) . '%;';

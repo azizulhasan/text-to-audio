@@ -1,5 +1,6 @@
 import TextToSpeech from "./TextToSpeech.js";
 import {splitSentences} from "./tts/utilities.js";
+import { addFallbackStyle } from './tts/FallbackStyle';
 import AtlasVoiceAnalytics from "./AtlasVoiceAnalytics";
 import {hydrateAtlasVoicePayloads} from "./tts/payload-hydrator.js";
 
@@ -1431,6 +1432,8 @@ class AtlasVoiceFallbackButton extends TTSPlayButton {
 // Loaded by the MP3 player's fallback, register only the stand-in: defining
 // <tts-play-button> here would turn every MP3 player on the page into one.
 if (document.currentScript?.dataset?.atlasvoiceRole === 'fallback') {
+    // TTS-407: the look of player 1, which an MP3 player's page does not load.
+    addFallbackStyle();
     if (!customElements.get('atlasvoice-fallback-button')) {
         customElements.define('atlasvoice-fallback-button', AtlasVoiceFallbackButton);
     }
