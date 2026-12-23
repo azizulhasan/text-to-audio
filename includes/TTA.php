@@ -167,6 +167,7 @@ class TTA {
         add_action('added_post_meta', array(TTA_Helper::class, 'atlasvoice_track_audio_hash'), 10, 4);
         add_action('updated_post_meta', array(TTA_Helper::class, 'atlasvoice_track_audio_hash'), 10, 4);
         add_action('deleted_post_meta', array(TTA_Helper::class, 'atlasvoice_forget_audio_hashes'), 10, 3);
+        add_filter('is_protected_meta', array(TTA_Helper::class, 'atlasvoice_protect_audio_meta'), 10, 2);
 
         // TTS-250: the AudioObject JSON-LD schema generator was removed from the
         // free plugin. It only ever produced output when an MP3 file existed

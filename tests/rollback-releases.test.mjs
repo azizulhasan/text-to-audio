@@ -3,8 +3,8 @@
  *
  * The Versions screen pairs each older AtlasVoice with the Pro released with
  * it (TTA_Rollback_Source_WordPress_Org::RELEASES). The table stopped at 2.3.16
- * for thirteen releases. Every released 2.3.x tag (from 2.3.9, where the table
- * starts) must have a line, so the release commit fails here until it is added.
+ * for thirteen releases. Every released 2.3.x and 2.4.x tag (from 2.3.9, where
+ * the table starts) must have a line, so the release commit fails here until it is added.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,14 +29,14 @@ const newer = ( a, b ) => {
 
 let tags = null;
 try {
-    tags = execFileSync( 'git', [ 'tag', '--list', '2.3.*' ], { cwd: root, encoding: 'utf8' } )
+    tags = execFileSync( 'git', [ 'tag', '--list', '2.3.*', '2.4.*' ], { cwd: root, encoding: 'utf8' } )
         .split( /\r?\n/ )
-        .filter( ( t ) => /^2\.3\.\d+$/.test( t ) );
+        .filter( ( t ) => /^2\.[34]\.\d+$/.test( t ) );
 } catch ( e ) {
     tags = null; // Not a git checkout (e.g. an unpacked ZIP): nothing to compare.
 }
 
-test( 'every released 2.3.x version has a line in the rollback release table', { skip: ! tags || ! tags.length }, () => {
+test( 'every released 2.3.x and 2.4.x version has a line in the rollback release table', { skip: ! tags || ! tags.length }, () => {
     const missing = tags.filter( ( t ) => ! newer( '2.3.9', t ) && ! listed.has( t ) );
     assert.deepEqual( missing, [], `Add these to TTA_Rollback_Source_WordPress_Org::RELEASES with the Pro released with them: ${ missing.join( ', ' ) }` );
 } );

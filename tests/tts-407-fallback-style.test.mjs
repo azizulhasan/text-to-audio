@@ -61,7 +61,7 @@ test('TTS-407: no style URL (Free\'s player 3 enqueues it already): nothing is a
     assert.equal(styles().length, 0);
 });
 
-test('TTS-407: player 1\'s bundle adds the style when it is loaded as the fallback', { skip: 'TTS-407 taken out of 2.4.3: it boxed Pro players (see tts-407-pulled-from-2-4); returns scoped with TTS-347' }, () => {
+test('TTS-407: player 1\'s bundle adds the style when it is loaded as the fallback', () => {
     const src = readFileSync(root + 'admin/js/text-to-audio-button.js', 'utf8');
     const branch = src.slice(src.indexOf("atlasvoiceRole === 'fallback'"));
     assert.match(branch.slice(0, 400), /addFallbackStyle\(\)/);
@@ -69,7 +69,7 @@ test('TTS-407: player 1\'s bundle adds the style when it is loaded as the fallba
     assert.ok(built.includes('atlasvoice-fallback-style'), 'the built bundle carries it');
 });
 
-test('TTS-407: Pro\'s MP3 pages get the style URL and colours; Free\'s player 3 does not', { skip: 'TTS-407 taken out of 2.4.3: it boxed Pro players (see tts-407-pulled-from-2-4); returns scoped with TTS-347' }, () => {
+test('TTS-407: Pro\'s MP3 pages get the style URL and colours; Free\'s player 3 does not', () => {
     const php = readFileSync(root + 'admin/TTA_Admin.php', 'utf8');
     const start = php.indexOf("'fallback_button_script'");
     const block = php.slice(start, php.indexOf("wp_enqueue_script('TextToSpeech'", start));

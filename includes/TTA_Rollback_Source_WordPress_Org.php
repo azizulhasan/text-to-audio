@@ -17,17 +17,37 @@ class TTA_Rollback_Source_WordPress_Org extends TTA_Rollback_Source {
 
 	const CACHE = 'tta_rollback_versions_free';
 
-	/** Every AtlasVoice 2.3.x release needs at least this Pro (TTA_REQUIRED_PRO_VERSION). */
+	/** Every AtlasVoice 2.3.x and 2.4.x release needs at least this Pro (TTA_REQUIRED_PRO_VERSION). */
 	const MIN_PRO = '3.3.1';
 
 	/**
 	 * Older releases this build knows about. Add a line per release: the Pro
 	 * version shipped with it, and anything that makes going back to it unsafe
 	 * (php_max, security_fixed_in). tests/rollback-releases.test.mjs fails
-	 * when a released 2.3.x tag has no line; a missing line still pairs like
+	 * when a released 2.3.x or 2.4.x tag has no line; a missing line still pairs like
 	 * the release before it (TTA_Rollback_Source::pairing_entry()).
 	 */
 	const RELEASES = array(
+		'2.4.4'  => array(
+			'partner'           => '3.5.3',
+			'security_fixed_in' => '2.4.5',
+		),
+		'2.4.3'  => array(
+			'partner'           => '3.5.3',
+			'security_fixed_in' => '2.4.5',
+		),
+		'2.4.2'  => array(
+			'partner'           => '3.5.2',
+			'security_fixed_in' => '2.4.5',
+		),
+		'2.4.1'  => array(
+			'partner'           => '3.5.1',
+			'security_fixed_in' => '2.4.5',
+		),
+		'2.4.0'  => array(
+			'partner'           => '3.5.0',
+			'security_fixed_in' => '2.4.5',
+		),
 		'2.3.29' => array( 'partner' => '3.4.18' ),
 		'2.3.28' => array( 'partner' => '3.4.18' ),
 		'2.3.27' => array( 'partner' => '3.4.18' ),

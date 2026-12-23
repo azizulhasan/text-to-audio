@@ -616,6 +616,8 @@ function get_enqueued_js_object($params, $plugin_all_settings)
             // TTS-359: TTS.settings is filled by the first player only, so a page
             // with players for several posts needs each player's own post ID here.
             'post_id'             => (int) $post->ID,
+            // false: this visitor may not make audio, so the player does not ask.
+            'can_generate'        => \TTA\Audio\Text_Gate::may_make_audio( $post ),
             'title'               => (string) $title,
             'file_name'           => (string) $file_name,
             'date'                => (string) $date,
@@ -1166,7 +1168,8 @@ function tta_get_player_button_inline_css()
     $hover_color     = isset($customize['hoverTextColor']) ? $customize['hoverTextColor'] : '#ffffff';
     $icon_display    = (isset($settings['tta__settings_display_btn_icon']) && $settings['tta__settings_display_btn_icon']) ? 'inline-block' : 'none';
 
-    $css  = '.tts__listent_content{';
+    // TTS-407: player 1's <button> only; Pro's MP3 player uses the class on a <div>.
+    $css  = ':where(button).tts__listent_content{';
     $css .= 'background-color:' . esc_attr($backgroundColor) . ';';
     $css .= 'color:' . esc_attr($color) . ';';
     $css .= 'width:' . esc_attr($width) . '%;';

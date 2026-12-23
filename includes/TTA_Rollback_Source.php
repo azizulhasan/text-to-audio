@@ -15,6 +15,16 @@ defined( 'ABSPATH' ) || exit;
 abstract class TTA_Rollback_Source {
 
 	/**
+	 * Every Pro before PRO_SECURITY_FIXED_IN has a security problem. From
+	 * PRO_COVERED_SINCE on, the AtlasVoice in PRO_COVERED_BY (or a newer one)
+	 * keeps it closed. Kept here because an older installed Pro, on a site that
+	 * updated only AtlasVoice, does not know about it.
+	 */
+	const PRO_SECURITY_FIXED_IN = '3.5.4';
+	const PRO_COVERED_SINCE     = '3.5.0';
+	const PRO_COVERED_BY        = '2.4.5';
+
+	/**
 	 * @return string 'free' or 'pro'.
 	 */
 	abstract public function id();
@@ -181,6 +191,27 @@ abstract class TTA_Rollback_Source {
 			'php_max'           => isset( $facts['php_max'] ) ? (string) $facts['php_max'] : '',
 			'security_fixed_in' => isset( $facts['security_fixed_in'] ) ? (string) $facts['security_fixed_in'] : '',
 		);
+	}
+
+	/**
+	 * The release that fixed a security problem which is open again when
+	 * $version runs next to $partner_version.
+	 *
+	 * @param string $version         This plugin's version after the rollback.
+	 * @param string $partner_version The other plugin's version after the rollback, '' without it.
+	 * @return string '' when no problem is open.
+	 */
+	public function open_security_problem( $version, $partner_version ) {
+		$facts = $this->release_facts( $version );
+		if ( '' !== $facts['security_fixed_in'] || 'pro' !== $this->id() || version_compare( $version, self::PRO_SECURITY_FIXED_IN, '>=' ) ) {
+			return $facts['security_fixed_in'];
+		}
+
+		// A beta of the covering release has its protection.
+		$partner = preg_replace( '/-.*$/', '', (string) $partner_version );
+		$covered = version_compare( $version, self::PRO_COVERED_SINCE, '>=' ) && version_compare( $partner, self::PRO_COVERED_BY, '>=' );
+
+		return $covered ? '' : self::PRO_SECURITY_FIXED_IN;
 	}
 
 	/**

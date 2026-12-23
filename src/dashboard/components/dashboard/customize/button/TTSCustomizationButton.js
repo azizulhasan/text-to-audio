@@ -20,6 +20,8 @@ export default function TTSCustomizationButton({
   buttonLists,
 }) {
   const [userRoles, setUserRoles] = useState({});
+  // Roles that write posts, and the ones chosen until the site saves its own.
+  const [generateRoles, setGenerateRoles] = useState({ options: {}, defaults: [] });
   // TTS-267: two separate concepts. `button_position` is where the player sits
   // in the content; `float_position` is the corner it docks to once it scrolls
   // out of view. Both ship in free — placement is a preference, not a metered
@@ -55,6 +57,10 @@ export default function TTSCustomizationButton({
       .then((res) => {
         if (res?.status) {
           setUserRoles(res.data);
+          setGenerateRoles({
+            options: res.generate_roles || {},
+            defaults: res.generate_roles_default || [],
+          });
         }
       })
       .catch((err) => {
@@ -289,6 +295,31 @@ export default function TTSCustomizationButton({
                   />
                 </Form.Group>
               </Col>
+              {Object.keys(generateRoles.options).length > 0 && (
+                <Col md={12}>
+                  <Form.Group className="tta_player-form-group">
+                    <Form.Label className="tta_player-label">
+                      {__("Who Can Generate MP3 File", "text-to-audio")}
+                    </Form.Label>
+                    <MultiSelect
+                      toastMessage={""}
+                      name={"who_can_generate_mp3_file"}
+                      id={"who_can_generate_mp3_file"}
+                      multiselectIndex={2}
+                      selectedItems={
+                        listeningBtnStyle?.buttonSettings
+                          ?.who_can_generate_mp3_file || generateRoles.defaults
+                      }
+                      selectionLimit={100}
+                      options={generateRoles.options}
+                      onChange={handleChange}
+                    />
+                    <Form.Text>
+                      {__("Only for posts they can edit. Administrators can always generate. Visitors hear saved audio, or their browser's voice when a post has none.", "text-to-audio")}
+                    </Form.Text>
+                  </Form.Group>
+                </Col>
+              )}
             </Row>
 
             <Row className="g-3">

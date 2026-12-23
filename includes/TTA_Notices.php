@@ -337,6 +337,7 @@ class TTA_Notices {
 		$this->register_pause_notice();
 
 		// ── 4d. Just updated: the way back (TTS-320) ──
+		$this->register_audio_makers_notice();
 		$this->register_updated_notice();
 
 		// ── 5. Pro Features (free only, random features) ── (TTS-247: temporarily disabled in free)
@@ -945,6 +946,62 @@ class TTA_Notices {
 			},
 			'buttons'     => array( $listening ),
 		) );
+	}
+
+	/**
+	 * Whether this site was updated from a version where a visitor's first play
+	 * made a post's MP3. A new site never worked that way, so it is told nothing.
+	 *
+	 * @param array{current:string, previous:string} $history TTA_Rollback::version_history().
+	 * @param int                                    $player  Player id.
+	 * @return bool
+	 */
+	public static function visitors_made_audio_before( $history, $player ) {
+		return $player > 2 && '' !== $history['previous'] && version_compare( $history['previous'], '2.4.5', '<' );
+	}
+
+	/**
+	 * Visitors no longer make MP3s: tell the site's admin who does now, and how.
+	 * One notice for Free and Pro, because Free runs on every Pro site.
+	 */
+	private function register_audio_makers_notice() {
+		if ( ! self::visitors_made_audio_before( TTA_Rollback::version_history(), (int) get_player_id() ) ) {
+			return;
+		}
+
+		$how = is_atlasvoice_addon_functional()
+			? __( 'Saved MP3s still play, and other posts use the visitor\'s browser voice. To create an MP3, log in and play the post once, or use Bulk MP3.', 'text-to-audio' )
+			: __( 'Saved MP3s still play, and other posts use the visitor\'s browser voice. To create an MP3, log in and play the post once.', 'text-to-audio' );
+
+		$this->register_notice( array(
+			'id'          => 'atlasvoice_audio_makers',
+			'title'       => '<h3>' . esc_html__( 'AtlasVoice security update: visitors no longer create MP3 files', 'text-to-audio' ) . '</h3>',
+			'message'     => '<p>' . esc_html__( 'For security, only people who can publish posts on your site can now create MP3 files, so strangers cannot use your site to make audio or use up your voice allowance.', 'text-to-audio' ) . '</p>'
+				. '<p>' . esc_html( $how ) . '</p>',
+			'type'        => 'info',
+			'priority'    => 'update',
+			'dismissible' => true,
+			'screens'     => self::atlasvoice_screens(),
+			'condition'   => function () {
+				return current_user_can( 'manage_options' );
+			},
+			'buttons'     => array(
+				array(
+					'text' => __( 'Choose who can create MP3 files', 'text-to-audio' ),
+					'url'  => self::audio_makers_url(),
+					'type' => 'primary',
+				),
+			),
+		) );
+	}
+
+	/**
+	 * Where "Who Can Generate MP3 File" is set.
+	 *
+	 * @return string
+	 */
+	public static function audio_makers_url() {
+		return admin_url( 'admin.php?page=text-to-audio#/customize' );
 	}
 
 	/**

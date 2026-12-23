@@ -14,7 +14,12 @@
  * Players 2-6 (Pro) keep their own shadow-DOM <style> — that's isolated and
  * never appears in the page's light DOM, so it isn't a page-level concern.
  *
- * Selectors are class-scoped (`.tts__listent_content`). The base box/visual
+ * Selectors are class-scoped to player 1's <button>, `:where(button).tts__listent_content`.
+ * TTS-407: Pro's MP3 players put the same class on their own <div> wrapper, so
+ * an unscoped rule drew a black box around Pro's audio bar whenever this
+ * stylesheet was on the page. `:where()` adds no specificity: player 1, its
+ * fallback stand-in and Free's plain fallback button look exactly the same.
+ * The base box/visual
  * props are applied inline on the button element (highest specificity, beats
  * theme rules); the colour-critical hover rules below use !important so theme
  * `button:hover{}` rules can't override them.
@@ -23,8 +28,8 @@
 /* Defensive typography reset — neutralise the few inheritable props a theme's
    `button{}` / global rules could bleed into the light-DOM button. Box/visual
    props are set inline on the element and already win. */
-.tts__listent_content,
-.tts__listent_content * {
+:where(button).tts__listent_content,
+:where(button).tts__listent_content * {
     line-height: normal;
     text-transform: none;
     letter-spacing: normal;
@@ -56,19 +61,19 @@ tts-play-button,
 }
 
 /* New-player layout */
-.tts__listent_content {
+:where(button).tts__listent_content {
     box-sizing: border-box;
     transition: all 0.5s ease-in-out;
 }
 
-.tts__listent_content:hover {
+:where(button).tts__listent_content:hover {
     background-color: var(--tts-hover-bg, #000000) !important;
     /* set colour on the button so SVG presets using currentColor inherit it */
     color: var(--tts-hover-color, #ffffff) !important;
 }
 
-.tts__listent_content:hover .tts_button_label,
-.tts__listent_content:hover span {
+:where(button).tts__listent_content:hover .tts_button_label,
+:where(button).tts__listent_content:hover span {
     color: var(--tts-hover-color, #ffffff);
 }
 
@@ -79,14 +84,14 @@ tts-play-button,
    solid blobs. Keying on the shape's own fill attribute keeps the distinction in
    the markup, rather than excluding .tts-settings-icon by name — which would
    break again on the next outline icon someone adds. */
-.tts__listent_content:hover svg [fill]:not([fill="none"]) {
+:where(button).tts__listent_content:hover svg [fill]:not([fill="none"]) {
     fill: var(--tts-hover-color, #ffffff);
 }
 
-.tts__listent_content:hover svg[stroke] path,
-.tts__listent_content:hover svg[stroke] line,
-.tts__listent_content:hover .tts-settings-icon svg path,
-.tts__listent_content:hover .tts-settings-icon svg circle {
+:where(button).tts__listent_content:hover svg[stroke] path,
+:where(button).tts__listent_content:hover svg[stroke] line,
+:where(button).tts__listent_content:hover .tts-settings-icon svg path,
+:where(button).tts__listent_content:hover .tts-settings-icon svg circle {
     stroke: var(--tts-hover-color, #ffffff);
 }
 
@@ -94,33 +99,33 @@ tts-play-button,
    button-build paths disagree (utilities.js emits .tts_button, the live player
    emits .tts-button-left). Without flex centering the inline icon baseline-aligns
    and sits ~1.6px above the text's optical centre. */
-.tts__listent_content .tts_button,
-.tts__listent_content .tts-button-left {
+:where(button).tts__listent_content .tts_button,
+:where(button).tts__listent_content .tts-button-left {
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
-.tts__listent_content .tts_button_label {
+:where(button).tts__listent_content .tts_button_label {
     display: inline-block;
 }
 
-.tts__listent_content svg,
+:where(button).tts__listent_content svg,
 .tts-button-left svg {
     display: var(--tts-icon-display, inline-block);
     flex: 0 0 auto;
 }
 
 /* Focus: no ring (matches the prior shadow-DOM behaviour). */
-.tts__listent_content:focus,
-.tts__listent_content:focus-visible,
-.tts__listent_content:focus-within {
+:where(button).tts__listent_content:focus,
+:where(button).tts__listent_content:focus-visible,
+:where(button).tts__listent_content:focus-within {
     outline: none !important;
     box-shadow: none !important;
 }
 
 /* Settings (gear) icon — shown while playing/paused. */
-.tts__listent_content .tts-settings-icon {
+:where(button).tts__listent_content .tts-settings-icon {
     cursor: pointer;
     padding: 4px;
     border-radius: 50%;
@@ -130,18 +135,19 @@ tts-play-button,
     transition: background-color 0.2s ease;
 }
 
-.tts__listent_content .tts-settings-icon:hover,
-.tts__listent_content .tts-settings-icon:focus-visible {
+:where(button).tts__listent_content .tts-settings-icon:hover,
+:where(button).tts__listent_content .tts-settings-icon:focus-visible {
     background-color: rgba(255, 255, 255, 0.2);
 }
 
-.tts__listent_content .tts-settings-icon:focus-visible {
+:where(button).tts__listent_content .tts-settings-icon:focus-visible {
     outline: 2px solid var(--tts-color, #ffffff);
     outline-offset: 2px;
 }
 
 /* Screen-reader-only live region (direct child of the host element). */
 .tts-play-button .tts-sr-only,
+atlasvoice-fallback-button .tts-sr-only,
 tts-play-button .tts-sr-only {
     position: absolute;
     width: 1px;

@@ -50,6 +50,10 @@ class Text_Gate {
 			return new \WP_Error( 'invalid_post' );
 		}
 
+		if ( $post && ! $editor && ! self::visitor_sees_player( $post ) ) {
+			return new \WP_Error( 'invalid_post' );
+		}
+
 		$title      = isset( $body['title'] ) ? (string) $body['title'] : '';
 		$temp_title = isset( $body['temp_title'] ) ? (string) $body['temp_title'] : '';
 
@@ -87,12 +91,80 @@ class Text_Gate {
 		$body['is_last_batch'] = ! empty( $body['is_last_batch'] );
 		$body['batch_no']      = $batch_no;
 
-		// Only editors may throw away an existing file.
-		if ( ! $editor ) {
-			unset( $body['is_regenerate_file'], $body['regenerate_file'] );
+		if ( self::may_make_audio( $post ) ) {
+			return $body;
 		}
 
-		return $body;
+		// Everybody else may only play what the post has. Checked here as well as in
+		// the routes, so a Pro older than this rule follows it too.
+		unset( $body['is_regenerate_file'], $body['regenerate_file'] );
+
+		return self::with_saved_audio_key( $body, $post );
+	}
+
+	/**
+	 * May the current user make this post's audio? The one question every route
+	 * of Free and Pro asks before a lock, a file or a voice service.
+	 *
+	 * @param \WP_Post|int|null $post The post.
+	 * @return bool
+	 */
+	public static function may_make_audio( $post ) {
+		return Audio_Makers::may_make( $post );
+	}
+
+	/**
+	 * Let a request that may not make audio through only when the post already has
+	 * the audio it asks for.
+	 *
+	 * @param array    $body Checked body.
+	 * @param \WP_Post $post The post.
+	 * @return array|\WP_Error
+	 */
+	private static function with_saved_audio_key( $body, $post ) {
+		$settings = isset( $body['settings'] ) && is_array( $body['settings'] ) ? $body['settings'] : array();
+		$key      = isset( $settings['file_url_key'] ) && is_string( $settings['file_url_key'] ) ? sanitize_text_field( $settings['file_url_key'] ) : '';
+		if ( '' !== $key && '' !== TTA_Helper::atlasvoice_stored_audio_url( $post->ID, $key ) ) {
+			return $body;
+		}
+
+		// The same file under another key: answer with the key it is saved under.
+		foreach ( TTA_Helper::atlasvoice_normalise_urls( get_post_meta( $post->ID, 'tts_mp3_file_urls', true ) ) as $saved_key => $url ) {
+			if ( rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) === $body['title'] . '.mp3' ) {
+				$body['settings'] = array( 'file_url_key' => $saved_key ) + $settings;
+
+				return $body;
+			}
+		}
+
+		// On disk but no longer listed. A Pro without Visitor_Request would make it
+		// again instead of playing it.
+		$player = (int) get_player_id();
+		$dir    = TTA_Helper::atlasvoice_player_audio_dir( $player );
+		$file   = $dir . $body['path'] . '/' . $body['title'] . '.mp3';
+		if ( '' !== $dir && ( 3 === $player || class_exists( '\TTA_Pro\Audio\Visitor_Request' ) ) && is_file( $file ) && filesize( $file ) > 0 ) {
+			return $body;
+		}
+
+		return new \WP_Error( 'audio_not_allowed' );
+	}
+
+	/**
+	 * Could a visitor have a player for this post at all? Only what no page can
+	 * override is asked here. Excluded posts and categories are left out: a
+	 * shortcode in the post shows the player there after all.
+	 *
+	 * @param \WP_Post $post Post the audio is for.
+	 * @return bool
+	 */
+	public static function visitor_sees_player( $post ) {
+		if ( post_password_required( $post ) ) {
+			return false;
+		}
+
+		$mode = '\TTA\AtlasVoice\Mode';
+
+		return ! class_exists( $mode ) || $mode::is_production() || $mode::is_play_from_preview();
 	}
 
 	/**
