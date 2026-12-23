@@ -1461,12 +1461,18 @@ class TTA_Helper
             return;
         }
 
+        // The hook hands over the value as it was sent. Ours is always an array;
+        // text is somebody else's and is never unpacked.
+        if (!is_array($meta_value)) {
+            return;
+        }
+
         $post = get_post($post_id);
         if (!$post) {
             return;
         }
 
-        $urls    = self::atlasvoice_normalise_urls(maybe_unserialize($meta_value));
+        $urls    = self::atlasvoice_normalise_urls($meta_value);
         $records = get_post_meta($post_id, '_atlasvoice_audio_hashes', true);
         $records = is_array($records) ? $records : array();
         $hash    = self::atlasvoice_content_hash($post);
@@ -1496,6 +1502,43 @@ class TTA_Helper
         } else {
             update_post_meta($post_id, '_atlasvoice_audio_hashes', $next);
         }
+
+        // Visitors no longer ask the server for audio a cached page does not list,
+        // so page caches must fetch this post again.
+        clean_post_cache($post_id);
+        do_action('litespeed_purge_post', $post_id);
+    }
+
+    /**
+     * The post's audio list is written by our own code only: keep it out of the
+     * Custom Fields box and of requests that may edit custom fields.
+     *
+     * @param bool   $is_protected Whether the key is protected.
+     * @param string $meta_key     Meta key.
+     * @return bool
+     */
+    public static function atlasvoice_protect_audio_meta($is_protected, $meta_key)
+    {
+        return $is_protected || in_array($meta_key, array('tts_mp3_file_urls', 'tts_is_mp3_file_url_exists', 'tts_mp3_file_regenerate_meta_keys'), true);
+    }
+
+    /**
+     * May the delete button remove this file? Only an MP3, and one that sits in
+     * the media library only by someone who may delete it there.
+     *
+     * @param string $path Local path.
+     * @param string $url  Its address, or ''.
+     * @return bool
+     */
+    public static function atlasvoice_may_delete_audio_file($path, $url = '')
+    {
+        if (!preg_match('/\.mp3$/i', (string) $path) || false !== strpos((string) $path, '..')) {
+            return false;
+        }
+
+        $attachment = '' === (string) $url ? 0 : attachment_url_to_postid(strtok($url, '?'));
+
+        return !$attachment || current_user_can('delete_post', $attachment);
     }
 
     /**

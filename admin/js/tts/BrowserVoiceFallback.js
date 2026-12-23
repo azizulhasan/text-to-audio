@@ -16,6 +16,14 @@ export const FALLBACK_BUTTON_TAG = 'atlasvoice-fallback-button';
 /** Give up on player 1's bundle after this long and use the plain button. */
 export const FALLBACK_LOAD_TIMEOUT = 8000;
 
+/** Codes some devices use for the same language. */
+const SAME_LANGUAGE = { iw: 'he', in: 'id', ji: 'yi', tl: 'fil', cmn: 'zh', yue: 'zh', nb: 'no', nn: 'no' };
+
+const family = (code) => {
+    const base = String(code || '').toLowerCase().split(/[-_]/)[0];
+    return SAME_LANGUAGE[base] || base;
+};
+
 const i18n = () => (typeof window !== 'undefined' && window.wp?.i18n?.__) || ((text) => text);
 
 /** Free's player-1 class: window.TextToSpeech is sometimes the class, sometimes an instance (TTS-344). */
@@ -28,6 +36,48 @@ function speakerClass() {
 }
 
 export default class BrowserVoiceFallback {
+    /** Can this browser speak at all? Some in-app browsers cannot. */
+    static canSpeak() {
+        return typeof window !== 'undefined' && 'speechSynthesis' in window && !!window.speechSynthesis
+            && typeof window.SpeechSynthesisUtterance === 'function';
+    }
+
+    /**
+     * Does this device have no voice for the language? Only a sure "no" counts:
+     * voices load late, and some devices name languages in their own way.
+     *
+     * @param {string} language e.g. "bn-IN".
+     * @return {boolean}
+     */
+    static lacksVoice(language) {
+        const wanted = family(language);
+        const voices = BrowserVoiceFallback.canSpeak() ? window.speechSynthesis.getVoices() || [] : [];
+        if (!wanted || !voices.length) {
+            return false;
+        }
+        const known = voices.map((voice) => family(voice.lang));
+        return !known.includes(wanted) && known.every((code) => code.length === 2 || code === 'fil');
+    }
+
+    /** No audio, and nothing here can read the post: show no player at all. */
+    static hide(wrapper) {
+        const host = wrapper?.closest?.('tts-play-button, .tts__listent_content') || wrapper;
+        host?.style?.setProperty('display', 'none', 'important');
+    }
+
+    /** Say that this device cannot read the post's language, once per player. */
+    static showNoVoice(wrapper) {
+        if (wrapper.querySelector('[data-atlasvoice-no-voice]')) {
+            return;
+        }
+        const note = document.createElement('div');
+        note.className = 'atlasvoice-mp3-player__status';
+        note.dataset.atlasvoiceNoVoice = '1';
+        note.setAttribute('role', 'status');
+        note.textContent = i18n()('This device has no voice for this language, so it cannot read this page aloud.', 'text-to-audio');
+        wrapper.append(note);
+    }
+
     /**
      * Load player 1's button bundle once per page, on demand: pages whose
      * posts already have audio never download it.
@@ -81,18 +131,34 @@ export default class BrowserVoiceFallback {
      * @param {string}      opts.content  The post's text.
      * @param {Object}      [opts.TTS]    Page data printed by the plugin.
      * @param {Function}    [opts.clear]  Tears the old player down (e.g. Plyr's destroy).
+     * @param {boolean}     [opts.start]  Read right away; false waits for a press.
      * @return {Promise<boolean>} False when the browser cannot speak; the caller shows a message.
      */
-    static mount(wrapper, { buttonId, content, TTS = window.TTS, clear = null }) {
+    static mount(wrapper, { buttonId, content, TTS = window.TTS, clear = null, start = true }) {
+        // Never speak on a page nobody has touched: Pro's players may fail while
+        // the page is still loading.
+        const begin = start && navigator.userActivation?.hasBeenActive !== false;
+        const language = TTS?.extra?.[buttonId]?.language || '';
+        if (BrowserVoiceFallback.canSpeak()) {
+            window.speechSynthesis.getVoices(); // Asks the browser to load them.
+            // Checked at every press: the voices are known by then.
+            wrapper.addEventListener('click', (event) => {
+                if (BrowserVoiceFallback.lacksVoice(language)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    BrowserVoiceFallback.showNoVoice(wrapper);
+                }
+            }, true);
+        }
         const teardown = () => {
             try { clear?.(); } catch (e) { /* already gone */ }
             wrapper.innerHTML = '';
         };
 
         return BrowserVoiceFallback.load()
-            .then(() => BrowserVoiceFallback.mountButton(wrapper, buttonId, teardown)
-                || BrowserVoiceFallback.mountBrowserVoice(wrapper, buttonId, content, TTS, teardown))
-            .catch(() => BrowserVoiceFallback.mountBrowserVoice(wrapper, buttonId, content, TTS, teardown));
+            .then(() => BrowserVoiceFallback.mountButton(wrapper, buttonId, teardown, begin)
+                || BrowserVoiceFallback.mountBrowserVoice(wrapper, buttonId, content, TTS, teardown, begin))
+            .catch(() => BrowserVoiceFallback.mountBrowserVoice(wrapper, buttonId, content, TTS, teardown, begin));
     }
 
     /**
@@ -100,7 +166,7 @@ export default class BrowserVoiceFallback {
      *
      * @return {boolean} False when there is no text for this slot.
      */
-    static mountButton(wrapper, buttonId, teardown) {
+    static mountButton(wrapper, buttonId, teardown, start = true) {
         const __ = i18n();
         // Built in a template so data-id is set before the element is upgraded:
         // the button renders from it in its constructor.
@@ -121,7 +187,9 @@ export default class BrowserVoiceFallback {
             button.remove();
             return false;
         }
-        button.click();
+        if (start) {
+            button.click();
+        }
         return true;
     }
 
@@ -131,7 +199,7 @@ export default class BrowserVoiceFallback {
      *
      * @return {boolean} False when the browser cannot speak.
      */
-    static mountBrowserVoice(wrapper, buttonId, content, TTS, teardown) {
+    static mountBrowserVoice(wrapper, buttonId, content, TTS, teardown, start = true) {
         const Speaker = speakerClass();
         if (!Speaker || !('speechSynthesis' in window)) {
             return false;
@@ -154,8 +222,11 @@ export default class BrowserVoiceFallback {
         button.innerHTML = speaker.playButtonContent();
         button.addEventListener('click', () => speaker._init(null, true));
 
-        // Start reading right away: the visitor already pressed play.
-        speaker._init(null, true);
+        // The visitor already pressed play. Through click(), so the check for a
+        // missing voice runs here too.
+        if (start) {
+            button.click();
+        }
         return true;
     }
 }

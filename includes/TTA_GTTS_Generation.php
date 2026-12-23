@@ -85,7 +85,7 @@ class TTA_GTTS_Generation {
 		// Only people who can edit the post (the Bulk MP3 screen): a visitor must
 		// not be able to delete finished audio and spend the allowance again.
 		$regenerate = ( ! empty( $body['is_regenerate_file'] ) || ! empty( $body['regenerate_file'] ) )
-			&& current_user_can( 'edit_post', $post_id );
+			&& Text_Gate::may_make_audio( $post );
 		if ( $regenerate && preg_match( '/-1$/', $temp_title ) && file_exists( $final_file ) ) {
 			wp_delete_file( $final_file );
 		}
@@ -112,10 +112,10 @@ class TTA_GTTS_Generation {
 			}
 		}
 
-		// The MP3 of a password post has a public address: visitors hear the audio it
-		// has (above), and only people who can edit the post make a new file.
-		if ( '' !== (string) $post->post_password && ! current_user_can( 'edit_post', $post_id ) ) {
-			return self::fail( 'post_not_available' );
+		// Everybody hears the audio a post has (above). Only the people chosen in
+		// "Who Can Generate MP3 File" make a new file.
+		if ( ! Text_Gate::may_make_audio( $post ) ) {
+			return self::fail( 'audio_not_allowed' );
 		}
 
 		if ( ! TTA_AtlasVoice_Service::is_connected() ) {
