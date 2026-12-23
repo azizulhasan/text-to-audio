@@ -15,6 +15,16 @@ defined( 'ABSPATH' ) || exit;
 abstract class TTA_Rollback_Source {
 
 	/**
+	 * Every Pro before PRO_SECURITY_FIXED_IN has a security problem. From
+	 * PRO_COVERED_SINCE on, the AtlasVoice in PRO_COVERED_BY (or a newer one)
+	 * keeps it closed. Kept here because an older installed Pro, on a site that
+	 * updated only AtlasVoice, does not know about it.
+	 */
+	const PRO_SECURITY_FIXED_IN = '3.5.4';
+	const PRO_COVERED_SINCE     = '3.5.0';
+	const PRO_COVERED_BY        = '2.4.5';
+
+	/**
 	 * @return string 'free' or 'pro'.
 	 */
 	abstract public function id();
@@ -65,8 +75,7 @@ abstract class TTA_Rollback_Source {
 	 * What this build knows about older releases: per version, the lowest
 	 * partner version it works with ('min_partner'), the highest PHP it was
 	 * tested on ('php_max'), the release that fixed a security problem in it
-	 * ('security_fixed_in'), the partner version that keeps that problem closed
-	 * ('security_covered_by'), and the partner release shipped with it
+	 * ('security_fixed_in'), and the partner release shipped with it
 	 * ('partner'). The installed plugin is always the newest, so it knows
 	 * about every version it can go back to.
 	 *
@@ -172,16 +181,15 @@ abstract class TTA_Rollback_Source {
 
 	/**
 	 * @param string $version
-	 * @return array{php_max:string, security_fixed_in:string, security_covered_by:string}
+	 * @return array{php_max:string, security_fixed_in:string}
 	 */
 	public function release_facts( $version ) {
 		$releases = $this->releases();
 		$facts    = isset( $releases[ $version ] ) ? $releases[ $version ] : array();
 
 		return array(
-			'php_max'             => isset( $facts['php_max'] ) ? (string) $facts['php_max'] : '',
-			'security_fixed_in'   => isset( $facts['security_fixed_in'] ) ? (string) $facts['security_fixed_in'] : '',
-			'security_covered_by' => isset( $facts['security_covered_by'] ) ? (string) $facts['security_covered_by'] : '',
+			'php_max'           => isset( $facts['php_max'] ) ? (string) $facts['php_max'] : '',
+			'security_fixed_in' => isset( $facts['security_fixed_in'] ) ? (string) $facts['security_fixed_in'] : '',
 		);
 	}
 
@@ -195,14 +203,15 @@ abstract class TTA_Rollback_Source {
 	 */
 	public function open_security_problem( $version, $partner_version ) {
 		$facts = $this->release_facts( $version );
+		if ( '' !== $facts['security_fixed_in'] || 'pro' !== $this->id() || version_compare( $version, self::PRO_SECURITY_FIXED_IN, '>=' ) ) {
+			return $facts['security_fixed_in'];
+		}
 
 		// A beta of the covering release has its protection.
 		$partner = preg_replace( '/-.*$/', '', (string) $partner_version );
-		if ( '' !== $facts['security_covered_by'] && '' !== $partner && version_compare( $partner, $facts['security_covered_by'], '>=' ) ) {
-			return '';
-		}
+		$covered = version_compare( $version, self::PRO_COVERED_SINCE, '>=' ) && version_compare( $partner, self::PRO_COVERED_BY, '>=' );
 
-		return $facts['security_fixed_in'];
+		return $covered ? '' : self::PRO_SECURITY_FIXED_IN;
 	}
 
 	/**

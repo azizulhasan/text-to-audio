@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T15:28:15+00:00\n"
+"POT-Creation-Date: 2026-12-23T16:12:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: text-to-audio\n"
@@ -47,7 +47,7 @@ msgstr ""
 #: includes/TTA_Hooks.php:400
 #: includes/TTA_Notices.php:1694
 #: includes/TTA_Notices.php:1924
-#: includes/TTA_Rollback_Source_WordPress_Org.php:59
+#: includes/TTA_Rollback_Source_WordPress_Org.php:79
 msgid "AtlasVoice"
 msgstr ""
 
@@ -1336,7 +1336,7 @@ msgid "this runs inside a secondary loop; pass the post explicitly, e.g. [atlasv
 msgstr ""
 
 #: includes/helpers.php:466
-#: admin/js/tts/BrowserVoiceFallback.js:180
+#: admin/js/tts/BrowserVoiceFallback.js:186
 msgid "Text to speech player"
 msgstr ""
 
@@ -2278,128 +2278,132 @@ msgid "AtlasVoice %s"
 msgstr ""
 
 #. translators: 1: AtlasVoice version, 2: AtlasVoice Pro version.
-#: includes/TTA_Rollback.php:291
+#: includes/TTA_Rollback.php:292
 #, php-format
 msgid "Roll back both to AtlasVoice %1$s + Pro %2$s"
 msgstr ""
 
 #. translators: %s: plugin and version, e.g. "AtlasVoice 2.3.16".
-#: includes/TTA_Rollback.php:308
+#: includes/TTA_Rollback.php:309
 #, php-format
 msgid "Choose %s instead"
 msgstr ""
 
-#: includes/TTA_Rollback.php:327
+#: includes/TTA_Rollback.php:328
 msgid "The Pro version released with this one is not known, so the pair cannot be rolled back together."
 msgstr ""
 
 #. translators: %s: AtlasVoice Pro version.
-#: includes/TTA_Rollback.php:333
+#: includes/TTA_Rollback.php:334
 #, php-format
 msgid "Pro %s is not available for download."
 msgstr ""
 
 #. translators: 1: AtlasVoice version, 2: lowest Pro version it needs, 3: Pro version that would be installed.
-#: includes/TTA_Rollback.php:343
+#: includes/TTA_Rollback.php:344
 #, php-format
 msgid "AtlasVoice %1$s needs Pro %2$s or later, and Pro %3$s would be installed."
 msgstr ""
 
 #. translators: 1: Pro version, 2: lowest AtlasVoice version it needs, 3: AtlasVoice version that would be installed.
-#: includes/TTA_Rollback.php:352
+#: includes/TTA_Rollback.php:353
 #, php-format
 msgid "Pro %1$s needs AtlasVoice %2$s or later, and AtlasVoice %3$s would be installed. Pro would stop working."
 msgstr ""
 
 #. translators: 1: installed AtlasVoice version, 2: Pro version.
-#: includes/TTA_Rollback.php:363
+#: includes/TTA_Rollback.php:364
 #, php-format
 msgid "AtlasVoice %1$s cannot run with Pro %2$s even for the moment between the two steps."
 msgstr ""
 
 #. translators: 1: plugin name, 2: version, 3: version that fixed it.
-#: includes/TTA_Rollback.php:382
+#: includes/TTA_Rollback.php:386
 #, php-format
 msgid "%1$s %2$s has a security problem that was fixed in %3$s."
 msgstr ""
 
 #. translators: 1: plugin name, 2: version, 3: highest PHP version it was tested on, 4: this site's PHP version.
-#: includes/TTA_Rollback.php:389
+#: includes/TTA_Rollback.php:393
 #, php-format
 msgid "%1$s %2$s was tested up to PHP %3$s; this site runs PHP %4$s. It could stop the site loading."
 msgstr ""
 
-#: includes/TTA_Rollback.php:398
+#: includes/TTA_Rollback.php:402
 msgid "This is a network: the rollback changes AtlasVoice on every site in it."
 msgstr ""
 
-#: includes/TTA_Rollback.php:401
+#: includes/TTA_Rollback.php:405
 msgid "This WordPress version cannot restore the plugin by itself if the rollback fails. Make a backup first."
 msgstr ""
 
 #. translators: %s: AtlasVoice version.
-#: includes/TTA_Rollback.php:406
+#: includes/TTA_Rollback.php:410
 #, php-format
 msgid "AtlasVoice %s has no Versions screen. To come back later, use Dashboard › Updates."
 msgstr ""
 
-#: includes/TTA_Rollback.php:408
+#: includes/TTA_Rollback.php:412
 msgid "Settings, audio files and analytics are kept. Settings added by newer versions are ignored and come back when you update."
 msgstr ""
 
-#: includes/TTA_Rollback.php:409
+#: includes/TTA_Rollback.php:413
 msgid "If you use a caching plugin, clear its cache afterwards so visitors get the matching player files."
 msgstr ""
 
-#: includes/TTA_Rollback.php:472
-#: includes/TTA_Rollback.php:538
+#: includes/TTA_Rollback.php:477
+#: includes/TTA_Rollback.php:543
 msgid "You cannot change plugins on this site."
 msgstr ""
 
-#: includes/TTA_Rollback.php:487
-#: includes/TTA_Rollback.php:508
+#: includes/TTA_Rollback.php:492
+#: includes/TTA_Rollback.php:513
 msgid "That plugin is not installed."
 msgstr ""
 
-#: includes/TTA_Rollback.php:543
-#: includes/TTA_Rollback.php:553
-#: includes/TTA_Rollback_Source_WordPress_Org.php:157
+#: includes/TTA_Rollback.php:548
+#: includes/TTA_Rollback.php:558
+#: includes/TTA_Rollback_Source_WordPress_Org.php:177
 msgid "That version is not available."
 msgstr ""
 
-#: includes/TTA_Rollback.php:548
+#: includes/TTA_Rollback.php:553
 msgid "This plugin folder is a version-control checkout (Git or SVN). Rolling back would delete it, so update it with your version control instead."
 msgstr ""
 
-#: includes/TTA_Rollback.php:569
+#: includes/TTA_Rollback.php:574
+msgid "Confirm the security warning before rolling back."
+msgstr ""
+
+#: includes/TTA_Rollback.php:577
 msgid "Confirm what will change before rolling back."
 msgstr ""
 
-#: includes/TTA_Rollback.php:574
+#: includes/TTA_Rollback.php:582
 msgid "A rollback is already running. Wait a minute and reload this page."
 msgstr ""
 
-#: includes/TTA_Rollback.php:615
+#: includes/TTA_Rollback.php:623
 msgid "The download address was not trusted, so nothing was changed."
 msgstr ""
 
-#: includes/TTA_Rollback.php:628
+#: includes/TTA_Rollback.php:636
 msgid "This server asks for FTP details before plugins can be changed. Roll back from Plugins › Add New instead, or ask your host."
 msgstr ""
 
-#: includes/TTA_Rollback.php:643
+#: includes/TTA_Rollback.php:651
 msgid "The rollback did not finish. Your current version is still installed."
 msgstr ""
 
-#: includes/TTA_Rollback_Source_WordPress_Org.php:92
+#: includes/TTA_Rollback_Source_WordPress_Org.php:112
 msgid "Your posts play AtlasVoice TTS, which this version does not have. After going back, visitors hear the browser voice. Your account, key and MP3 files are kept, and AtlasVoice TTS returns when you update."
 msgstr ""
 
-#: includes/TTA_Rollback_Source_WordPress_Org.php:127
+#: includes/TTA_Rollback_Source_WordPress_Org.php:147
 msgid "WordPress.org could not be reached. Please try again in a few minutes."
 msgstr ""
 
-#: includes/TTA_Rollback_Source_WordPress_Org.php:141
+#: includes/TTA_Rollback_Source_WordPress_Org.php:161
 msgid "WordPress.org did not return any versions. Please try again later."
 msgstr ""
 
@@ -2592,7 +2596,7 @@ msgid "Method must be invoked inside admin_init action"
 msgstr ""
 
 #: text-to-audio.php:253
-#: admin/js/text-to-audio-button.js:1046
+#: admin/js/text-to-audio-button.js:1047
 #: src/dashboard/components/dashboard/dasboardcontent/DashboardSideNav.js:34
 msgid "Settings"
 msgstr ""
@@ -2633,8 +2637,8 @@ msgid "Pro"
 msgstr ""
 
 #: admin/js/atlas-plugins.js:297
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:287
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:294
 #: src/dashboard/welcome/steps/StepVoice.js:289
 msgid "Recommended"
 msgstr ""
@@ -4397,7 +4401,7 @@ msgid "This is a preview of the player."
 msgstr ""
 
 #: admin/js/build/chunks/tab-customize.00fffabca1ab7168.chunk.js:2
-#: admin/js/text-to-audio-button.js:1046
+#: admin/js/text-to-audio-button.js:1047
 #: src/dashboard/components/dashboard/customize/design/ButtonPreview.js:183
 msgid "Player settings"
 msgstr ""
@@ -6380,212 +6384,232 @@ msgstr ""
 msgid "Could not load the settings. Please reload the page, and contact support if this continues."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:31
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:32
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:37
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:38
 msgid "Safe"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:38
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:39
 msgid "Works, with changes"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:39
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:40
+msgid "Security problem"
+msgstr ""
+
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:41
 msgid "Blocked"
 msgstr ""
 
 #. translators: %s: version.
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:99
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:105
 #, js-format
 msgid "Roll back AtlasVoice Pro to %s"
 msgstr ""
 
 #. translators: %s: version.
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:107
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:113
 #, js-format
 msgid "Roll back AtlasVoice to %s"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
 #: src/dashboard/components/dashboard/dasboardcontent/DashboardSideNav.js:107
-#: src/dashboard/components/dashboard/versions/Versions.js:138
+#: src/dashboard/components/dashboard/versions/Versions.js:144
 msgid "Versions"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:140
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:146
 msgid "Did something stop working after an update? Go back to an earlier version. Each version is checked against your site first, and only versions that will not break it can be picked."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:152
-#: src/dashboard/components/dashboard/versions/Versions.js:198
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:158
+#: src/dashboard/components/dashboard/versions/Versions.js:204
 msgid "Try again"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:175
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:181
 msgid "Auto-updates on"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:175
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:181
 msgid "Auto-updates off"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:177
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:183
 msgid "Turn off"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:177
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:183
 msgid "Turn on"
 msgstr ""
 
 #. translators: %s: PHP version.
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:183
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:189
 #, js-format
 msgid "PHP %s"
 msgstr ""
 
 #. translators: %s: WordPress version.
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:184
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:190
 #, js-format
 msgid "WordPress %s"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:191
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:197
 msgid "This plugin's folder is a version-control checkout (Git or SVN). Rolling back replaces the whole folder, which would delete the repository, so it is turned off here. Update it with your version control instead."
 msgstr ""
 
 #. translators: %s: versions, e.g. "AtlasVoice 2.3.16".
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:206
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:212
 #, js-format
 msgid "Rolled back to %s"
 msgstr ""
 
 #. translators: %s: versions, e.g. "AtlasVoice 2.3.16".
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:207
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:213
 #, js-format
 msgid "Rolling back to %s"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:221
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:227
 msgid "WordPress puts the site in maintenance mode for a few seconds while the files are swapped, as with any update."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:227
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:233
 msgid "The steps marked ✓ finished; nothing else was changed."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:232
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:238
 msgid "Done. Your settings, audio files and analytics were kept."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:235
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:241
 msgid "Auto-updates for AtlasVoice are paused, so WordPress won't reinstall the newer version overnight. When a fixed version is out, update from Dashboard › Updates."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:238
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:244
 msgid "If you use a caching plugin, clear its cache now so visitors get the matching player files."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:239
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:245
 msgid "Reload this page"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:240
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:246
 msgid "Tell us what went wrong"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:248
-#: src/dashboard/components/dashboard/versions/Versions.js:249
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:254
+#: src/dashboard/components/dashboard/versions/Versions.js:255
 msgid "What to roll back"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:251
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:257
 msgid "Both (recommended)"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:252
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:258
 msgid "Only AtlasVoice Pro"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:253
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:259
 msgid "Only AtlasVoice"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:261
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:267
 msgid "With Pro installed, the two plugins must stay a matching pair. \"Both\" rolls them back together, to versions released together."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:267
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:273
 msgid "There is no older version to go back to."
 msgstr ""
 
 #. translators: %s: versions, e.g. "AtlasVoice 2.3.16".
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:307
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:314
 #, js-format
 msgid "Before you roll back to %s"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:311
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:318
+msgid "This version has a known security problem"
+msgstr ""
+
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:320
+msgid "Use it only for a short time, and update again as soon as you can."
+msgstr ""
+
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:325
 msgid "What will change on your site"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:326
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:341
+msgid "I understand the security risk and want to go back anyway"
+msgstr ""
+
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:342
 msgid "I understand what will change"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:334
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:350
 msgid "Also turn off WordPress auto-updates for AtlasVoice (Plugins screen), so WordPress does not reinstall the newer version tonight"
 msgstr ""
 
 #. translators: %s: versions, e.g. "AtlasVoice 2.3.16".
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:337
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:353
 #, js-format
 msgid "Roll back to %s"
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:344
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:360
 msgid "AtlasVoice versions come from WordPress.org. Pro versions come from the AtlasVoice service after it checks your licence. The same checks run again on the server before anything is replaced."
 msgstr ""
 
-#: admin/js/build/chunks/tab-versions.572037935cfc40d5.chunk.js:2
-#: src/dashboard/components/dashboard/versions/Versions.js:345
+#: admin/js/build/chunks/tab-versions.62d704266575c2fa.chunk.js:2
+#: src/dashboard/components/dashboard/versions/Versions.js:361
 msgid "Versions come from WordPress.org. Nothing is downloaded until you press Roll back, and the same checks run again on the server first."
 msgstr ""
 
@@ -6843,10 +6867,6 @@ msgstr ""
 #: admin/js/text-to-audio-button.js:714
 #: admin/js/text-to-audio-button.js:733
 msgid "Volume"
-msgstr ""
-
-#: admin/js/text-to-audio-button.js:1061
-msgid "Listening is not available in this browser. Open the page in Chrome or Safari."
 msgstr ""
 
 #: admin/js/tts-staging-phone-preview.js:32

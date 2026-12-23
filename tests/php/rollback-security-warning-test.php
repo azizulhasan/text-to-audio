@@ -57,7 +57,7 @@ namespace {
 namespace TTA {
 	class TTA_AtlasVoice_Service { const PLAYER_ID = 3; }
 
-	/** A second plugin whose old version is protected by a new enough AtlasVoice. */
+	/** An installed Pro that says nothing itself about the problem in its older versions. */
 	class Fake_Partner_Source extends TTA_Rollback_Source {
 		public function id() { return 'pro'; }
 		public function label() { return 'Partner'; }
@@ -68,8 +68,8 @@ namespace TTA {
 		public function ajax_action() { return 'partner_run'; }
 		public function releases() {
 			return array(
-				'3.5.3'  => array( 'partner' => '2.4.3', 'security_fixed_in' => '3.5.4', 'security_covered_by' => '2.4.5' ),
-				'3.4.18' => array( 'partner' => '2.3.29', 'security_fixed_in' => '3.5.4', 'php_max' => '7.0' ),
+				'3.5.3'  => array( 'partner' => '2.4.3' ),
+				'3.4.18' => array( 'partner' => '2.3.29', 'php_max' => '7.0' ),
 			);
 		}
 	}
