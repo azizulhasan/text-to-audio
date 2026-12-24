@@ -39,7 +39,7 @@ const FEATURES = [
 	__( '4 AI voice engines — AtlasVoice AI, Google Cloud, OpenAI (ChatGPT) and ElevenLabs', 'text-to-audio' ),
 	__( 'AtlasVoice AI voices — 80+ languages, included at no extra cost', 'text-to-audio' ),
 	__( '300+ Google Cloud voices across 90+ languages', 'text-to-audio' ),
-	__( 'Ultra-realistic ElevenLabs and OpenAI HD voices', 'text-to-audio' ),
+	__( 'Natural ElevenLabs and OpenAI voices', 'text-to-audio' ),
 	__( 'Bulk MP3 generation — unlimited characters, hundreds of posts', 'text-to-audio' ),
 	__( 'Unlimited MP3 downloads for you and your visitors', 'text-to-audio' ),
 	__( 'Save MP3s to Google Cloud Storage', 'text-to-audio' ),
