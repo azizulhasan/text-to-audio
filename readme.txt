@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.5
+Stable tag: 2.4.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -96,7 +96,7 @@ Whether you run a blog, news site, online store, or educational platform, AtlasV
 
 * **Google Cloud Text To Speech:** Integrate with [Google Cloud Text To Speech](https://cloud.google.com/text-to-speech) for enterprise-grade voices. 300+ voices across 90+ languages including **Neural2**, **WaveNet**, and **Standard** voice types. Paid service — billed by Google based on usage. [Learn more](https://www.youtube.com/watch?v=h4VJxM-mh74&t=200s)
 
-* **ChatGPT Text To Speech (OpenAI):** Integrate with [OpenAI Text To Speech](https://platform.openai.com/docs/guides/text-to-speech/overview) for natural-sounding audio. 6 voices — **Alloy, Echo, Fable, Nova, Onyx, Shimmer** — with Standard (tts-1) and HD (tts-1-hd) models. Paid service — billed by OpenAI based on usage. [Learn more](https://www.youtube.com/watch?v=h4VJxM-mh74&t=200s)
+* **ChatGPT Text To Speech (OpenAI):** Turn posts into natural-sounding audio with [OpenAI's voices](https://developers.openai.com/api/docs/guides/audio-chat-completions). 6 voices: **Alloy, Echo, Fable, Nova, Onyx, Shimmer**. Paid service: OpenAI bills you directly for what you use ([OpenAI's prices](https://developers.openai.com/api/docs/pricing)). [Learn more](https://www.youtube.com/watch?v=h4VJxM-mh74&t=200s)
 
 * **ElevenLabs Text To Speech:** Integrate with [ElevenLabs](https://elevenlabs.io/) for ultra-realistic AI voices. **100+ premium voices** with accent labels, plus **stability**, **similarity boost**, **style**, and **speed** controls. Real-time character usage tracking in your dashboard. Paid service — billed by ElevenLabs based on usage.
 
@@ -298,7 +298,7 @@ Yes! AtlasVoice works on all WooCommerce pages — product pages, shop pages, an
 [Google Cloud Text To Speech](https://cloud.google.com/text-to-speech) is Google's premium AI voice service offering 300+ voices across 90+ languages, including Neural2 and WaveNet voice types. To set it up: (1) Create a Google Cloud account, (2) Enable the Text-to-Speech API, (3) Create a service account and download the JSON key file, (4) Upload the JSON file in **AtlasVoice > Integration > Google Cloud TTS**. Google Cloud TTS is a paid service — you will be billed by Google based on the number of characters processed.
 
 = What is ChatGPT (OpenAI) Text To Speech? =
-[OpenAI Text To Speech](https://platform.openai.com/docs/guides/text-to-speech/overview) offers natural-sounding AI voices powered by the same technology behind ChatGPT. Choose from 6 voices (Alloy, Echo, Fable, Nova, Onyx, Shimmer) with Standard (tts-1) or HD (tts-1-hd) quality. To set it up: (1) Create an OpenAI account, (2) Generate an API key, (3) Enter the API key in **AtlasVoice > Integration > ChatGPT TTS**. OpenAI TTS is a paid service — you will be billed by OpenAI based on usage.
+OpenAI's voices read your posts in natural-sounding speech. Choose from 6 voices (Alloy, Echo, Fable, Nova, Onyx, Shimmer). To set it up: (1) Create an OpenAI account, (2) Generate an API key, (3) Enter the API key in **AtlasVoice > Integration > ChatGPT TTS**. This is a paid service: OpenAI bills you directly for what you use. See [OpenAI's prices](https://developers.openai.com/api/docs/pricing).
 
 = What is ElevenLabs Text To Speech? =
 [ElevenLabs](https://elevenlabs.io/) offers the most realistic AI voices available, with human-like intonation, emotion, and expression. Access 100+ premium voices with fine-tuning controls for stability, similarity boost, style exaggeration, and speed. To set it up: (1) Create an ElevenLabs account, (2) Get your API key from your profile, (3) Enter the API key in **AtlasVoice > Integration > ElevenLabs TTS**. ElevenLabs TTS is a paid service — you will be billed by ElevenLabs based on character usage.
@@ -390,6 +390,10 @@ Please report security bugs through the [Patchstack Vulnerability Disclosure Pro
 We are looking for people to help translate this plugin. If you can help, we would love to hear from you.
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
+
+= 2.4.6 ( 27 Dec 2026 ) =
+Improved : The buttons on AtlasVoice's dashboard notices are easier to read.
+Improved : The plugin page and the upgrade page describe OpenAI's voices without the models that OpenAI turns off on 6 January 2027.
 
 = 2.4.5 ( 23 Dec 2026 ) =
 Security : Visitors no longer create MP3 files, so strangers cannot use your site to make audio or use up your voice allowance. Saved MP3s still play, and other posts use the visitor's browser voice.
@@ -648,6 +652,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.6 =
+Makes the buttons on dashboard notices easier to read. If you use the ChatGPT player of AtlasVoice Pro, update Pro to 3.5.5 before 6 January 2027.
 
 = 2.4.5 =
 Security update: visitors no longer create MP3 files, so strangers cannot use up your voice allowance. Choose which roles can in Customization. Saved MP3s still play. If you use AtlasVoice Pro, update it to 3.5.4 as well.

@@ -1295,6 +1295,8 @@ class TTA_Notices {
 	 * @return string Button HTML.
 	 */
 	private function render_button( $notice_id, $button, $border_color ) {
+		// White text is too weak on the yellow and green; every pair here is at least 4.5:1 (WCAG AA).
+		$text_color   = in_array( $border_color, array( '#ffc107', '#00a32a' ), true ) ? '#1d2327' : '#ffffff';
 		$btn_defaults = array(
 			'text'             => __( 'Click Here', 'text-to-audio' ),
 			'url'              => '#',
@@ -1313,7 +1315,7 @@ class TTA_Notices {
 
 		$btn_class = $btn['type'] === 'primary' ? 'button-primary' : 'button-secondary';
 		$btn_style = $btn['type'] === 'primary'
-			? 'background: ' . esc_attr( $border_color ) . '; border-color: ' . esc_attr( $border_color ) . '; padding: 8px 20px; height: auto; font-size: 14px;'
+			? 'color: ' . $text_color . '; background: ' . esc_attr( $border_color ) . '; border-color: ' . esc_attr( $border_color ) . '; padding: 8px 20px; height: auto; font-size: 14px;'
 			: 'padding: 8px 20px; height: auto; font-size: 14px;';
 
 		$data_attrs = '';
