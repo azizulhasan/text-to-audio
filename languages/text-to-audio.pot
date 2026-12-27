@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T16:12:56+00:00\n"
+"POT-Creation-Date: 2026-12-24T06:35:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: text-to-audio\n"
@@ -47,7 +47,7 @@ msgstr ""
 #: includes/TTA_Hooks.php:400
 #: includes/TTA_Notices.php:1694
 #: includes/TTA_Notices.php:1924
-#: includes/TTA_Rollback_Source_WordPress_Org.php:79
+#: includes/TTA_Rollback_Source_WordPress_Org.php:82
 msgid "AtlasVoice"
 msgstr ""
 
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: includes/TTA_Rollback.php:548
 #: includes/TTA_Rollback.php:558
-#: includes/TTA_Rollback_Source_WordPress_Org.php:177
+#: includes/TTA_Rollback_Source_WordPress_Org.php:180
 msgid "That version is not available."
 msgstr ""
 
@@ -2395,15 +2395,15 @@ msgstr ""
 msgid "The rollback did not finish. Your current version is still installed."
 msgstr ""
 
-#: includes/TTA_Rollback_Source_WordPress_Org.php:112
+#: includes/TTA_Rollback_Source_WordPress_Org.php:115
 msgid "Your posts play AtlasVoice TTS, which this version does not have. After going back, visitors hear the browser voice. Your account, key and MP3 files are kept, and AtlasVoice TTS returns when you update."
 msgstr ""
 
-#: includes/TTA_Rollback_Source_WordPress_Org.php:147
+#: includes/TTA_Rollback_Source_WordPress_Org.php:150
 msgid "WordPress.org could not be reached. Please try again in a few minutes."
 msgstr ""
 
-#: includes/TTA_Rollback_Source_WordPress_Org.php:161
+#: includes/TTA_Rollback_Source_WordPress_Org.php:164
 msgid "WordPress.org did not return any versions. Please try again later."
 msgstr ""
 
@@ -6665,7 +6665,7 @@ msgstr ""
 
 #: admin/js/pricing/index.js:42
 #: build/pricing/index.js:1
-msgid "Ultra-realistic ElevenLabs and OpenAI HD voices"
+msgid "Natural ElevenLabs and OpenAI voices"
 msgstr ""
 
 #: admin/js/pricing/index.js:43

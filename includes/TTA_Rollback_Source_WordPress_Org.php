@@ -28,6 +28,9 @@ class TTA_Rollback_Source_WordPress_Org extends TTA_Rollback_Source {
 	 * the release before it (TTA_Rollback_Source::pairing_entry()).
 	 */
 	const RELEASES = array(
+		'2.4.5'  => array(
+			'partner' => '3.5.4',
+		),
 		'2.4.4'  => array(
 			'partner'           => '3.5.3',
 			'security_fixed_in' => '2.4.5',
