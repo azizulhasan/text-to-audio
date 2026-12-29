@@ -54,6 +54,17 @@ class Audio_Makers {
 	}
 
 	/**
+	 * Does the choice "Visitors" work in this player? It does not when an older
+	 * add-on runs the player.
+	 *
+	 * @param int $player Player id.
+	 * @return bool
+	 */
+	public static function visitors_may_start_in( $player ) {
+		return self::visitors_may_start() && in_array( $player, self::visitor_players(), true );
+	}
+
+	/**
 	 * Players a visitor's play can start audio in.
 	 *
 	 * Free makes player 3's audio itself. An add-on that takes the players over

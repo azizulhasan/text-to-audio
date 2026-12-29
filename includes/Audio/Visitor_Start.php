@@ -31,7 +31,7 @@ class Visitor_Start {
 	 */
 	public static function is_available( $post ) {
 		$player = (int) get_player_id();
-		if ( ! Audio_Makers::visitors_may_start() || ! in_array( $player, Audio_Makers::visitor_players(), true ) ) {
+		if ( ! Audio_Makers::visitors_may_start_in( $player ) ) {
 			return false;
 		}
 		if ( 'publish' !== get_post_status( $post ) || ! is_post_type_viewable( $post->post_type ) || '' !== (string) $post->post_password ) {

@@ -963,6 +963,7 @@ class TTA_Notices {
 	/**
 	 * Visitors no longer make MP3s: tell the site's admin who does now, and how.
 	 * One notice for Free and Pro, because Free runs on every Pro site.
+	 * Not true, so not shown, while "Visitors" may start audio.
 	 */
 	private function register_audio_makers_notice() {
 		if ( ! self::visitors_made_audio_before( TTA_Rollback::version_history(), (int) get_player_id() ) ) {
@@ -983,7 +984,7 @@ class TTA_Notices {
 			'dismissible' => true,
 			'screens'     => self::atlasvoice_screens(),
 			'condition'   => function () {
-				return current_user_can( 'manage_options' );
+				return current_user_can( 'manage_options' ) && ! \TTA\Audio\Audio_Makers::visitors_may_start_in( (int) get_player_id() );
 			},
 			'buttons'     => array(
 				array(

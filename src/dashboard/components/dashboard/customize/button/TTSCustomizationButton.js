@@ -11,6 +11,7 @@ import {
 import { __ } from "@wordpress/i18n";
 import { postData } from "../../../context/utilities";
 import { MultiSelect } from "../../../context/MultiSelect";
+import { VISITORS, generateHelpText } from "./audioMakers";
 import Icon from "../../../Icon";
 import DemoLink from "../../../DemoLink";
 
@@ -312,10 +313,14 @@ export default function TTSCustomizationButton({
                       }
                       selectionLimit={100}
                       options={generateRoles.options}
+                      labels={{ [VISITORS]: __("Visitors", "text-to-audio") }}
                       onChange={handleChange}
                     />
                     <Form.Text>
-                      {__("Only for posts they can edit. Administrators can always generate. Visitors hear saved audio, or their browser's voice when a post has none.", "text-to-audio")}
+                      {generateHelpText(
+                        listeningBtnStyle?.buttonSettings?.who_can_generate_mp3_file || generateRoles.defaults,
+                        generateRoles.options
+                      )}
                     </Form.Text>
                   </Form.Group>
                 </Col>

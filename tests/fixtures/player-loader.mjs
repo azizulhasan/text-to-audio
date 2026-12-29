@@ -3,6 +3,7 @@
  * resolves, and puts stand-ins where a real browser is needed.
  */
 const STAND_INS = {
+    '@wordpress/i18n': 'export const __ = (text) => text;',
     plyr: 'export default class Plyr { constructor(media){ this.media = media; this.on = () => {}; } once(){} play(){} destroy(){ this.destroyed = true; } }',
     './AtlasVoiceAnalytics': 'export default class { trackPlay(){} trackPause(){} trackEnd(){} trackProgress(){} setAudioDuration(){} }',
 };
