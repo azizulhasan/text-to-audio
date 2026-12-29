@@ -54,7 +54,9 @@ class Text_Gate {
 			return new \WP_Error( 'invalid_post' );
 		}
 
-		if ( $post && ! self::may_make_audio( $post ) ) {
+		if ( $post && self::may_make_audio( $post ) ) {
+			Visitor_Start::make_way( $post, $body );
+		} elseif ( $post ) {
 			// An add-on's route checks a request, then Free's own does once more.
 			if ( Visitor_Start::is_approved( $body ) ) {
 				return $body;

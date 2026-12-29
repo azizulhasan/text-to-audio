@@ -162,7 +162,12 @@ class TTA_GTTS_Generation {
 			return self::ok( '', 'locked', false );
 		}
 
-		$result = TTA_AtlasVoice_Service::synthesize( $content, $language, 'post-' . $post_id, $total );
+		// A visitor's run removes parts of any other text first (Visitor_Start), so
+		// a part that is there now is this one: never pay for it twice.
+		$made   = $by_visitor && Batch_Merger::is_playable( $dir . $temp_title . '.mp3' );
+		$result = $made
+			? array( 'ok' => true, 'code' => '' )
+			: TTA_AtlasVoice_Service::synthesize( $content, $language, 'post-' . $post_id, $total );
 
 		// A batch that is only code or symbols has nothing to say: skip it and
 		// keep going instead of failing the whole post.
@@ -182,7 +187,7 @@ class TTA_GTTS_Generation {
 			}
 		}
 
-		if ( ! $skipped && ! TTA_Audio_Storage::put_contents( $dir . $temp_title . '.mp3', $result['audio'] ) ) {
+		if ( ! $skipped && ! $made && ! TTA_Audio_Storage::put_contents( $dir . $temp_title . '.mp3', $result['audio'] ) ) {
 			TTA_Generation_Lock::release( $post_id );
 
 			return self::failed( 'not_writable' );

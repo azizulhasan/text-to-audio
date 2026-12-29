@@ -3,6 +3,7 @@
 namespace TTA\Audio;
 
 use TTA\TTA_AtlasVoice_Service;
+use TTA\TTA_Generation_Lock;
 use TTA\TTA_Helper;
 
 defined( 'ABSPATH' ) || exit;
@@ -19,6 +20,9 @@ class Visitor_Start {
 
 	/** Transient name prefix; then the post id. Holds the parts, or that there are none. */
 	const TEXT = 'atlasvoice_visitor_text_';
+
+	/** Post meta: folder, name and text version of the parts a visitor's run left behind. */
+	const PARTS = '_atlasvoice_visitor_parts';
 
 	/** @var array|null The part this request may make. Only ever set here, never read from a request. */
 	private static $approved = null;
@@ -54,6 +58,9 @@ class Visitor_Start {
 		/**
 		 * Whether a visitor's play may start this post's first audio.
 		 *
+		 * A plugin that keeps a post from some visitors in its own way can return
+		 * false for that post.
+		 *
 		 * @param bool     $allowed Allowed.
 		 * @param \WP_Post $post    The post.
 		 * @param int      $player  Player id.
@@ -64,6 +71,9 @@ class Visitor_Start {
 	/**
 	 * What the page gives its player to start audio with; '' when it may not.
 	 *
+	 * Only a page served to somebody who is not signed in gives it: that page is
+	 * public, whatever keeps other posts for members.
+	 *
 	 * @param \WP_Post $post     The post.
 	 * @param string   $key      File key the page printed.
 	 * @param string   $name     File name the page printed.
@@ -71,7 +81,7 @@ class Visitor_Start {
 	 * @return string
 	 */
 	public static function page_token( $post, $key, $name, $own_text ) {
-		if ( $own_text || Audio_Makers::may_make( $post ) || ! self::is_available( $post ) ) {
+		if ( $own_text || is_user_logged_in() || Audio_Makers::may_make( $post ) || ! self::is_available( $post ) ) {
 			return '';
 		}
 
@@ -124,13 +134,6 @@ class Visitor_Start {
 			),
 		);
 
-		// Made since the page was opened: play it. Routes want some text before they
-		// look for the file; it is not approved, so it can never be spoken.
-		$saved = Text_Gate::with_saved_audio_key( array( 'content' => $names['name'], 'is_last_batch' => false ) + $body, $post );
-		if ( ! is_wp_error( $saved ) ) {
-			return $saved;
-		}
-
 		// The page shows another text, language or voice than the site has now, or
 		// it is a language the server does not see here: never guess.
 		$version = self::version( $post, $names );
@@ -138,8 +141,15 @@ class Visitor_Start {
 			return new \WP_Error( 'page_changed' );
 		}
 
+		// Made since the page was opened: play it. Routes want some text before they
+		// look for the file; it is not approved, so it can never be spoken.
+		$saved = Text_Gate::with_saved_audio_key( array( 'content' => $names['name'], 'is_last_batch' => false ) + $body, $post );
+		if ( ! is_wp_error( $saved ) ) {
+			return $saved;
+		}
+
 		$parts = 1 === $part
-			? self::open( $post, $visitor, $version )
+			? self::open( $post, $visitor, $version, $names['name'] )
 			: self::go_on( $post, $visitor, $version );
 		if ( is_wp_error( $parts ) ) {
 			return $parts;
@@ -223,10 +233,31 @@ class Visitor_Start {
 		if ( $is_last && '' !== TTA_Helper::atlasvoice_stored_audio_url( $post_id, $key ) ) {
 			Visitor_Run::stop( $post_id );
 			delete_transient( self::TEXT . $post_id );
+			delete_post_meta( $post_id, self::PARTS );
 
 			return;
 		}
 		Visitor_Run::wait( $post_id );
+	}
+
+	/**
+	 * Somebody who may make the audio starts it: remove the parts a visitor's run
+	 * left. They are cut in other places, so together they would repeat or miss text.
+	 *
+	 * @param \WP_Post $post The post.
+	 * @param array    $body Request body.
+	 */
+	public static function make_way( $post, $body ) {
+		if ( 1 !== TTA_Generation_Lock::batch_number( isset( $body['temp_title'] ) && is_scalar( $body['temp_title'] ) ? $body['temp_title'] : '' ) ) {
+			return;
+		}
+		$left = get_post_meta( $post->ID, self::PARTS, true );
+		if ( ! is_array( $left ) || TTA_Generation_Lock::is_active( $post->ID ) ) {
+			return;
+		}
+		Visitor_Run::stop( $post->ID );
+		Batch_Merger::delete_parts( $left['dir'], $left['name'] );
+		delete_post_meta( $post->ID, self::PARTS );
 	}
 
 	/**
@@ -235,12 +266,17 @@ class Visitor_Start {
 	 * @param \WP_Post $post    The post.
 	 * @param string   $visitor Who plays.
 	 * @param string   $version Which text.
+	 * @param string   $name    File name.
 	 * @return string[]|\WP_Error
 	 */
-	private static function open( $post, $visitor, $version ) {
+	private static function open( $post, $visitor, $version, $name ) {
 		$cached = self::cached( $post, $version );
 		if ( array() === $cached ) {
 			return new \WP_Error( 'text_not_available' );
+		}
+		// An editor's run has the post: its parts must stay.
+		if ( TTA_Generation_Lock::is_active( $post->ID ) ) {
+			return new \WP_Error( 'locked' );
 		}
 		if ( ! Visitor_Run::start( $post->ID, $visitor, $version ) ) {
 			return new \WP_Error( 'locked' );
@@ -268,6 +304,23 @@ class Visitor_Start {
 
 			return $parts;
 		}
+		if ( ! Daily_Limit::take_characters( array_sum( array_map( 'mb_strlen', $parts ) ) ) ) {
+			Visitor_Run::stop( $post->ID );
+			Daily_Limit::give_back( 'site' );
+
+			return new \WP_Error( 'daily_limit' );
+		}
+
+		// Parts on disk may be joined into the audio: keep only those of this very text.
+		$left = array(
+			'dir'     => TTA_Helper::atlasvoice_player_audio_dir( (int) get_player_id() ) . TTA_Helper::get_post_date( $post ) . '/',
+			'name'    => $name,
+			'version' => $version,
+		);
+		if ( ! $cached || get_post_meta( $post->ID, self::PARTS, true ) !== $left ) {
+			Batch_Merger::delete_parts( $left['dir'], $left['name'] );
+		}
+		update_post_meta( $post->ID, self::PARTS, wp_slash( $left ) );
 		Visitor_Run::set_parts( $post->ID, count( $parts ) );
 
 		return $parts;
@@ -334,7 +387,10 @@ class Visitor_Start {
 		$from = array( $post->ID, TTA_Helper::atlasvoice_content_hash( $post ), $post->post_excerpt, $post->post_modified_gmt, $names, (int) get_player_id(), get_locale() );
 		$from[] = get_post_meta( $post->ID, 'tts_pro_custom_css_selectors', true );
 		foreach ( array( 'tta_settings_data', 'tta_listening_settings', 'tts_text_aliases', 'tta_compatible_data' ) as $option ) {
-			$from[] = get_option( $option );
+			$value = (array) get_option( $option );
+			// A list of posts whose cache is to be cleared: any saved post changes it.
+			unset( $value['tta__settings_clear_cache'] );
+			$from[] = $value;
 		}
 
 		return md5( (string) wp_json_encode( $from ) );

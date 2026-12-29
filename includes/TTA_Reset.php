@@ -92,6 +92,7 @@ class TTA_Reset {
 
         // 4. Post meta
         $meta_keys = array(
+            '_atlasvoice_visitor_parts',
             'tts_mp3_file_urls',
             'tts_is_mp3_file_url_exists',
             'atlasVoice_analytics',

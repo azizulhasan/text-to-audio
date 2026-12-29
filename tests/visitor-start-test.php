@@ -304,10 +304,11 @@ remove_filter( 'atlasvoice_service_auto_connect', '__return_true' );
 foreach ( array( 'subscriber' => true, 'contributor' => true, 'editor' => true ) as $role => $starts ) {
 	reset_site();
 	$user = wp_insert_user( array( 'user_login' => $role . getmypid(), 'user_pass' => wp_generate_password(), 'role' => $role ) );
-	$post = make_post( $long );
+	$post  = make_post( $long );
+	$token = page( $post )['extra']['visitor_start'];
 	wp_set_current_user( $user );
 	add_filter( 'atlasvoice_visitor_daily_limit', '__return_zero' );
-	$token = page( $post )['extra']['visitor_start'];
+	check( "{$role}, not chosen: only a public page lets a play start", '', page( $post )['extra']['visitor_start'] );
 	check( "{$role}, not chosen: the same limits", array( 'daily_limit', 0 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), count( $spoken ) ) );
 	remove_filter( 'atlasvoice_visitor_daily_limit', '__return_zero' );
 	check( "{$role}, not chosen: starts as a visitor", 'completed', code( play( $post, $token, forged() ) ) );
@@ -379,6 +380,121 @@ $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHE
 \TTA\TTA_Generation_Lock::release( $post->ID ); // Older than its 90 seconds too.
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_atlasvoice\\_claim%'" ); // Ends with the request.
 check( 'a run that was left is taken over', 'completed', code( play( $post, $token ) ) );
+
+/** The visitor closes the page: the run, the lock and the claims are over. */
+function leave( $post ) {
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = REPLACE( option_value, '\"until\":', '\"until\":5,\"was\":' ) WHERE option_name = %s", Visitor_Run::PREFIX . $post->ID ) );
+	\TTA\TTA_Generation_Lock::release( $post->ID );
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_atlasvoice\\_claim%'" );
+	wp_cache_flush();
+}
+/** Names of the part files of a post. */
+function part_files( $post ) {
+	$dir   = TTA_Helper::atlasvoice_player_audio_dir( 3 ) . TTA_Helper::get_post_date( $post ) . '/';
+	$found = preg_grep( '/^' . preg_quote( page( $post )['extra']['file_name'], '/' ) . '-\d+\./', scandir( $dir ) );
+	return array_values( $found );
+}
+
+// Left in the middle, then played again: only the missing parts are made.
+reset_site();
+$post  = make_post( $long );
+$token = page( $post )['extra']['visitor_start'];
+ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
+ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 2 ) );
+leave( $post );
+check( 'left and played again: finished', 'completed', code( play( $post, $token ) ) );
+check( 'left and played again: every part is paid for once', $parts, count( $spoken ) );
+
+// Left in the middle, then the post is edited: nothing of the old text comes back.
+reset_site();
+$post  = make_post( str_replace( 'quick brown', 'secret', $long ) );
+$token = page( $post )['extra']['visitor_start'];
+for ( $i = 1; $i < $parts; $i++ ) {
+	ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => $i ) );
+}
+leave( $post );
+wp_update_post( array( 'ID' => $post->ID, 'post_content' => wp_slash( $long ) ) );
+$post  = get_post( $post->ID );
+$token = page( $post )['extra']['visitor_start'];
+$first = ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
+check( 'edited: only the new first part is there', 1, count( part_files( $post ) ) );
+check( 'edited: the last part alone makes no audio', array( false, '' ), array( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => $first['data']['parts'] ) )['status'], TTA_Helper::atlasvoice_stored_audio_url( $post->ID, page( $post )['extra']['file_url_key'] ) ) );
+
+// Left in the middle, then an administrator makes the audio.
+reset_site();
+$post  = make_post( $long );
+$extra = page( $post )['extra'];
+ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 1 ) );
+ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 2 ) );
+$mine = array( 'post_id' => $post->ID, 'user_id' => 'admin', 'title' => $extra['file_name'], 'temp_title' => $extra['file_name'] . '-1', 'content' => 'Cut by the browser.', 'is_last_batch' => false, 'path' => $extra['date'], 'settings' => array( 'language' => $extra['language'], 'file_url_key' => $extra['file_url_key'] ) );
+wp_set_current_user( 1 );
+check( 'an administrator waits for a run in progress', array( 'locked', 2 ), array( code( ask( $mine ) ), count( part_files( $post ) ) ) );
+leave( $post );
+check( 'an administrator starts: the visitor\'s parts are gone', array( 'batch_stored', 1 ), array( code( ask( $mine ) ), count( part_files( $post ) ) ) );
+wp_set_current_user( 0 );
+$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+$before                 = counted( 'site' );
+check( 'a visitor waits for the administrator\'s run, uncounted, and leaves its parts', array( 'locked', $before, 1 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 1 ) ) ), counted( 'site' ), count( part_files( $post ) ) ) );
+
+// The parts of another post stay.
+$dir = trailingslashit( get_temp_dir() ) . 'av-parts-' . getmypid() . '/';
+mkdir( $dir );
+foreach ( array( 'a-1.mp3', 'a-12.skip', 'a-2.txt.json', 'a-2.avtim.json', 'a.mp3', 'a-b-1.mp3', 'ba-1.mp3', 'a-1.mp3.tmp', 'a-1234.mp3' ) as $file ) { touch( $dir . $file ); }
+\TTA\Audio\Batch_Merger::delete_parts( $dir, 'a' );
+check( 'only this name\'s parts are removed', array( 'a-1.mp3.tmp', 'a-1234.mp3', 'a-b-1.mp3', 'a.mp3', 'ba-1.mp3' ), array_values( array_diff( scandir( $dir ), array( '.', '..' ) ) ) );
+array_map( 'unlink', glob( $dir . '*' ) );
+rmdir( $dir );
+
+// Saving another post changes a list inside the settings; an open page still works.
+reset_site();
+$post  = make_post( $long );
+$token = page( $post )['extra']['visitor_start'];
+update_option( 'tta_settings_data', array( 'tta__settings_clear_cache' => array( 5, 6 ) ) + (array) get_option( 'tta_settings_data' ) );
+forget();
+check( 'another post saved: the open page can still start', 'completed', code( play( $post, $token ) ) );
+check( 'saved audio is not told to a made-up token', 'page_changed', code( ask( array( 'post_id' => $post->ID, 'visitor_start' => 'x', 'part' => 1 ) ) ) );
+
+// The characters visitors may use in a day.
+reset_site();
+$post  = make_post( $long );
+$token = page( $post )['extra']['visitor_start'];
+$size  = mb_strlen( Post_Text::build( $post, 3 ) );
+$few   = function () use ( &$size ) { return $size; };
+add_filter( 'atlasvoice_visitors_site_daily_characters', $few );
+$size -= 100;
+check( 'more characters than the day has: nothing is made', array( 'daily_limit', 0, 0, 0 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), count( $spoken ), counted( 'site' ), counted( 'characters' ) ) );
+$size += 100;
+check( 'as many as the day has: made', 'completed', code( play( $post, $token ) ) );
+$p = make_post( 'One short sentence.' );
+check( 'nothing is left for another post', 'daily_limit', code( play( $p, page( $p )['extra']['visitor_start'] ) ) );
+remove_filter( 'atlasvoice_visitors_site_daily_characters', $few );
+check( 'default characters', 300000, Daily_Limit::PER_SITE_CHARACTERS );
+
+// IPv4 addresses some servers write as IPv6.
+$_SERVER['REMOTE_ADDR'] = '203.0.113.5';
+$four                   = Daily_Limit::visitor();
+$_SERVER['REMOTE_ADDR'] = '::ffff:203.0.113.5';
+check( 'the same address written as IPv6', $four, Daily_Limit::visitor() );
+$_SERVER['REMOTE_ADDR'] = '::ffff:203.0.113.6';
+check( 'another address written as IPv6', false, $four === Daily_Limit::visitor() );
+
+// The site is at its limit: new visitors add no rows.
+reset_site();
+add_filter( 'atlasvoice_visitors_site_daily_limit', '__return_zero' );
+Daily_Limit::take( Daily_Limit::visitor() );
+check( 'site at its limit: no row for a visitor', 0, rows( Daily_Limit::PREFIX ) );
+remove_filter( 'atlasvoice_visitors_site_daily_limit', '__return_zero' );
+
+// What this visitor's browser says about itself is not on everybody's page.
+$_SERVER['HTTP_REFERER'] = 'https://visitor.test/';
+$seen                    = null;
+$look                    = function ( $html ) use ( &$seen ) { $seen = $_SERVER['HTTP_REFERER'] ?? ''; return $html; };
+add_filter( 'the_content', $look );
+Post_Text::build( make_post( 'One short sentence.' ), 3 );
+remove_filter( 'the_content', $look );
+check( 'the visitor\'s own headers are set aside and put back', array( '', 'https://visitor.test/' ), array( $seen, $_SERVER['HTTP_REFERER'] ) );
+unset( $_SERVER['HTTP_REFERER'] );
 
 // Another server starts the same post between this one's look and its insert.
 reset_site();

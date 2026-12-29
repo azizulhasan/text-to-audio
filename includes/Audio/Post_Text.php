@@ -115,7 +115,7 @@ class Post_Text {
 			}
 		}
 		// phpcs:disable WordPress.Security.NonceVerification -- set aside and put back, never read.
-		$request   = array( $_GET, $_POST, $_REQUEST, $_COOKIE );
+		$request   = array( $_GET, $_POST, $_REQUEST, $_COOKIE, $_SERVER );
 		$no_player = '__return_false';
 		$level     = ob_get_level();
 		ob_start();
@@ -126,6 +126,7 @@ class Post_Text {
 			$_POST    = array();
 			$_REQUEST = array();
 			$_COOKIE  = array();
+			unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_USER_AGENT'], $_SERVER['HTTP_ACCEPT_LANGUAGE'] );
 			wp_set_current_user( 0 );
 			add_filter( 'tta_should_load_button', $no_player, PHP_INT_MAX );
 
@@ -158,7 +159,7 @@ class Post_Text {
 				ob_end_clean();
 			}
 			remove_filter( 'tta_should_load_button', $no_player, PHP_INT_MAX );
-			list( $_GET, $_POST, $_REQUEST, $_COOKIE ) = $request;
+			list( $_GET, $_POST, $_REQUEST, $_COOKIE, $_SERVER ) = $request;
 			foreach ( self::LOOP_GLOBALS as $name ) {
 				if ( array_key_exists( $name, $loop ) ) {
 					$GLOBALS[ $name ] = $loop[ $name ];

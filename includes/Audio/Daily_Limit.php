@@ -22,6 +22,9 @@ class Daily_Limit {
 	/** New MP3s all visitors together may start in a day. */
 	const PER_SITE = 50;
 
+	/** Characters all visitors together may have made into audio in a day: what voice providers bill. */
+	const PER_SITE_CHARACTERS = 300000;
+
 	/**
 	 * Count one more MP3, when both limits allow it.
 	 *
@@ -43,16 +46,34 @@ class Daily_Limit {
 		 */
 		$per_site = (int) apply_filters( 'atlasvoice_visitors_site_daily_limit', self::PER_SITE );
 
-		if ( ! self::add( $visitor, $per_visitor ) ) {
+		// The site first: once it is at its limit, no rows of new visitors are added.
+		if ( ! self::add( 'site', $per_site ) ) {
 			return false;
 		}
-		if ( ! self::add( 'site', $per_site ) ) {
-			self::give_back( $visitor );
+		if ( ! self::add( $visitor, $per_visitor ) ) {
+			self::give_back( 'site' );
 
 			return false;
 		}
 
 		return true;
+	}
+
+	/**
+	 * Count the characters of an MP3 a visitor starts, when the site's limit allows them.
+	 *
+	 * @param int $characters Length of the whole text.
+	 * @return bool False: the limit is reached and nothing was counted.
+	 */
+	public static function take_characters( $characters ) {
+		/**
+		 * Characters all visitors together may have made into audio in a day.
+		 *
+		 * @param int $limit 0 lets no visitor start audio.
+		 */
+		$limit = (int) apply_filters( 'atlasvoice_visitors_site_daily_characters', self::PER_SITE_CHARACTERS );
+
+		return self::add( 'characters', $limit, max( 1, (int) $characters ) );
 	}
 
 	/**
@@ -88,6 +109,8 @@ class Daily_Limit {
 		 * @param string $address IP address.
 		 */
 		$address = (string) apply_filters( 'atlasvoice_visitor_address', $address );
+		// Some servers write IPv4 as "::ffff:192.0.2.1".
+		$address = (string) preg_replace( '/^::ffff:(?=[\d.]+$)/i', '', $address );
 		$binary  = filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? inet_pton( $address ) : false;
 		if ( $binary ) {
 			$address = bin2hex( substr( $binary, 0, 8 ) ); // One IPv6 home or phone has the whole /64.
@@ -99,11 +122,12 @@ class Daily_Limit {
 	/**
 	 * Raise a counter unless it is at its limit.
 	 *
-	 * @param string $who   "site" or a visitor.
+	 * @param string $who   "site", "characters" or a visitor.
 	 * @param int    $limit Limit.
+	 * @param int    $by    How much to add.
 	 * @return bool
 	 */
-	private static function add( $who, $limit ) {
+	private static function add( $who, $limit, $by = 1 ) {
 		global $wpdb;
 
 		if ( $limit < 1 ) {
@@ -118,7 +142,7 @@ class Daily_Limit {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- count and check in one step.
-		$rows = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + 1 WHERE option_name = %s AND option_value + 0 < %d", $name, $limit ) );
+		$rows = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + %d WHERE option_name = %s AND option_value + %d <= %d", $by, $name, $by, $limit ) );
 
 		return 1 === (int) $rows;
 	}

@@ -145,6 +145,20 @@ class Batch_Merger {
 	}
 
 	/**
+	 * Remove the batch files of a name, and the notes beside them.
+	 *
+	 * @param string $dir   Folder with a trailing slash.
+	 * @param string $title Final file name without extension.
+	 */
+	public static function delete_parts( $dir, $title ) {
+		foreach ( is_dir( $dir ) ? (array) scandir( $dir ) : array() as $file ) {
+			if ( preg_match( '/^' . preg_quote( $title, '/' ) . '-\d{1,3}\.(?:mp3|skip|txt\.json|avtim\.json)$/D', (string) $file ) ) {
+				wp_delete_file( $dir . $file );
+			}
+		}
+	}
+
+	/**
 	 * Is batch 1 there, as audio or as a skip marker?
 	 *
 	 * @param string $base Batch path without extension.
@@ -158,7 +172,7 @@ class Batch_Merger {
 	 * @param string $file
 	 * @return bool
 	 */
-	private static function is_playable( $file ) {
+	public static function is_playable( $file ) {
 		return is_file( $file ) && filesize( $file ) >= self::MIN_PART_BYTES;
 	}
 }
