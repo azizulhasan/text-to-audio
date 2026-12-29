@@ -230,6 +230,7 @@ Third-party services that may be contacted:
 = AtlasAiDev Tracker (track.atlasaidev.com) =
 
 **Opt-in, off by default** (stored in option `text-to-audio_allow_tracking`; revocable anytime). When enabled, sends usage telemetry — plugin/WordPress/PHP versions, site language, enabled features, site name and URL, admin email, and the site's outbound public IP (resolved via icanhazip.com) — so AtlasAiDev can prioritise improvements. No visitor/listener data is sent.
+Separately, using the deactivation form sends your answer, the install time, site details and IP, your name and email.
 Provided by AtlasAiDev — Terms: https://atlasaidev.com/terms-and-conditions/ Privacy: https://atlasaidev.com/privacy-policy/
 
 = AtlasVoice speech service (api.atlasvoice.cloud) =

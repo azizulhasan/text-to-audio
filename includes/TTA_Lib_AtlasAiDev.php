@@ -225,6 +225,7 @@ final class TTA_Lib_AtlasAiDev {
 
         // Enrich tracking payload with plugin-specific usage telemetry.
         add_filter( $projectSlug . '_tracker_data', array( $this, 'get_plugin_telemetry' ), 10, 1 );
+        add_filter( $projectSlug . '_uninstall_reason_data', array( $this, 'add_install_time' ), 10, 1 );
 
         $this->insights->init();
     }
@@ -306,8 +307,29 @@ final class TTA_Lib_AtlasAiDev {
                 esc_html__( 'Your name and email address.', 'text-to-audio' ),
                 esc_html__( 'Which text-to-speech engine and voice settings are selected.', 'text-to-audio' ),
                 esc_html__( 'Feature usage flags (analytics, aliases, download, CSS selectors — no content data).', 'text-to-audio' ),
+                esc_html__( 'The time the plugin was installed (only when you answer the deactivation form).', 'text-to-audio' ),
             )
         );
+
+        return $data;
+    }
+
+    /**
+     * TTS-432: send the install time with the answer to the deactivation form.
+     *
+     * Someone who picks no reason, or "I rather wouldn't say", sends what they did before.
+     *
+     * @param array $data The answer being sent.
+     *
+     * @return array
+     */
+    public function add_install_time( $data ) {
+        $reason       = isset( $data['reason_id'] ) ? $data['reason_id'] : '';
+        $installed_at = (int) get_option( 'tta_activated_at', 0 );
+
+        if ( $installed_at > 0 && ! in_array( $reason, array( '', 'none', 'no-comment' ), true ) ) {
+            $data['installed_at'] = $installed_at;
+        }
 
         return $data;
     }
