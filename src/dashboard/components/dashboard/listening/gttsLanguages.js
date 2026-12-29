@@ -97,14 +97,32 @@ export const GTTS_LANGUAGES = {
  * @returns {string}
  */
 export function pickAtlasVoiceLanguage(code) {
+  return findAtlasVoiceLanguage(code) || "en";
+}
+
+/**
+ * TTS-430: can AtlasVoice TTS speak this language? The wizard says so when not,
+ * instead of quietly reading the site in English.
+ *
+ * @param {string} code e.g. "fa-IR". No code counts as spoken.
+ * @returns {boolean}
+ */
+export function hasAtlasVoiceLanguage(code) {
+  return !code || !!findAtlasVoiceLanguage(code);
+}
+
+/** Codes WordPress and browsers use for a language the service names otherwise. */
+const SERVICE_CODE = { nb: "no", nn: "no", tl: "fil" };
+
+function findAtlasVoiceLanguage(code) {
   const codes = Object.keys(GTTS_LANGUAGES);
   const wanted = String(code || "").toLowerCase().replace("_", "-");
-  const base = wanted.split("-")[0];
+  const first = wanted.split("-")[0];
+  const base = SERVICE_CODE[first] || first;
 
   return (
     codes.find((c) => c.toLowerCase() === wanted) ||
     codes.find((c) => c.toLowerCase() === base) ||
-    codes.find((c) => c.toLowerCase().split("-")[0] === base) ||
-    "en"
+    codes.find((c) => c.toLowerCase().split("-")[0] === base)
   );
 }
