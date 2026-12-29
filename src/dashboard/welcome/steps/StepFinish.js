@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { proUrl } from '../../proUrl';
+import { publishedPosts } from '../publishedPosts';
 
 const wizardData = window.ttsWizardData || {};
 
@@ -40,9 +41,7 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMc
         }
     };
 
-    const postTypes = wizardData.post_types || [];
-    const matched = postTypes.find((pt) => pt.slug === selectedPostType);
-    const postTypeLabel = matched ? matched.label : selectedPostType;
+    const published = publishedPosts(wizardData, selectedPostType);
 
     /* ------------------------------------------------------------------ */
     /*  Styles                                                             */
@@ -298,6 +297,16 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMc
         },
     };
 
+    const nothingPublished = !published.url && (
+        <p style={{ ...styles.subheading, fontSize: 13, marginTop: 12, marginBottom: 0 }}>
+            {sprintf(
+                /* translators: %s: post type label (e.g. "Posts", "Pages") */
+                __('Nothing is published in %s yet, so there is no page to show the player on.', 'text-to-audio'),
+                published.label
+            )}
+        </p>
+    );
+
     return (
         <div style={styles.wrapper}>
             {/* ============================================================ */}
@@ -330,13 +339,13 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMc
                             {sprintf(
                                 /* translators: %s: post type label (e.g. "Posts", "Pages") */
                                 __('The audio player is now visible to visitors on all your %s.', 'text-to-audio'),
-                                postTypeLabel
+                                published.label
                             )}
                         </p>
                         <div style={styles.buttons}>
-                            {wizardData.latest_post_url && (
+                            {published.url && (
                                 <a
-                                    href={wizardData.latest_post_url}
+                                    href={published.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     style={styles.btnPrimary}
@@ -373,6 +382,7 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMc
                                 </a>
                             )}
                         </div>
+                        {nothingPublished}
                     </>
                 ) : (
                     <>
@@ -394,6 +404,20 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMc
                                 {goingLive ? __('Going live\u2026', 'text-to-audio') : __('Go Live now', 'text-to-audio')}
                                 <span aria-hidden="true">{'\u2192'}</span>
                             </button>
+                            {/* TTS-431: a signed-in admin sees the player while the site is in staging. */}
+                            {published.url && (
+                                <a
+                                    href={published.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={styles.btnSecondary}
+                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fff5f2'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+                                >
+                                    {__('View Player on Your Site', 'text-to-audio')}
+                                    <span aria-hidden="true">{'\u2197'}</span>
+                                </a>
+                            )}
                             <a
                                 href={wizardData.dashboard_url || '#'}
                                 style={styles.btnSecondary}
@@ -403,6 +427,7 @@ const StepFinish = ({ selectedPostType, listening, customize, analytics, atlasMc
                                 {__('Stay in Staging', 'text-to-audio')}
                             </a>
                         </div>
+                        {nothingPublished}
                         {liveErr && (
                             <p style={{ marginTop: 12, fontSize: 13, color: '#b32d2e' }}>{liveErr}</p>
                         )}
