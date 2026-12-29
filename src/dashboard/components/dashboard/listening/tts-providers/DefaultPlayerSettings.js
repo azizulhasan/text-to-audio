@@ -63,7 +63,11 @@ export default function DefaultPlayerSettings({
               value={listeningSettings.tta__listening_voice}
               className="tta_orange_speak_select"
             >
-              <option disabled>{__("Default Listening Voice", "text-to-audio")}</option>
+              {/* TTS-430: no voice saved means "each device picks its own". Without this entry the list
+                  showed the first (English) voice, and Save stored it. */}
+              <option value="" disabled={!!listeningSettings.tta__listening_voice}>
+                {__("Default Listening Voice", "text-to-audio")}
+              </option>
               {currentPlayerFilteredVoices.map((voice, index) => (
                 <option
                   key={index}

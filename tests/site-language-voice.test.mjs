@@ -107,3 +107,8 @@ test('Listening offers the saved language even when this browser has no voice fo
     const page = source('src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js');
     assert.match(page, /!languages\.includes\(savedLang\)\) \{\s*languages\.unshift\(savedLang\)/);
 });
+
+test('Listening page: with no saved voice, "Default Listening Voice" is the choice that is saved', () => {
+    const page = source('src/dashboard/components/dashboard/listening/tts-providers/DefaultPlayerSettings.js');
+    assert.match(page, /<option value="" disabled=\{!!listeningSettings\.tta__listening_voice\}>\s*\{__\("Default Listening Voice"/);
+});
