@@ -54,6 +54,29 @@ class Text_Gate {
 			return new \WP_Error( 'invalid_post' );
 		}
 
+		if ( $post && ! self::may_make_audio( $post ) ) {
+			// An add-on's route checks a request, then Free's own does once more.
+			if ( Visitor_Start::is_approved( $body ) ) {
+				return $body;
+			}
+			if ( ! empty( $body['visitor_start'] ) ) {
+				$saved = self::check_values( $body, $post );
+
+				return is_wp_error( $saved ) ? Visitor_Start::body( $body, $post ) : $saved;
+			}
+		}
+
+		return self::check_values( $body, $post );
+	}
+
+	/**
+	 * Check the values a player sends for a post it may play.
+	 *
+	 * @param array         $body Decoded JSON body from the player.
+	 * @param \WP_Post|null $post The post; none for the admin's own preview.
+	 * @return array|\WP_Error
+	 */
+	private static function check_values( $body, $post ) {
 		$title      = isset( $body['title'] ) ? (string) $body['title'] : '';
 		$temp_title = isset( $body['temp_title'] ) ? (string) $body['temp_title'] : '';
 
@@ -121,7 +144,7 @@ class Text_Gate {
 	 * @param \WP_Post $post The post.
 	 * @return array|\WP_Error
 	 */
-	private static function with_saved_audio_key( $body, $post ) {
+	public static function with_saved_audio_key( $body, $post ) {
 		$settings = isset( $body['settings'] ) && is_array( $body['settings'] ) ? $body['settings'] : array();
 		$key      = isset( $settings['file_url_key'] ) && is_string( $settings['file_url_key'] ) ? sanitize_text_field( $settings['file_url_key'] ) : '';
 		if ( '' !== $key && '' !== TTA_Helper::atlasvoice_stored_audio_url( $post->ID, $key ) ) {

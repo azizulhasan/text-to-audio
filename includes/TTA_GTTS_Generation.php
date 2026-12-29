@@ -5,6 +5,7 @@ namespace TTA;
 use TTA\Audio\Batch_Merger;
 use TTA\Audio\Part_Claim;
 use TTA\Audio\Text_Gate;
+use TTA\Audio\Visitor_Start;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,7 +41,8 @@ class TTA_GTTS_Generation {
 		// The same server checks as Pro's players (post, file name, folder, size).
 		$body = Text_Gate::check( $body );
 		if ( is_wp_error( $body ) ) {
-			return self::fail( $body->get_error_code() );
+			// Another visitor's play is making it: the player waits, then plays it.
+			return 'locked' === $body->get_error_code() ? self::ok( '', 'locked', false ) : self::fail( $body->get_error_code() );
 		}
 		$batch_no = (int) $body['batch_no'];
 
@@ -113,12 +115,18 @@ class TTA_GTTS_Generation {
 		}
 
 		// Everybody hears the audio a post has (above). Only the people chosen in
-		// "Who Can Generate MP3 File" make a new file.
-		if ( ! Text_Gate::may_make_audio( $post ) ) {
+		// "Who Can Generate MP3 File" make a new file, or start one ("Visitors").
+		$by_visitor = Visitor_Start::is_approved( $body );
+		if ( ! $by_visitor && ! Text_Gate::may_make_audio( $post ) ) {
 			return self::fail( 'audio_not_allowed' );
 		}
 
 		if ( ! TTA_AtlasVoice_Service::is_connected() ) {
+			// A visitor's play never connects the site to the service.
+			if ( $by_visitor ) {
+				return self::failed( 'not_connected' );
+			}
+
 			/**
 			 * Whether to connect to the service automatically with the admin email
 			 * when a batch arrives on a site that never connected. Off in Free:

@@ -639,6 +639,7 @@ class TTA_Helper
                 'allowed_languages' => $allowed_languages,
                 'enterprise_version' => isset($GTranslate['enterprise_version']) ? $GTranslate['enterprise_version'] : '',
                 'pro_version' => isset($GTranslate['pro_version']) ? $GTranslate['pro_version'] : '',
+                'default_language' => isset($GTranslate['default_language']) ? $GTranslate['default_language'] : '',
             ],
             'sitepress-multilingual-cms/sitepress.php' => [
                 'type' => 'class',
@@ -902,10 +903,11 @@ class TTA_Helper
      * @param string $find             Alias text as typed by the site owner.
      * @param string $replace          What the alias should be read as.
      * @param bool   $apply_to_numbers Treat the example's numbers as any number.
+     * @param bool   $case_insensitive Match capitals and small letters alike.
      *
      * @return string
      */
-    public static function replace_alias( $text, $find, $replace, $apply_to_numbers = false )
+    public static function replace_alias( $text, $find, $replace, $apply_to_numbers = false, $case_insensitive = false )
     {
         $find    = (string) $find;
         $replace = (string) $replace;
@@ -950,7 +952,7 @@ class TTA_Helper
         $no_space = '\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}';
         $before   = preg_match( '/^(?![' . $no_space . '])[\p{L}\p{N}]/u', $find ) ? '(?<![\p{L}\p{N}])' : '';
         $after    = preg_match( '/(?![' . $no_space . '])[\p{L}\p{N}]$/u', $find ) ? '(?![\p{L}\p{N}])' : '';
-        $result   = preg_replace( '/' . $before . $source . $after . '/u', $template, $text );
+        $result   = preg_replace( '/' . $before . $source . $after . ( $case_insensitive ? '/iu' : '/u' ), $template, $text );
 
         return null === $result ? str_replace( $find, $replace, $text ) : $result;
     }
