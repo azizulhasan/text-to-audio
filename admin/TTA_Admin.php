@@ -293,6 +293,7 @@ class TTA_Admin
         // current_post_id, atlasvoice_resolved_rule). The filter callback is in
         // `\TTA\AtlasVoice\LocalizeData::inject_lazy`.
         $this->localize_data = apply_filters( 'atlasvoice_localize_data_lazy', $this->localize_data );
+        $this->refresh_request_nonces();
 
         // TTS-249: recompute the player registry + current id lazily. The
         // constructor runs on plugins_loaded — BEFORE Pro registers its
@@ -547,6 +548,19 @@ class TTA_Admin
         // TTS-247: escape happens inside tta_get_button_content (wp_kses
         // with a small allow-list around the tts__listening_button output).
         return tta_get_button_content($customize, true);
+    }
+
+    /**
+     * TTS-333: make the nonces when the scripts are printed. The constructor runs on
+     * plugins_loaded; some servers set the logged-in user later, and WordPress then
+     * refuses the early nonce ("Cookie check failed"). Same user = same value.
+     *
+     * @return void
+     */
+    private function refresh_request_nonces()
+    {
+        $this->localize_data['rest_nonce'] = wp_create_nonce( 'wp_rest' );
+        $this->localize_data['nonce']      = wp_create_nonce( TEXT_TO_AUDIO_NONCE );
     }
 
     /**
@@ -844,6 +858,7 @@ class TTA_Admin
         // and the first-visit auto-detect couldn't key saved selectors
         // to the right CPT. Same filter, same callback — idempotent.
         $this->localize_data = apply_filters( 'atlasvoice_localize_data_lazy', $this->localize_data );
+        $this->refresh_request_nonces();
 
         $player_id = get_player_id();
 

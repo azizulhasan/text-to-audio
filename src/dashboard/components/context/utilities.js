@@ -17,6 +17,46 @@ export const addScripts = (scripts) => {
 };
 
 /**
+ * TTS-333: fetch with the page's REST nonce. When WordPress refuses that nonce
+ * (403 rest_cookie_invalid_nonce), get a fresh one from WordPress once, keep it for
+ * later requests, and send the same request once more. Other answers are returned
+ * as they are. Dashboard only: front-end pages carry no admin_url, so no retry there.
+ * Free and Pro each hold a copy of this function: change both.
+ */
+export const fetchWithNonce = async (url, options = {}) => {
+    const send = () => fetch(url, {
+        ...options,
+        headers: { ...options.headers, 'X-WP-Nonce': window.ttsObj?.rest_nonce ?? window.ttsObjPro?.rest_nonce },
+    });
+
+    const response = await send();
+    const adminUrl = window.ttsObj?.admin_url ?? window.ttsObjPro?.admin_url;
+    if (403 !== response.status || !adminUrl) {
+        return response;
+    }
+    const error = await response.clone().json().catch(() => null);
+    if ('rest_cookie_invalid_nonce' !== error?.code) {
+        return response;
+    }
+
+    const nonce = await fetch(adminUrl + 'admin-ajax.php?action=rest-nonce', { credentials: 'same-origin' })
+        .then((res) => (res.ok ? res.text() : ''))
+        .then((text) => text.trim())
+        .catch(() => '');
+    // WordPress answers "0" when the login has ended.
+    if (!/^[0-9a-f]{10}$/.test(nonce)) {
+        return response;
+    }
+    [window.ttsObj, window.ttsObjPro, window.tta_obj].forEach((data) => {
+        if (data) {
+            data.rest_nonce = nonce;
+        }
+    });
+
+    return send();
+};
+
+/**
  * Post data method.
  * @param {url} url api url
  * @param {method} method request type
@@ -27,19 +67,13 @@ export const postData = async (url = "", data = {}, $method = "POST") => {
 
     let response = '';
     if ($method === 'GET') {
-        response = await fetch(url, {
+        response = await fetchWithNonce(url, {
             method: $method, // *GET, POST, PUT, DELETE, etc.
-            headers: {
-                'X-WP-Nonce': ttsObj.rest_nonce
-            },
         });
     } else {
-        response = await fetch(url, {
+        response = await fetchWithNonce(url, {
             method: $method, // *GET, POST, PUT, DELETE, etc.
             body: data, // body data type must match "Content-Type" header
-            headers: {
-                'X-WP-Nonce': ttsObj.rest_nonce
-            },
         });
     }
 
@@ -56,15 +90,12 @@ export const postData = async (url = "", data = {}, $method = "POST") => {
  */
 export const postWithoutImage = async (url = "", data = {}) => {
     // Default options are marked with *
-    const response = await fetch(url, {
+    const response = await fetchWithNonce(url, {
         // headers: {
         //   "Content-Type": "application/json",
         // },
         method: "POST", // *GET, POST, PUT, DELETE, etc.
         body: data, // body data type must match "Content-Type" header
-        headers: {
-            'X-WP-Nonce': window?.ttsObj?.rest_nonce ?? ttsObjPro?.rest_nonce
-        },
     });
     const responseData = await response.json(); // parses JSON response into native JavaScript objects
 
@@ -86,11 +117,7 @@ export const withQuery = (url, query) => url + (url.includes("?") ? "&" : "?") +
  * @returns  data mixed.
  */
 export const getData = async (url = "") => {
-    const response = await fetch(url, {
-        headers: {
-            'X-WP-Nonce': ttsObj.rest_nonce
-        },
-    });
+    const response = await fetchWithNonce(url);
     const data = await response.json();
     return data; // parses JSON response into native JavaScript objects
 };
