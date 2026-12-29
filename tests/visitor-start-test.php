@@ -437,6 +437,21 @@ $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 $before                 = counted( 'site' );
 check( 'a visitor waits for the administrator\'s run, uncounted, and leaves its parts', array( 'locked', $before, 1 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 1 ) ) ), counted( 'site' ), count( part_files( $post ) ) ) );
 
+// The service fails: the player gave up, so the next visitor does not wait for it.
+reset_site();
+$post   = make_post( $long );
+$token  = page( $post )['extra']['visitor_start'];
+ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
+$broken = true;
+$answer = ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 2 ) );
+Visitor_Start::close( $post->ID, page( $post )['extra']['file_url_key'], false ); // Runs when the request ends.
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_atlasvoice\\_claim%'" );
+$broken                 = false;
+$spoken                 = array();
+$_SERVER['REMOTE_ADDR'] = '203.0.113.6';
+check( 'a failed part ends the run: the next visitor does not wait', array( false, 'completed' ), array( $answer['status'], code( play( $post, $token ) ) ) );
+check( 'a failed part: the first part is not paid for again', $parts - 1, count( $spoken ) );
+
 // The parts of another post stay.
 $dir = trailingslashit( get_temp_dir() ) . 'av-parts-' . getmypid() . '/';
 mkdir( $dir );

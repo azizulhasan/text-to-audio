@@ -200,7 +200,8 @@ class Visitor_Start {
 	}
 
 	/**
-	 * Tell the player how many parts there are: only the server knows.
+	 * Tell the player how many parts there are: only the server knows. After a
+	 * failure the player gives up, so the run ends: nobody has to wait for it.
 	 *
 	 * @param mixed $response The route's response.
 	 * @return mixed
@@ -218,6 +219,10 @@ class Visitor_Start {
 			);
 			$response->set_data( $data );
 		}
+		if ( isset( $data['status'] ) && false === $data['status'] ) {
+			Visitor_Run::stop( (int) self::$approved['post_id'] );
+			self::$approved = null;
+		}
 
 		return $response;
 	}
@@ -230,6 +235,9 @@ class Visitor_Start {
 	 * @param bool   $is_last The last part.
 	 */
 	public static function close( $post_id, $key, $is_last ) {
+		if ( null === self::$approved ) {
+			return; // Ended by a failure; the post may have a new run.
+		}
 		if ( $is_last && '' !== TTA_Helper::atlasvoice_stored_audio_url( $post_id, $key ) ) {
 			Visitor_Run::stop( $post_id );
 			delete_transient( self::TEXT . $post_id );
