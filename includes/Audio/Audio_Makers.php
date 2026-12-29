@@ -16,12 +16,55 @@ class Audio_Makers {
 	const SETTING = 'who_can_generate_mp3_file';
 
 	/**
+	 * The choice "Visitors" in the same list. Not a role: it never makes may_make()
+	 * true, it only lets a play press start a post's first audio (Visitor_Start).
+	 */
+	const VISITORS = 'atlasvoice_visitors';
+
+	/**
 	 * Roles that write posts: the only ones the setting can offer.
 	 *
 	 * @return array<string,string> Role => name.
 	 */
 	public static function writing_roles() {
 		return self::roles_with( 'edit_posts' );
+	}
+
+	/**
+	 * What the setting offers: the writing roles, then "Visitors".
+	 *
+	 * @return array<string,string> Value => name.
+	 */
+	public static function choices() {
+		$choices = self::writing_roles();
+		if ( self::visitor_players() ) {
+			$choices[ self::VISITORS ] = __( 'Visitors', 'text-to-audio' );
+		}
+
+		return $choices;
+	}
+
+	/**
+	 * Is "Visitors" chosen? Off until an administrator adds it.
+	 *
+	 * @return bool
+	 */
+	public static function visitors_may_start() {
+		return in_array( self::VISITORS, self::saved_choice(), true );
+	}
+
+	/**
+	 * Players a visitor's play can start audio in.
+	 *
+	 * Free makes player 3's audio itself. An add-on that takes the players over
+	 * must list the ones it supports, so an older one never gets such a request.
+	 *
+	 * @return int[]
+	 */
+	public static function visitor_players() {
+		$players = is_atlasvoice_addon_functional() ? array() : array( 3 );
+
+		return array_values( array_unique( array_map( 'intval', (array) apply_filters( 'atlasvoice_visitor_start_players', $players ) ) ) );
 	}
 
 	/**
@@ -39,6 +82,15 @@ class Audio_Makers {
 	 * @return string[]
 	 */
 	public static function chosen_roles() {
+		return array_values( array_diff( self::saved_choice(), array( self::VISITORS ) ) );
+	}
+
+	/**
+	 * The saved list, or the default one.
+	 *
+	 * @return string[]
+	 */
+	private static function saved_choice() {
 		$customize = json_decode( (string) wp_json_encode( get_option( 'tta_customize_settings' ) ), true );
 		if ( ! isset( $customize['buttonSettings'][ self::SETTING ] ) ) {
 			return self::default_roles();
@@ -48,16 +100,17 @@ class Audio_Makers {
 	}
 
 	/**
-	 * Keep only roles that write posts. "all", subscribers, customers and made-up
-	 * names never count, also when a request or an import puts them there.
+	 * Keep only roles that write posts, and "Visitors". "all", subscribers, customers
+	 * and made-up names never count, also when a request or an import puts them there.
 	 *
 	 * @param mixed $roles Roles to check.
 	 * @return string[]
 	 */
 	public static function clean( $roles ) {
-		$roles = array_filter( (array) $roles, 'is_string' );
+		$roles   = array_filter( (array) $roles, 'is_string' );
+		$allowed = array_merge( array_keys( self::writing_roles() ), array( self::VISITORS ) );
 
-		return self::with_administrator( array_values( array_intersect( array_unique( $roles ), array_keys( self::writing_roles() ) ) ) );
+		return self::with_administrator( array_values( array_intersect( array_unique( $roles ), $allowed ) ) );
 	}
 
 	/**
