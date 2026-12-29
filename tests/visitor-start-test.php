@@ -480,6 +480,8 @@ $p    = make_post( '<p>We use WP here.</p><blockquote>Not read.</blockquote><p c
 $text = Post_Text::build( $p, 3 );
 check( 'reading settings: the page\'s own text', page( $p )['content'], $text );
 check( 'reading settings: applied', array( true, true, false, false ), array( 0 === strpos( $text, 'Welcome' ), false !== strpos( $text, 'use WordPress here' ), strpos( $text, 'Not read' ), strpos( $text, 'Skipped' ) ) );
+check( 'an alias minds capitals, as before', 'WP here', TTA_Helper::replace_alias( 'WP here', 'wp', 'WordPress' ) );
+check( 'an alias that does not, for add-ons', 'WordPress here, wpx', TTA_Helper::replace_alias( 'WP here, wpx', 'wp', 'WordPress', false, true ) );
 delete_option( 'tts_text_aliases' );
 settings( array( Audio_Makers::VISITORS ) );
 
