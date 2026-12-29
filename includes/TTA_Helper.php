@@ -639,6 +639,7 @@ class TTA_Helper
                 'allowed_languages' => $allowed_languages,
                 'enterprise_version' => isset($GTranslate['enterprise_version']) ? $GTranslate['enterprise_version'] : '',
                 'pro_version' => isset($GTranslate['pro_version']) ? $GTranslate['pro_version'] : '',
+                'default_language' => isset($GTranslate['default_language']) ? $GTranslate['default_language'] : '',
             ],
             'sitepress-multilingual-cms/sitepress.php' => [
                 'type' => 'class',

@@ -42,6 +42,10 @@ class Visitor_Start {
 		if ( class_exists( $mode ) && ! $mode::is_production() ) {
 			return false;
 		}
+		// GTranslate's own servers ask for the page to show it in another language.
+		if ( ! empty( $_SERVER['HTTP_X_GT_LANG'] ) ) {
+			return false;
+		}
 		// The players that use the AtlasVoice service: only the site owner connects it.
 		if ( in_array( $player, array( 3, 7 ), true ) && ! TTA_AtlasVoice_Service::is_connected() ) {
 			return false;

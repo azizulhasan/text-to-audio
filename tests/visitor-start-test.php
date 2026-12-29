@@ -497,6 +497,20 @@ $token = page( $p )['extra']['visitor_start'];
 remove_filter( 'locale', $french );
 check( 'a page in another language: refused', array( 'page_changed', 0 ), array( code( ask( array( 'post_id' => $p->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), count( $spoken ) ) );
 
+// GTranslate's paid versions fetch the page to translate it: no audio from there.
+$_SERVER['HTTP_X_GT_LANG'] = 'fr';
+check( 'a page GTranslate fetches: no token', '', page( $p )['extra']['visitor_start'] );
+unset( $_SERVER['HTTP_X_GT_LANG'] );
+check( 'the same page as it is: a token', true, '' !== page( $p )['extra']['visitor_start'] );
+update_option( 'GTranslate', array( 'widget_look' => 'float', 'incl_langs' => array( 'en', 'fr' ), 'fincl_langs' => array( 'en', 'fr' ), 'default_language' => 'en', 'pro_version' => '1' ) );
+$told = array();
+$look = function ( $data ) use ( &$told ) { $told = $data; return $data; };
+add_filter( 'tts_pro_plugins_data', $look );
+TTA_Helper::get_compatible_plugins_data();
+remove_filter( 'tts_pro_plugins_data', $look );
+delete_option( 'GTranslate' );
+check( 'the player is told which language GTranslate starts from', 'en', $told['gtranslate/gtranslate.php']['default_language'] );
+
 // ---- parts --------------------------------------------------------------------------------------
 $sentence = 'This sentence has exactly some words in it, no more. ';
 $cut      = Post_Text::split( str_repeat( $sentence, 100 ), 400, 1500 );
