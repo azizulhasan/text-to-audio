@@ -101,7 +101,10 @@ export default function Highlight() {
                     autoClose: 8000,
                 });
             })
-            .catch((err) => console.log(err))
+            .catch((err) => {
+                console.log(err);
+                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+            })
             .finally(() => setSaving(false));
     };
 

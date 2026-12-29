@@ -97,3 +97,33 @@ test( 'without the admin address (front-end pages) nothing is renewed', async ()
     assert.equal( ( await api.postData( SAVE, {} ) ).code, 'rest_cookie_invalid_nonce' );
     assert.equal( calls.length, 1 );
 } );
+
+const form = ( method ) => {
+    const body = new FormData();
+    body.append( 'method', method );
+    return body;
+};
+
+test( 'a save refused twice fails, so the error is never kept as settings', async () => {
+    answer( refused(), new Response( '0' ) );
+    await assert.rejects( api.postWithoutImage( SAVE, form( 'post' ) ), /Cookie check failed/ );
+    answer( Response.json( { code: 'internal_server_error', message: 'Broken', data: { status: 500 } }, { status: 500 } ) );
+    await assert.rejects( api.postWithoutImage( SAVE, form( 'post' ) ), /Broken/ );
+} );
+
+test( 'a refused load and the plugin\'s own answers reach the screen as before', async () => {
+    answer( refused(), new Response( '0' ) );
+    const load = await api.postWithoutImage( SAVE, form( 'get' ) );
+    assert.equal( api.isRestError( load ), true );
+    for ( const own of [ { status: true, data: { a: 1 } }, { status: false, code: 'project_exists', message: 'x' }, { status: true, data: { status: 403 } } ] ) {
+        answer( Response.json( own ) );
+        assert.deepEqual( await api.postWithoutImage( SAVE, form( 'post' ) ), own );
+        assert.equal( api.isRestError( own ), false );
+    }
+} );
+
+test( 'the Settings screen refuses an error as its settings', async () => {
+    const { readFileSync } = await import( 'node:fs' );
+    const source = readFileSync( new URL( '../src/dashboard/components/dashboard/settings/Settings.js', import.meta.url ), 'utf8' );
+    assert.match( source, /if \(isRestError\(res\)\) throw[^\n]*\r?\n\s*setSettings\(\{\.\.\.settings, \.\.\.res\.data\}\)/ );
+} );

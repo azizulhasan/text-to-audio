@@ -222,6 +222,7 @@ export default function CSSSelectorsForPosts() {
             })
             .catch((err) => {
                 console.log(err);
+                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
             });
     };
 

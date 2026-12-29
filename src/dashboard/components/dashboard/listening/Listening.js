@@ -154,7 +154,10 @@ export default function Listening() {
           { autoClose: 15000 }
         );
       })
-      .catch((err) => console.log(err));
+      .catch((err) => {
+        console.log(err);
+        toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+      });
   };
 
   // Players 2-6 are add-on players: the add-on mounts its OWN full-width

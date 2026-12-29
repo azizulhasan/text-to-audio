@@ -83,6 +83,12 @@ export const postData = async (url = "", data = {}, $method = "POST") => {
 };
 
 /**
+ * TTS-333: true when WordPress answered with an error ({ code, message, data: { status } })
+ * instead of data. That "data" holds only the error status: never keep it as settings.
+ */
+export const isRestError = (res) => 'string' === typeof res?.code && Number(res?.data?.status) >= 400;
+
+/**
  * Post data method.
  * @param {url} url api url
  * @param {method} method request type
@@ -98,6 +104,11 @@ export const postWithoutImage = async (url = "", data = {}) => {
         body: data, // body data type must match "Content-Type" header
     });
     const responseData = await response.json(); // parses JSON response into native JavaScript objects
+
+    // A refused save goes to the screen's catch, so it is never shown or kept as saved settings.
+    if (isRestError(responseData) && 'post' === data?.get?.('method')) {
+        throw new Error(responseData.message || responseData.code);
+    }
 
     return responseData;
 };
