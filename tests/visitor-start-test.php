@@ -20,7 +20,6 @@ require getenv( 'WP_LOAD' );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
 use TTA\Audio\Audio_Makers;
-use TTA\Audio\Daily_Limit;
 use TTA\Audio\Post_Text;
 use TTA\Audio\Visitor_Run;
 use TTA\Audio\Visitor_Start;
@@ -94,7 +93,7 @@ function new_request() {
 function make_post( $content, $more = array() ) {
 	static $n = 0;
 	$n++;
-	return get_post( wp_insert_post( wp_slash( $more + array( 'post_title' => "Visitor post {$n} " . getmypid(), 'post_content' => $content, 'post_status' => 'publish', 'post_type' => 'post', 'post_author' => 1 ) ) ) );
+	return get_post( wp_insert_post( wp_slash( $more + array( 'post_title' => "Visitor post {$n} " . uniqid(), 'post_content' => $content, 'post_status' => 'publish', 'post_type' => 'post', 'post_author' => 1 ) ) ) );
 }
 /** What the post's page prints for its player, as this visitor gets it. */
 function page( $post, $shortcode = null ) {
@@ -143,10 +142,6 @@ function spoken_text() {
 function rows( $like ) {
 	global $wpdb;
 	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", '%' . $wpdb->esc_like( $like ) . '%' ) );
-}
-function counted( $who ) {
-	global $wpdb;
-	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", Daily_Limit::PREFIX . wp_date( 'Ymd' ) . '_' . $who ) );
 }
 
 // A second process of the "two visitors at once" check below.
@@ -204,7 +199,7 @@ check( 'the text is the page\'s own', $whole, spoken_text() );
 check( 'every part is asked for in the page\'s language', array( $extra['language'] ), array_values( array_unique( array_column( $spoken, 'lang' ) ) ) );
 check( 'saved under the page\'s own key and name', $extra['file_name'] . '.mp3', basename( (string) strtok( TTA_Helper::atlasvoice_stored_audio_url( $post->ID, $extra['file_url_key'] ), '?' ) ) );
 check( 'only one key', 1, count( (array) get_post_meta( $post->ID, 'tts_mp3_file_urls', true ) ) );
-check( 'counted once', array( 1, 1 ), array( counted( Daily_Limit::visitor() ), counted( 'site' ) ) );
+check( 'no counter is kept', 0, rows( 'atlasvoice_visitor_day' ) );
 $parts = count( $spoken );
 $spoken = array();
 $again  = ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 1 ) + forged() );
@@ -231,7 +226,7 @@ foreach ( array( 'post_id' => '1', 'title' => 'other', 'temp_title' => $made['ti
 // Later parts.
 check( 'another visitor cannot go on with this run', 'run_not_open', ( function () use ( $post, $token ) { $_SERVER['REMOTE_ADDR'] = '203.0.113.6'; $r = code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 2 ) ) ); $_SERVER['REMOTE_ADDR'] = '203.0.113.5'; return $r; } )() );
 check( 'another visitor waits', 'locked', ( function () use ( $post, $token ) { $_SERVER['REMOTE_ADDR'] = '203.0.113.6'; $r = code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) ) ); $_SERVER['REMOTE_ADDR'] = '203.0.113.5'; return $r; } )() );
-check( 'waiting is not counted', 1, counted( 'site' ) );
+check( 'waiting makes nothing', 1, count( $spoken ) );
 check( 'a part that does not exist', 'invalid_request', code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 99 ) ) ) );
 $spoken = array();
 for ( $i = 0; $i < 20; $i++ ) {
@@ -264,7 +259,7 @@ $tries = array(
 	'no post'                                  => array( array( 'visitor_start' => $extra['visitor_start'], 'part' => 1 ), 'invalid_post' ),
 );
 foreach ( $tries as $what => $try ) {
-	check( "{$what}: refused", array( $try[1], 0, 0 ), array( code( ask( $try[0] ) ), count( $spoken ), counted( 'site' ) ) );
+	check( "{$what}: refused", array( $try[1], 0, 0 ), array( code( ask( $try[0] ) ), count( $spoken ), rows( Visitor_Run::PREFIX ) ) );
 }
 $states = array(
 	'draft'            => array( 'post_status' => 'draft' ),
@@ -303,14 +298,12 @@ remove_filter( 'atlasvoice_service_auto_connect', '__return_true' );
 // ---- people with an account ------------------------------------------------------------------
 foreach ( array( 'subscriber' => true, 'contributor' => true, 'editor' => true ) as $role => $starts ) {
 	reset_site();
-	$user = wp_insert_user( array( 'user_login' => $role . getmypid(), 'user_pass' => wp_generate_password(), 'role' => $role ) );
+	$user = wp_insert_user( array( 'user_login' => $role . uniqid(), 'user_pass' => wp_generate_password(), 'role' => $role ) );
 	$post  = make_post( $long );
 	$token = page( $post )['extra']['visitor_start'];
 	wp_set_current_user( $user );
-	add_filter( 'atlasvoice_visitor_daily_limit', '__return_zero' );
 	check( "{$role}, not chosen: only a public page lets a play start", '', page( $post )['extra']['visitor_start'] );
-	check( "{$role}, not chosen: the same limits", array( 'daily_limit', 0 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), count( $spoken ) ) );
-	remove_filter( 'atlasvoice_visitor_daily_limit', '__return_zero' );
+	check( "{$role}, not chosen: the same rules", array( 'page_changed', 0 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => 'x', 'part' => 1 ) ) ), count( $spoken ) ) );
 	check( "{$role}, not chosen: starts as a visitor", 'completed', code( play( $post, $token, forged() ) ) );
 	check( "{$role}, not chosen: the page's own text", false, strpos( spoken_text(), 'FORGED' ) );
 	$draft = make_post( $long, array( 'post_status' => 'draft' ) );
@@ -318,53 +311,46 @@ foreach ( array( 'subscriber' => true, 'contributor' => true, 'editor' => true )
 	wp_delete_user( $user );
 }
 
-// ---- limits ----------------------------------------------------------------------------------
+// ---- no daily limits (owner, 2026-12-29: the settings screen warns instead) --------------------
 reset_site();
-$make = function () use ( $long ) { $p = make_post( 'One short sentence.' ); return code( play( $p, page( $p )['extra']['visitor_start'] ) ); };
+$make = function () { $p = make_post( 'One short sentence.' ); return code( play( $p, page( $p )['extra']['visitor_start'] ) ); };
 $got  = array();
-for ( $i = 0; $i < 11; $i++ ) { $got[] = $make(); }
-check( 'ten a day for one visitor', array_merge( array_fill( 0, 10, 'completed' ), array( 'daily_limit' ) ), $got );
-check( 'a refused play is not counted for the site', 10, counted( 'site' ) );
-$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-check( 'another visitor still can', 'completed', $make() );
-$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.9';
+for ( $i = 0; $i < 60; $i++ ) { $got[] = $make(); }
+check( 'one visitor starts as many as there are posts: 60 of 60', array( 'completed' => 60 ), array_count_values( $got ) );
+check( 'more than 300,000 characters in one post are made', 'completed', ( function () { $p = make_post( str_repeat( 'Nobody counts these words today. ', 10000 ) ); return code( play( $p, page( $p )['extra']['visitor_start'] ) ); } )() );
+check( 'no counters are kept', 0, rows( 'atlasvoice_visitor_day' ) );
+
+// Who plays: a run belongs to one visitor.
 $_SERVER['REMOTE_ADDR']          = '203.0.113.5';
-check( 'a header does not make a new visitor', 'daily_limit', $make() );
+$one                             = Visitor_Run::visitor();
+$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.9';
+check( 'a header does not make a new visitor', $one, Visitor_Run::visitor() );
 unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+check( 'another address is another visitor', false, $one === Visitor_Run::visitor() );
 $_SERVER['REMOTE_ADDR'] = '2001:db8:1:2::1';
-$one                    = Daily_Limit::visitor();
+$one                    = Visitor_Run::visitor();
 $_SERVER['REMOTE_ADDR'] = '2001:db8:1:2:ffff::9';
-check( 'one IPv6 network is one visitor', $one, Daily_Limit::visitor() );
+check( 'one IPv6 network is one visitor', $one, Visitor_Run::visitor() );
 $_SERVER['REMOTE_ADDR'] = '2001:db8:1:3::1';
-check( 'another IPv6 network is another', false, $one === Daily_Limit::visitor() );
+check( 'another IPv6 network is another', false, $one === Visitor_Run::visitor() );
 check( 'no address is stored', 0, rows( '203.0.113' ) );
 
 reset_site();
-$site = function () { return 3; };
-add_filter( 'atlasvoice_visitors_site_daily_limit', $site );
-$got = array();
-for ( $i = 0; $i < 4; $i++ ) { $_SERVER['REMOTE_ADDR'] = '203.0.113.' . ( 20 + $i ); $got[] = $make(); }
-check( 'the site\'s own limit', array( 'completed', 'completed', 'completed', 'daily_limit' ), $got );
-check( 'a play the site refused is not counted for the visitor', 0, counted( Daily_Limit::visitor() ) );
-remove_filter( 'atlasvoice_visitors_site_daily_limit', $site );
-check( 'default numbers', array( 10, 50 ), array( Daily_Limit::PER_VISITOR, Daily_Limit::PER_SITE ) );
-
-$wpdb->query( "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('" . Daily_Limit::PREFIX . "20200101_site', '9', 'no'), ('" . Visitor_Run::PREFIX . "999999', '{\"until\":5}', 'no')" );
-$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '" . Daily_Limit::PREFIX . wp_date( 'Ymd' ) . "%'" );
+wp_cache_flush();
+$wpdb->query( "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('" . Visitor_Run::PREFIX . "999999', '{\"until\":5}', 'no'), ('" . Visitor_Run::PREFIX . "999998', '{\"until\":9999999999}', 'no')" );
 $make();
-check( 'old counters and runs are removed', array( 0, 0 ), array( rows( '20200101' ), rows( Visitor_Run::PREFIX . '999999' ) ) );
+check( 'old runs are removed, running ones stay', array( 0, 1 ), array( rows( Visitor_Run::PREFIX . '999999' ), rows( Visitor_Run::PREFIX . '999998' ) ) );
 
-// The limit and the lock come before the work.
+// The token comes before the work.
 reset_site();
 $post     = make_post( $long );
 $token    = page( $post )['extra']['visitor_start'];
 $rendered = 0;
 $count    = function ( $html ) use ( &$rendered ) { $rendered++; return $html; };
 add_filter( 'the_content', $count );
-add_filter( 'atlasvoice_visitor_daily_limit', '__return_zero' );
-ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
-check( 'over the limit: nothing is rendered', 0, $rendered );
-remove_filter( 'atlasvoice_visitor_daily_limit', '__return_zero' );
+ask( array( 'post_id' => $post->ID, 'visitor_start' => 'x', 'part' => 1 ) );
+check( 'a made-up token: nothing is rendered', 0, $rendered );
 play( $post, $token );
 check( 'a whole run renders the post once', 1, $rendered );
 remove_filter( 'the_content', $count );
@@ -434,8 +420,7 @@ leave( $post );
 check( 'an administrator starts: the visitor\'s parts are gone', array( 'batch_stored', 1 ), array( code( ask( $mine ) ), count( part_files( $post ) ) ) );
 wp_set_current_user( 0 );
 $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
-$before                 = counted( 'site' );
-check( 'a visitor waits for the administrator\'s run, uncounted, and leaves its parts', array( 'locked', $before, 1 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 1 ) ) ), counted( 'site' ), count( part_files( $post ) ) ) );
+check( 'a visitor waits for the administrator\'s run, and leaves its parts', array( 'locked', 1 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $extra['visitor_start'], 'part' => 1 ) ) ), count( part_files( $post ) ) ) );
 
 // The service fails: the player gave up, so the next visitor does not wait for it.
 reset_site();
@@ -453,7 +438,7 @@ check( 'a failed part ends the run: the next visitor does not wait', array( fals
 check( 'a failed part: the first part is not paid for again', $parts - 1, count( $spoken ) );
 
 // The parts of another post stay.
-$dir = trailingslashit( get_temp_dir() ) . 'av-parts-' . getmypid() . '/';
+$dir = trailingslashit( get_temp_dir() ) . 'av-parts-' . uniqid() . '/';
 mkdir( $dir );
 foreach ( array( 'a-1.mp3', 'a-12.skip', 'a-2.txt.json', 'a-2.avtim.json', 'a.mp3', 'a-b-1.mp3', 'ba-1.mp3', 'a-1.mp3.tmp', 'a-1234.mp3' ) as $file ) { touch( $dir . $file ); }
 \TTA\Audio\Batch_Merger::delete_parts( $dir, 'a' );
@@ -470,36 +455,60 @@ forget();
 check( 'another post saved: the open page can still start', 'completed', code( play( $post, $token ) ) );
 check( 'saved audio is not told to a made-up token', 'page_changed', code( ask( array( 'post_id' => $post->ID, 'visitor_start' => 'x', 'part' => 1 ) ) ) );
 
-// The characters visitors may use in a day.
+// Without a daily limit, nothing may be paid for twice.
 reset_site();
 $post  = make_post( $long );
 $token = page( $post )['extra']['visitor_start'];
-$size  = mb_strlen( Post_Text::build( $post, 3 ) );
-$few   = function () use ( &$size ) { return $size; };
-add_filter( 'atlasvoice_visitors_site_daily_characters', $few );
-$size -= 100;
-check( 'more characters than the day has: nothing is made', array( 'daily_limit', 0, 0, 0 ), array( code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), count( $spoken ), counted( 'site' ), counted( 'characters' ) ) );
-$size += 100;
-check( 'as many as the day has: made', 'completed', code( play( $post, $token ) ) );
-$p = make_post( 'One short sentence.' );
-check( 'nothing is left for another post', 'daily_limit', code( play( $p, page( $p )['extra']['visitor_start'] ) ) );
-remove_filter( 'atlasvoice_visitors_site_daily_characters', $few );
-check( 'default characters', 300000, Daily_Limit::PER_SITE_CHARACTERS );
+$last  = ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) )['data']['parts'];
+$codes = array();
+for ( $i = 0; $i < 3; $i++ ) { $codes[] = code( ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => $last ) ) ); }
+check( 'the last part before the others: refused, nothing is made', array( array_fill( 0, 3, 'run_not_open' ), 1 ), array( $codes, count( $spoken ) ) );
+leave( $post );
+check( 'then in order: finished, every part once', array( 'completed', $parts ), array( code( play( $post, $token ) ), count( $spoken ) ) );
+
+reset_site();
+$post  = make_post( $long );
+$token = page( $post )['extra']['visitor_start'];
+for ( $i = 0; $i < 3; $i++ ) {
+	ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
+	ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 2 ) );
+	leave( $post );
+	delete_transient( Visitor_Start::TEXT . $post->ID ); // An hour later.
+}
+check( 'left three times, hours apart: paid for once', 2, count( $spoken ) );
+$other = get_post_meta( $post->ID, Visitor_Start::PARTS, true );
+update_post_meta( $post->ID, Visitor_Start::PARTS, $other + array( 'other__lang__fr' => array( 'dir' => reset( $other )['dir'], 'text' => 'x' ) ) );
+play( $post, $token );
+Visitor_Start::close( $post->ID, page( $post )['extra']['file_url_key'], true );
+check( 'finished: the parts of another language are still known', array( 'other__lang__fr' ), array_keys( (array) get_post_meta( $post->ID, Visitor_Start::PARTS, true ) ) );
+
+reset_site();
+$post  = make_post( $long );
+$token = page( $post )['extra']['visitor_start'];
+$dir   = TTA_Helper::atlasvoice_player_audio_dir( 3 ) . TTA_Helper::get_post_date( $post ) . '/';
+$name  = page( $post )['extra']['file_name'];
+ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
+unlink( $dir . $name . '-1.mp3' );
+\TTA\Audio\Batch_Merger::mark_skipped( $dir, $name . '-1' );
+check( 'a first part with nothing to say does not stop the next', true, ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 2 ) )['status'] );
+
+reset_site();
+$post  = make_post( $long, array( 'post_date' => '2019-03-04 05:06:07' ) );
+$token = page( $post )['extra']['visitor_start'];
+$dir   = untrailingslashit( TTA_Helper::atlasvoice_player_audio_dir( 3 ) . TTA_Helper::get_post_date( $post ) );
+wp_mkdir_p( dirname( $dir ) );
+file_put_contents( $dir, 'x' ); // A file where the folder should be: nothing can be saved.
+$answer = ask( array( 'post_id' => $post->ID, 'visitor_start' => $token, 'part' => 1 ) );
+check( 'a folder that cannot be written: nothing is paid for', array( 'not_writable', 0 ), array( code( $answer ), count( $spoken ) ) );
+unlink( $dir );
 
 // IPv4 addresses some servers write as IPv6.
 $_SERVER['REMOTE_ADDR'] = '203.0.113.5';
-$four                   = Daily_Limit::visitor();
+$four                   = Visitor_Run::visitor();
 $_SERVER['REMOTE_ADDR'] = '::ffff:203.0.113.5';
-check( 'the same address written as IPv6', $four, Daily_Limit::visitor() );
+check( 'the same address written as IPv6', $four, Visitor_Run::visitor() );
 $_SERVER['REMOTE_ADDR'] = '::ffff:203.0.113.6';
-check( 'another address written as IPv6', false, $four === Daily_Limit::visitor() );
-
-// The site is at its limit: new visitors add no rows.
-reset_site();
-add_filter( 'atlasvoice_visitors_site_daily_limit', '__return_zero' );
-Daily_Limit::take( Daily_Limit::visitor() );
-check( 'site at its limit: no row for a visitor', 0, rows( Daily_Limit::PREFIX ) );
-remove_filter( 'atlasvoice_visitors_site_daily_limit', '__return_zero' );
+check( 'another address written as IPv6', false, $four === Visitor_Run::visitor() );
 
 // What this visitor's browser says about itself is not on everybody's page.
 $_SERVER['HTTP_REFERER'] = 'https://visitor.test/';
@@ -541,7 +550,6 @@ $codes = array_column( $out, 'code' );
 sort( $codes );
 check( 'three at once: one run', array( 'completed', 'locked', 'locked' ), $codes );
 check( 'three at once: every part made once', $parts, array_sum( array_column( $out, 'spoken' ) ) );
-check( 'three at once: counted once', 1, counted( 'site' ) );
 
 // ---- the text ----------------------------------------------------------------------------------
 reset_site();
@@ -572,16 +580,19 @@ $token = page( $p )['extra']['visitor_start'];
 wp_set_current_user( 1 );
 wp_set_current_user( 0 );
 check( 'members-only text: browser voice', array( 'text_not_available', 0 ), array( code( ask( array( 'post_id' => $p->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), count( $spoken ) ) );
-check( 'members-only text: the site\'s place is given back, the visitor\'s is not', array( 0, 1 ), array( counted( 'site' ), counted( Daily_Limit::visitor() ) ) );
+check( 'members-only text: nobody has to wait for the post', 0, rows( Visitor_Run::PREFIX . $p->ID ) );
 check( 'members-only text: the next page does not ask', '', page( $p )['extra']['visitor_start'] );
-check( 'members-only text: asking again renders nothing', array( 'text_not_available', 1 ), array( code( ask( array( 'post_id' => $p->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), counted( Daily_Limit::visitor() ) ) );
+$rendered = 0;
+add_filter( 'the_content', $count );
+check( 'members-only text: asking again renders nothing', array( 'text_not_available', 0 ), array( code( ask( array( 'post_id' => $p->ID, 'visitor_start' => $token, 'part' => 1 ) ) ), $rendered ) );
+remove_filter( 'the_content', $count );
 
 // A plugin that hides the article by the usual question about the main query.
 $paywall = function ( $html ) { return is_singular() && is_main_query() && ! is_user_logged_in() && empty( $_COOKIE['paid'] ) && empty( $_GET['unlock'] ) ? 'Subscribe to read.' : $html; };
 add_filter( 'the_content', $paywall );
 $p                 = make_post( 'Paid article text.' );
 $_COOKIE['paid']   = $_GET['unlock'] = '1';
-$user              = wp_insert_user( array( 'user_login' => 'payer' . getmypid(), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
+$user              = wp_insert_user( array( 'user_login' => 'payer' . uniqid(), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
 wp_set_current_user( $user );
 check( 'a paywall: a paying member\'s play cannot free the text', true, is_wp_error( Post_Text::build( $p, 3 ) ) );
 check( 'the member is still signed in, with cookies', array( $user, '1', '1' ), array( get_current_user_id(), $_COOKIE['paid'], $_GET['unlock'] ) );

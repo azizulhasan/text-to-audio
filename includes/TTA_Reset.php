@@ -150,7 +150,7 @@ class TTA_Reset {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_text-to-audio\_%' OR option_name LIKE '_transient_timeout_text-to-audio\_%'" );
 
-        // Visitors' daily counters and runs ("Visitors" in "Who Can Generate MP3 File").
+        // Visitors' runs ("Visitors" in "Who Can Generate MP3 File").
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_atlasvoice\_visitor\_%' OR option_name LIKE '\_transient\_atlasvoice\_visitor\_%' OR option_name LIKE '\_transient\_timeout\_atlasvoice\_visitor\_%'" );
 

@@ -13,7 +13,7 @@ import path from 'node:path';
 
 register('./fixtures/player-loader.mjs', import.meta.url);
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const { VISITORS, generateHelpText } = await import('../src/dashboard/components/dashboard/customize/button/audioMakers.js');
+const { VISITORS, generateHelpText, visitorsWarning } = await import('../src/dashboard/components/dashboard/customize/button/audioMakers.js');
 const offered = { administrator: 'Administrator', [VISITORS]: 'Visitors' };
 const off = "Only for posts they can edit. Administrators can always generate. Visitors hear saved audio, or their browser's voice when a post has none.";
 
@@ -27,13 +27,45 @@ test('off: the text of before, word for word', () => {
     }
 });
 
-test('on: first play, whose credit, a daily limit, and no promise it cannot keep', () => {
+test('on: first play, no limit, and no promise it cannot keep', () => {
     const on = generateHelpText(['administrator', VISITORS], offered);
-    for (const said of ['Visitors: the first play of a post without audio makes its MP3.', 'your own voice credit', 'a daily limit', "If no MP3 can be made, they hear their browser's voice."]) {
+    for (const said of ['Visitors: the first play of a post without audio makes its MP3.', "If no MP3 can be made, they hear their browser's voice."]) {
         assert.ok(on.includes(said), said);
     }
     assert.ok(!on.includes('Visitors hear saved audio'));
-    assert.doesNotMatch(on, /\b\d/, 'a site can change the numbers with a filter');
+    assert.doesNotMatch(on, /limit|\b\d/i, 'the plugin sets none');
+});
+
+const bots = /including automatic programs \(bots\), can create the MP3/;
+const bill = /provider charges your own API key .* no limit\. Set a spending limit/;
+
+test('warning: Google Cloud, OpenAI and ElevenLabs name bots and the bill', () => {
+    for (const player of [4, 5, 6, '4']) {
+        const warning = visitorsWarning([VISITORS], offered, player);
+        assert.equal(warning.length, 2);
+        assert.match(warning[0], bots);
+        assert.match(warning[1], bill);
+    }
+});
+
+test('warning: AtlasVoice TTS and AtlasVoice Cloud name bots only', () => {
+    for (const player of [3, 7, '7']) {
+        const warning = visitorsWarning([VISITORS], offered, player);
+        assert.equal(warning.length, 1);
+        assert.match(warning[0], bots);
+        assert.doesNotMatch(warning.join(' '), /charge|provider|API key/i);
+    }
+});
+
+test('warning: none while visitors do not make audio', () => {
+    for (const args of [[['administrator'], offered, 5], [undefined, offered, 5], [[VISITORS], { administrator: 'Administrator' }, 5], [[VISITORS], undefined, 5]]) {
+        assert.deepEqual(visitorsWarning(...args), []);
+    }
+});
+
+test('the screen shows the warning for the chosen player', () => {
+    const screen = read('src/dashboard/components/dashboard/customize/button/TTSCustomizationButton.js');
+    assert.match(screen, /<VisitorsWarning\s+texts=\{visitorsWarning\(\s*listeningBtnStyle\?\.buttonSettings\?\.who_can_generate_mp3_file \|\| generateRoles\.defaults,\s*generateRoles\.options,\s*listeningBtnStyle\?\.buttonSettings\?\.id\s*\)\}/);
 });
 
 test('chosen but not offered (an older Pro): visitors do not make audio, and the text says so', () => {

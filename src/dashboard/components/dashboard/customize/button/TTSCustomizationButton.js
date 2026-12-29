@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { proUrl } from "../../../../proUrl";
 import {
+  Alert,
   Button,
   Form,
   OverlayTrigger,
@@ -11,9 +12,22 @@ import {
 import { __ } from "@wordpress/i18n";
 import { postData } from "../../../context/utilities";
 import { MultiSelect } from "../../../context/MultiSelect";
-import { VISITORS, generateHelpText } from "./audioMakers";
+import { VISITORS, generateHelpText, visitorsWarning } from "./audioMakers";
 import Icon from "../../../Icon";
 import DemoLink from "../../../DemoLink";
+
+/** Always on the page, so a screen reader hears the warning when it appears. */
+const VisitorsWarning = ({ texts }) => (
+  <div role="status">
+    {texts.length > 0 && (
+      <Alert variant="warning" className="mt-2 mb-0 small">
+        {texts.map((text) => (
+          <p key={text} className="mb-1">{text}</p>
+        ))}
+      </Alert>
+    )}
+  </div>
+);
 
 export default function TTSCustomizationButton({
   listeningBtnStyle,
@@ -322,6 +336,13 @@ export default function TTSCustomizationButton({
                         generateRoles.options
                       )}
                     </Form.Text>
+                    <VisitorsWarning
+                      texts={visitorsWarning(
+                        listeningBtnStyle?.buttonSettings?.who_can_generate_mp3_file || generateRoles.defaults,
+                        generateRoles.options,
+                        listeningBtnStyle?.buttonSettings?.id
+                      )}
+                    />
                   </Form.Group>
                 </Col>
               )}

@@ -17,8 +17,42 @@ class Visitor_Run {
 	/** Option name prefix; then the post id. */
 	const PREFIX = '_atlasvoice_visitor_run_';
 
+	/** Transient: runs nobody finished were removed today. */
+	const CLEANED = 'atlasvoice_visitor_runs_cleaned';
+
 	/** Seconds after a part in which the next one must be asked for. */
 	const GAP = 90;
+
+	/**
+	 * Who is playing: the account, or for everybody else a hash of the address the
+	 * request came from. Headers a visitor can write are not used.
+	 *
+	 * @return string
+	 */
+	public static function visitor() {
+		$user_id = get_current_user_id();
+		if ( $user_id ) {
+			return 'u' . $user_id;
+		}
+
+		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		/**
+		 * The visitor's address. A site behind a proxy that does not restore it can
+		 * return the right one, from a header only its proxy can set.
+		 *
+		 * @param string $address IP address.
+		 */
+		$address = (string) apply_filters( 'atlasvoice_visitor_address', $address );
+		// Some servers write IPv4 as "::ffff:192.0.2.1".
+		$address = (string) preg_replace( '/^::ffff:(?=[\d.]+$)/i', '', $address );
+		$binary  = filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? inet_pton( $address ) : false;
+		if ( $binary ) {
+			$address = bin2hex( substr( $binary, 0, 8 ) ); // One IPv6 home or phone has the whole /64.
+		}
+
+		return 'v' . substr( wp_hash( 'atlasvoice_visitor|' . wp_date( 'Ymd' ) . '|' . $address ), 0, 20 );
+	}
 
 	/**
 	 * Start a run.
@@ -35,6 +69,10 @@ class Visitor_Run {
 				return false;
 			}
 			self::delete( $post_id, $run );
+		}
+		if ( ! get_transient( self::CLEANED ) ) {
+			set_transient( self::CLEANED, 1, DAY_IN_SECONDS );
+			self::remove_old();
 		}
 
 		global $wpdb;

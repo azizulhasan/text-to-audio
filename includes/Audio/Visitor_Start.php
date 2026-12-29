@@ -21,7 +21,7 @@ class Visitor_Start {
 	/** Transient name prefix; then the post id. Holds the parts, or that there are none. */
 	const TEXT = 'atlasvoice_visitor_text_';
 
-	/** Post meta: folder, name and text version of the parts a visitor's run left behind. */
+	/** Post meta: file name => folder and text of the parts a visitor's run left behind. */
 	const PARTS = '_atlasvoice_visitor_parts';
 
 	/** @var array|null The part this request may make. Only ever set here, never read from a request. */
@@ -118,7 +118,7 @@ class Visitor_Start {
 			return new \WP_Error( 'invalid_request' );
 		}
 
-		$visitor = Daily_Limit::visitor();
+		$visitor = Visitor_Run::visitor();
 		$body    = array(
 			'post_id'    => (string) $post->ID,
 			'user_id'    => $visitor,
@@ -150,7 +150,7 @@ class Visitor_Start {
 
 		$parts = 1 === $part
 			? self::open( $post, $visitor, $version, $names['name'] )
-			: self::go_on( $post, $visitor, $version );
+			: self::go_on( $post, $visitor, $version, $names['name'], $part );
 		if ( is_wp_error( $parts ) ) {
 			return $parts;
 		}
@@ -241,7 +241,7 @@ class Visitor_Start {
 		if ( $is_last && '' !== TTA_Helper::atlasvoice_stored_audio_url( $post_id, $key ) ) {
 			Visitor_Run::stop( $post_id );
 			delete_transient( self::TEXT . $post_id );
-			delete_post_meta( $post_id, self::PARTS );
+			self::forget_parts( $post_id, self::$approved['title'] );
 
 			return;
 		}
@@ -264,12 +264,35 @@ class Visitor_Start {
 			return;
 		}
 		Visitor_Run::stop( $post->ID );
-		Batch_Merger::delete_parts( $left['dir'], $left['name'] );
+		foreach ( $left as $name => $parts ) {
+			if ( isset( $parts['dir'] ) ) {
+				Batch_Merger::delete_parts( $parts['dir'], $name );
+			}
+		}
 		delete_post_meta( $post->ID, self::PARTS );
 	}
 
 	/**
-	 * Part 1: take the post, count it, then build its text.
+	 * Forget the parts of one file; a page in another language may have its own.
+	 *
+	 * @param int    $post_id Post id.
+	 * @param string $name    File name.
+	 */
+	private static function forget_parts( $post_id, $name ) {
+		$left = get_post_meta( $post_id, self::PARTS, true );
+		if ( ! is_array( $left ) ) {
+			return;
+		}
+		unset( $left[ $name ] );
+		if ( $left ) {
+			update_post_meta( $post_id, self::PARTS, wp_slash( $left ) );
+		} else {
+			delete_post_meta( $post_id, self::PARTS );
+		}
+	}
+
+	/**
+	 * Part 1: take the post, then build its text.
 	 *
 	 * @param \WP_Post $post    The post.
 	 * @param string   $visitor Who plays.
@@ -289,10 +312,12 @@ class Visitor_Start {
 		if ( ! Visitor_Run::start( $post->ID, $visitor, $version ) ) {
 			return new \WP_Error( 'locked' );
 		}
-		if ( ! Daily_Limit::take( $visitor ) ) {
+		// Audio that cannot be saved would be paid for again with every play.
+		$dir = self::audio_dir( $post );
+		if ( ! wp_mkdir_p( $dir ) || ! wp_is_writable( $dir ) ) {
 			Visitor_Run::stop( $post->ID );
 
-			return new \WP_Error( 'daily_limit' );
+			return new \WP_Error( 'not_writable' );
 		}
 
 		$parts = $cached ? $cached : Post_Text::parts( $post, (int) get_player_id() );
@@ -306,28 +331,23 @@ class Visitor_Start {
 			$found ? HOUR_IN_SECONDS : DAY_IN_SECONDS
 		);
 		if ( ! $found ) {
-			// Nothing was made. The visitor's own count stays: rendering costs too.
 			Visitor_Run::stop( $post->ID );
-			Daily_Limit::give_back( 'site' );
 
 			return $parts;
 		}
-		if ( ! Daily_Limit::take_characters( array_sum( array_map( 'mb_strlen', $parts ) ) ) ) {
-			Visitor_Run::stop( $post->ID );
-			Daily_Limit::give_back( 'site' );
 
-			return new \WP_Error( 'daily_limit' );
-		}
-
-		// Parts on disk may be joined into the audio: keep only those of this very text.
-		$left = array(
-			'dir'     => TTA_Helper::atlasvoice_player_audio_dir( (int) get_player_id() ) . TTA_Helper::get_post_date( $post ) . '/',
-			'name'    => $name,
-			'version' => $version,
+		// Parts on disk may be joined into the audio: keep those of this very text
+		// and voice, however long ago they were paid for, and no others.
+		$left = get_post_meta( $post->ID, self::PARTS, true );
+		$left = is_array( $left ) ? $left : array();
+		$mine = array(
+			'dir'  => $dir,
+			'text' => md5( (string) wp_json_encode( array( $version, $parts ) ) ),
 		);
-		if ( ! $cached || get_post_meta( $post->ID, self::PARTS, true ) !== $left ) {
-			Batch_Merger::delete_parts( $left['dir'], $left['name'] );
+		if ( ! isset( $left[ $name ] ) || $left[ $name ] !== $mine ) {
+			Batch_Merger::delete_parts( $dir, $name );
 		}
+		$left[ $name ] = $mine;
 		update_post_meta( $post->ID, self::PARTS, wp_slash( $left ) );
 		Visitor_Run::set_parts( $post->ID, count( $parts ) );
 
@@ -340,15 +360,33 @@ class Visitor_Start {
 	 * @param \WP_Post $post    The post.
 	 * @param string   $visitor Who plays.
 	 * @param string   $version Which text.
+	 * @param string   $name    File name.
+	 * @param int      $part    Which part.
 	 * @return string[]|\WP_Error
 	 */
-	private static function go_on( $post, $visitor, $version ) {
+	private static function go_on( $post, $visitor, $version, $name, $part ) {
 		$parts = self::cached( $post, $version );
 		if ( ! $parts || ! Visitor_Run::goes_on( $post->ID, $visitor, $version ) ) {
 			return new \WP_Error( 'run_not_open' );
 		}
+		// The player asks in order. A last part without the ones before it can never
+		// be joined, so it would be paid for again and again.
+		$before = Batch_Merger::parts( self::audio_dir( $post ), $name, $part - 1 );
+		if ( isset( $parts[ $part - 1 ] ) && is_wp_error( $before ) && ! empty( $before->get_error_data()['missing'] ) ) {
+			return new \WP_Error( 'run_not_open' );
+		}
 
 		return $parts;
+	}
+
+	/**
+	 * Where the active player keeps this post's audio.
+	 *
+	 * @param \WP_Post $post The post.
+	 * @return string With a trailing slash.
+	 */
+	private static function audio_dir( $post ) {
+		return TTA_Helper::atlasvoice_player_audio_dir( (int) get_player_id() ) . TTA_Helper::get_post_date( $post ) . '/';
 	}
 
 	/**
