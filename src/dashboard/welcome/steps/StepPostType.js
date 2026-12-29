@@ -1,6 +1,7 @@
 import React from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { proUrl } from '../../proUrl';
+import { publishedPosts } from '../publishedPosts';
 
 const wizardData = window.ttsWizardData || {};
 
@@ -15,6 +16,9 @@ const StepPostType = ({ data, onChange }) => {
     const postTypes = (wizardData.post_types || []).filter(
         (pt) => pt.count > 0
     );
+
+    // The selected type is listed only when it has published items.
+    const selected = publishedPosts(wizardData, data.postType);
 
     const handleSelect = (slug) => {
         onChange({ ...data, postType: slug });
@@ -188,6 +192,16 @@ const StepPostType = ({ data, onChange }) => {
                     );
                 })}
             </ul>
+
+            {selected.count === 0 && (
+                <p role="status" style={{ ...styles.description, marginTop: 12, marginBottom: 0 }}>
+                    {sprintf(
+                        /* translators: %s: post type label (e.g. "Posts", "Pages") */
+                        __('Nothing is published in %s yet, so there is no page to show the player on.', 'text-to-audio'),
+                        selected.label
+                    )}
+                </p>
+            )}
 
             <div style={styles.infoBox}>
                 {__(

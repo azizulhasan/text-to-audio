@@ -3524,4 +3524,24 @@ class TTA_Helper
 
         return home_url();
     }
+
+    /**
+     * TTS-431: address of the first post that can show the player.
+     *
+     * The page set as "Posts page" is skipped: it lists posts, so it has no player.
+     *
+     * @param \WP_Post[] $posts Published posts of one type, newest first.
+     * @return string Permalink, or '' when there is none.
+     */
+    public static function get_newest_post_url( $posts ) {
+        $posts_page = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_for_posts' ) : 0;
+
+        foreach ( (array) $posts as $post ) {
+            if ( (int) $post->ID !== $posts_page ) {
+                return (string) get_permalink( $post->ID );
+            }
+        }
+
+        return '';
+    }
 }
