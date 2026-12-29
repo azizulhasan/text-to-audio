@@ -847,6 +847,8 @@ class Insights {
 		if ( ! empty( $extra ) ) {
 			$data['extra'] = $extra;
 		}
+		// TTS-432: lets the plugin add its own data to the answer.
+		$data = apply_filters( $this->client->getSlug() . '_uninstall_reason_data', $data );
 		$this->client->send_request( $data, 'tracker/reason' );
 		wp_send_json_success();
 		wp_die();
