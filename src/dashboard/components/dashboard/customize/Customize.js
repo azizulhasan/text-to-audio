@@ -16,6 +16,7 @@ import {
   copyToClipBoard,
   postWithoutImage,
 } from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import CustomizationTabs from "./CustomizationTabs";
 import TTSButtonDesign from "./design/TTSButtonDesign";
 import ButtonPreview from "./design/ButtonPreview";
@@ -586,7 +587,7 @@ export default function Customize() {
       })
       .catch((err) => {
         console.log(err);
-        toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+        toast(saveErrorText(err), "error");
       });
   };
 

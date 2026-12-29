@@ -3,6 +3,7 @@ import {Button, Col, Container, Form, OverlayTrigger, Row, Tooltip} from "react-
 import {__} from "@wordpress/i18n";
 import UpgradeToPro from "../../UpgradeToPro";
 import {postWithoutImage} from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import OrderableFieldSelector from "../../context/OrderableFieldSelector";
 import toast from '../../context/Notify';
 import Icon from "../../Icon";
@@ -109,7 +110,7 @@ export default function Compatibility() {
             })
             .catch((err) => {
                 console.log(err);
-                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+                toast(saveErrorText(err), "error");
             });
     };
 

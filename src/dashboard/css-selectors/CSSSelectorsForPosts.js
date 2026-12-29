@@ -3,6 +3,7 @@ import {__} from '@wordpress/i18n'
 import {ToastContainer} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import {postWithoutImage} from '../components/context/utilities';
+import {saveErrorText} from '../components/context/saveErrorText';
 import toast from '../components/context/Notify';
 
 // Inline styles matching AtlasVoice dashboard design
@@ -222,7 +223,7 @@ export default function CSSSelectorsForPosts() {
             })
             .catch((err) => {
                 console.log(err);
-                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+                toast(saveErrorText(err), "error");
             });
     };
 

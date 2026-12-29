@@ -4,6 +4,7 @@ import {Col, Container, Form, Row} from "react-bootstrap";
 import UpgradeToPro from "../../UpgradeToPro";
 import toast from '../../context/Notify';
 import {postWithoutImage} from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import { proUrl } from "../../../proUrl";
 import Icon from "../../Icon";
 import PronunciationFiltersGuide from "./PronunciationFiltersGuide";
@@ -94,7 +95,7 @@ export default function Aliases() {
             })
             .catch((err) => {
                 console.log(err);
-                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+                toast(saveErrorText(err), "error");
             });
     };
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { __ } from "@wordpress/i18n";
 import { Container, Row, Col, Form } from "react-bootstrap";
 import { postWithoutImage } from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import toast from "../../context/Notify";
 import UpgradeToPro from "../../UpgradeToPro";
 import Icon from "../../Icon";
@@ -103,7 +104,7 @@ export default function Highlight() {
             })
             .catch((err) => {
                 console.log(err);
-                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+                toast(saveErrorText(err), "error");
             })
             .finally(() => setSaving(false));
     };

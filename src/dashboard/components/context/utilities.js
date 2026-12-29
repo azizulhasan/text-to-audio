@@ -89,12 +89,27 @@ export const postData = async (url = "", data = {}, $method = "POST") => {
 export const isRestError = (res) => 'string' === typeof res?.code && Number(res?.data?.status) >= 400;
 
 /**
+ * TTS-333: addresses whose settings could not be loaded. Their screen shows
+ * defaults, so a save there would replace the site's own settings.
+ * Free and Pro each hold a copy of this: change both.
+ */
+const notLoaded = new Set();
+
+/**
  * Post data method.
  * @param {url} url api url
  * @param {method} method request type
  * @returns
  */
 export const postWithoutImage = async (url = "", data = {}) => {
+    const method = data?.get?.('method');
+    if ('post' === method && notLoaded.has(url)) {
+        throw Object.assign(new Error('Settings not loaded'), { notLoaded: true });
+    }
+    if ('get' === method) {
+        notLoaded.add(url); // Until the answer is known to be data.
+    }
+
     // Default options are marked with *
     const response = await fetchWithNonce(url, {
         // headers: {
@@ -105,8 +120,10 @@ export const postWithoutImage = async (url = "", data = {}) => {
     });
     const responseData = await response.json(); // parses JSON response into native JavaScript objects
 
-    // A refused save goes to the screen's catch, so it is never shown or kept as saved settings.
-    if (isRestError(responseData) && 'post' === data?.get?.('method')) {
+    if (!isRestError(responseData)) {
+        notLoaded.delete(url);
+    } else if ('post' === method) {
+        // A refused save goes to the screen's catch, so it is never shown or kept as saved settings.
         throw new Error(responseData.message || responseData.code);
     }
 

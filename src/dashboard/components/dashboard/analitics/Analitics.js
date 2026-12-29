@@ -8,7 +8,8 @@ import {
     Row,
 } from "react-bootstrap";
 import UpgradeToPro from "../../UpgradeToPro";
-import { postWithoutImage, withQuery } from "../../context/utilities";
+import { isRestError, postWithoutImage, withQuery } from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import { __ } from "@wordpress/i18n";
 import toast from "../../context/Notify";
 
@@ -697,6 +698,8 @@ export default function Analytics() {
                 formData
             )
                 .then((res) => {
+                    // TTS-333: an error saved later would replace the site's choices.
+                    if (isRestError(res)) throw new Error(res.message || res.code);
                     setAnalytics({
                         ...analytics,
                         ...res.data,
@@ -756,7 +759,7 @@ export default function Analytics() {
             })
             .catch((err) => {
                 console.log(err);
-                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+                toast(saveErrorText(err), "error");
             });
     };
 

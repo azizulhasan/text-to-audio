@@ -9,6 +9,7 @@ import {
     OverlayTrigger,
 } from "react-bootstrap";
 import {isRestError, postWithoutImage} from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import toast from "../../context/Notify";
 import UpgradeToPro from "../../UpgradeToPro";
 import {MultiSelect} from "../../context/MultiSelect";
@@ -242,7 +243,7 @@ export default function Settings() {
             })
             .catch((err) => {
                 console.log(err);
-                toast(__("There was an error saving your settings. Please try again.", "text-to-audio"), "error");
+                toast(saveErrorText(err), "error");
             });
     };
 
