@@ -219,6 +219,142 @@ function tta_button_skip_note($reason)
 }
 
 /**
+ * A post's title as its player reads it and names its files.
+ *
+ * @param WP_Post $post The post.
+ * @return string
+ */
+function tta_player_title($post)
+{
+    $title = tta_clean_content($post->post_title);
+    $title = tta_append_delimiter($title, \TTA\TTA_Speech::default_delimiter());
+
+    return apply_filters('tta__content_title', $title, $post);
+}
+
+/**
+ * TTS-423: the text of a post as the page gives it to its player, before the
+ * last cleaning. One place for the page and for audio the server makes itself.
+ *
+ * @param WP_Post $post     The post.
+ * @param array   $settings The plugin's "settings" options.
+ * @param string  $title    From tta_player_title().
+ * @return array content, excerpt, before, after, and the article alone (description).
+ */
+function tta_compose_post_text($post, $settings, $title)
+{
+    $sentence_delimiter = \TTA\TTA_Speech::default_delimiter();
+    $excerpt_sanitized  = '';
+
+    if (isset($settings['tta__settings_add_post_excerpt_to_read']) && $settings['tta__settings_add_post_excerpt_to_read']) {
+        /**
+         * Version 1.9.15
+         * When excerpt is empty is call this function wp_trim_excerpt
+         * and then it take unlimited time. some time memory exhausted.
+         * that is why this remove filter and backup then add it to
+         * wp_filter object.
+         */
+        global $wp_filter;
+        // Backup current filters
+        $backup_filters = $wp_filter['get_the_excerpt'] ?? null;
+        // Remove all filters
+        remove_all_filters('get_the_excerpt');
+        // Call excerpt without filters
+        $excerpt = get_the_excerpt($post);
+        // Restore filters
+        if ( $backup_filters !== null ) {
+            $wp_filter['get_the_excerpt'] = $backup_filters;
+        }
+        $excerpt_sanitized = tta_clean_content($excerpt);
+        $excerpt_sanitized = tta_append_delimiter($excerpt_sanitized, $sentence_delimiter);
+        $excerpt_sanitized = apply_filters('tta__content_excerpt', $excerpt_sanitized, $post);
+    }
+
+    $content = $title;
+    if ($excerpt_sanitized) {
+        $content .= $excerpt_sanitized;
+    }
+
+    $description = get_the_content(null, false, $post);
+    $description_sanitized = $description;
+    $content .= apply_filters('tta__content_description', $description_sanitized, $description, $post->ID, $post);
+
+
+    $text_before_content = isset($settings['tta__settings_text_before_content']) && $settings['tta__settings_text_before_content'] ? $settings['tta__settings_text_before_content'] : '';
+    $text_before_content = TTA_Helper::clean_content($text_before_content);
+    $text_before_content = tta_append_delimiter($text_before_content, $sentence_delimiter);
+
+
+    $text_after_content = isset($settings['tta__settings_text_after_content']) && $settings['tta__settings_text_after_content'] ? $settings['tta__settings_text_after_content'] : '';
+    $text_after_content = TTA_Helper::clean_content($text_after_content);
+    $text_after_content = tta_append_delimiter($text_after_content, $sentence_delimiter);
+
+
+    // Append ACF/compatible plugin content to $content (before intro/outro).
+    // This ensures ACF content is always in ttsCurrentContent regardless of DOM reading mode.
+    $compatible_data = TTA_Helper::tts_get_settings('compatible');
+    $compatible_content = apply_filters('tts_compatible_plugins_content', [], $compatible_data, $post);
+    if (!empty($compatible_content)) {
+        $acf_texts = [];
+        if (isset($compatible_content['tts_acf_fields']) && is_array($compatible_content['tts_acf_fields'])) {
+            foreach ($compatible_content['tts_acf_fields'] as $field_value) {
+                if (is_string($field_value) && !empty(trim($field_value))) {
+                    $acf_texts[] = trim($field_value);
+                }
+            }
+        }
+        if (!empty($acf_texts)) {
+            $content .= ' ' . implode('. ', $acf_texts);
+        }
+    }
+
+    // TTS-250: bake intro/outro straight into the PHP content unless something
+    // declares it will handle intro/outro ordering itself. The Pro player JS
+    // (players 2-6) composes intro + title + excerpt + body + ACF + outro in
+    // getContent(), so it sets `tts_content_handles_intro_outro` true for those
+    // players; the free player reads ttsCurrentContent directly and bakes here.
+    // Uses a positive capability filter instead of any Pro/license check.
+    if ( ! apply_filters( 'tts_content_handles_intro_outro', false ) ) {
+        $content = $text_before_content . ' ' . $content;
+        $content .= ' ' . $text_after_content;
+    }
+
+    return array(
+        'content'     => $content,
+        'excerpt'     => $excerpt_sanitized,
+        'before'      => $text_before_content,
+        'after'       => $text_after_content,
+        'description' => $description,
+    );
+}
+
+/**
+ * The last cleaning of a player's text.
+ *
+ * @param string  $content Text from tta_compose_post_text(), a shortcode or a block.
+ * @param WP_Post $post    The post.
+ * @return string
+ */
+function tta_finish_player_text($content, $post)
+{
+    $content = tta_clean_content($content);
+
+    /**
+     * AtlasVoice integration hook (TTS-238 v5 §1 P1). One-line emission
+     * point — keeps the legacy code path byte-identical when no AtlasVoice
+     * listener is attached. Real logic lives in
+     * `includes/atlasvoice/ReadersIntegration.php`.
+     */
+    $content = apply_filters( 'atlasvoice_after_clean_content', $content, $post );
+
+    $content = TTA_Helper::sazitize_content($content);
+    $content = TTA_Helper::clean_content($content);
+    $content = trim($content);
+
+    return $content;
+}
+
+/**
  * Build the player markup for a shortcode, block or the_content.
  *
  * @param array  $atts        Shortcode or block attributes.
@@ -295,10 +431,6 @@ function tta_get_button_content($atts, $is_block = false, $tag_content = '')
 
     $date = TTA_Helper::get_post_date($post);
     $should_display_icon = isset($settings['tta__settings_display_btn_icon']) && $settings['tta__settings_display_btn_icon'] ? 'inline-block' : 'none';
-    // TTS-280: resolves the TODO that used to sit here. tta__sentence_delimiter has
-    // no UI, so the filter is the surface — one place, one default, both paths.
-    $sentence_delimiter = \TTA\TTA_Speech::default_delimiter();
-
     $get_content_from_dom = isset($settings['tta__settings_read_content_from_dom']) && $settings['tta__settings_read_content_from_dom'];
 
     $content = '';
@@ -315,85 +447,17 @@ function tta_get_button_content($atts, $is_block = false, $tag_content = '')
         $get_content_from_dom = false;
     }
 
-    $title = tta_clean_content($post->post_title);
-    $title = tta_append_delimiter($title, $sentence_delimiter);
-    $title = apply_filters('tta__content_title', $title, $post);
+    $title = tta_player_title($post);
     $excerpt_sanitized = '';
     $text_before_content = '';
     $text_after_content = '';
+    $own_text = ! empty($content);
     if(empty($content)) {
-        if (isset($settings['tta__settings_add_post_excerpt_to_read']) && $settings['tta__settings_add_post_excerpt_to_read']) {
-            /**
-             * Version 1.9.15
-             * When excerpt is empty is call this function wp_trim_excerpt
-             * and then it take unlimited time. some time memory exhausted.
-             * that is why this remove filter and backup then add it to
-             * wp_filter object.
-             */
-            global $wp_filter;
-            // Backup current filters
-            $backup_filters = $wp_filter['get_the_excerpt'] ?? null;
-            // Remove all filters
-            remove_all_filters('get_the_excerpt');
-            // Call excerpt without filters
-            $excerpt = get_the_excerpt($post);
-            // Restore filters
-            if ( $backup_filters !== null ) {
-                $wp_filter['get_the_excerpt'] = $backup_filters;
-            }
-            $excerpt_sanitized = tta_clean_content($excerpt);
-            $excerpt_sanitized = tta_append_delimiter($excerpt_sanitized, $sentence_delimiter);
-            $excerpt_sanitized = apply_filters('tta__content_excerpt', $excerpt_sanitized, $post);
-        }
-
-        $content = $title;
-        if ($excerpt_sanitized) {
-            $content .= $excerpt_sanitized;
-        }
-
-        $description = get_the_content(null, false, $post);
-        $description_sanitized = $description;
-        $content .= apply_filters('tta__content_description', $description_sanitized, $description, $post->ID, $post);
-
-
-        $text_before_content = isset($settings['tta__settings_text_before_content']) && $settings['tta__settings_text_before_content'] ? $settings['tta__settings_text_before_content'] : '';
-        $text_before_content = TTA_Helper::clean_content($text_before_content);
-        $text_before_content = tta_append_delimiter($text_before_content, $sentence_delimiter);
-
-
-        $text_after_content = isset($settings['tta__settings_text_after_content']) && $settings['tta__settings_text_after_content'] ? $settings['tta__settings_text_after_content'] : '';
-        $text_after_content = TTA_Helper::clean_content($text_after_content);
-        $text_after_content = tta_append_delimiter($text_after_content, $sentence_delimiter);
-
-
-        // Append ACF/compatible plugin content to $content (before intro/outro).
-        // This ensures ACF content is always in ttsCurrentContent regardless of DOM reading mode.
-        $compatible_data = TTA_Helper::tts_get_settings('compatible');
-        $compatible_content = apply_filters('tts_compatible_plugins_content', [], $compatible_data, $post);
-        if (!empty($compatible_content)) {
-            $acf_texts = [];
-            if (isset($compatible_content['tts_acf_fields']) && is_array($compatible_content['tts_acf_fields'])) {
-                foreach ($compatible_content['tts_acf_fields'] as $field_value) {
-                    if (is_string($field_value) && !empty(trim($field_value))) {
-                        $acf_texts[] = trim($field_value);
-                    }
-                }
-            }
-            if (!empty($acf_texts)) {
-                $content .= ' ' . implode('. ', $acf_texts);
-            }
-        }
-
-        // TTS-250: bake intro/outro straight into the PHP content unless something
-        // declares it will handle intro/outro ordering itself. The Pro player JS
-        // (players 2-6) composes intro + title + excerpt + body + ACF + outro in
-        // getContent(), so it sets `tts_content_handles_intro_outro` true for those
-        // players; the free player reads ttsCurrentContent directly and bakes here.
-        // Uses a positive capability filter instead of any Pro/license check.
-        if ( ! apply_filters( 'tts_content_handles_intro_outro', false ) ) {
-            $content = $text_before_content . ' ' . $content;
-            $content .= ' ' . $text_after_content;
-        }
+        $composed            = tta_compose_post_text($post, $settings, $title);
+        $content             = $composed['content'];
+        $excerpt_sanitized   = $composed['excerpt'];
+        $text_before_content = $composed['before'];
+        $text_after_content  = $composed['after'];
     }
 
     /**
@@ -401,19 +465,7 @@ function tta_get_button_content($atts, $is_block = false, $tag_content = '')
      * and then trim content.
      */
 
-    $content = tta_clean_content($content);
-
-    /**
-     * AtlasVoice integration hook (TTS-238 v5 §1 P1). One-line emission
-     * point — keeps the legacy code path byte-identical when no AtlasVoice
-     * listener is attached. Real logic lives in
-     * `includes/atlasvoice/ReadersIntegration.php`.
-     */
-    $content = apply_filters( 'atlasvoice_after_clean_content', $content, $post );
-
-    $content = TTA_Helper::sazitize_content($content);
-    $content = TTA_Helper::clean_content($content);
-    $content = trim($content);
+    $content = tta_finish_player_text($content, $post);
     
     // Get content reading time.
     $content_read_time = apply_filters('tts_content_reading_time', 1, $content, $post);
@@ -483,6 +535,7 @@ function tta_get_button_content($atts, $is_block = false, $tag_content = '')
         'excerpt_sanitized'   => $excerpt_sanitized,
         'text_before_content' => $text_before_content,
         'text_after_content'  => $text_after_content,
+        'own_text' => $own_text,
         'get_content_from_dom' => $get_content_from_dom,
         'use_old_player' => $use_old_player,
         // TTS-280: single filterable speech surface, consumed by the Pro DOM path.
@@ -618,6 +671,8 @@ function get_enqueued_js_object($params, $plugin_all_settings)
             'post_id'             => (int) $post->ID,
             // false: this visitor may not make audio, so the player does not ask.
             'can_generate'        => \TTA\Audio\Text_Gate::may_make_audio( $post ),
+            // Lets this visitor's play start the post's first audio ("Visitors"); '' when it may not.
+            'visitor_start'       => \TTA\Audio\Visitor_Start::page_token( $post, $file_url_key, $file_name, ! empty( $own_text ) ),
             'title'               => (string) $title,
             'file_name'           => (string) $file_name,
             'date'                => (string) $date,
