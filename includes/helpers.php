@@ -679,6 +679,8 @@ function get_enqueued_js_object($params, $plugin_all_settings)
             'language'            => (string) $language,
             'voice'               => (string) $voice,
             'file_url_key'        => (string) $file_url_key,
+			// After a voice change: the post's audio of an earlier voice, language => address.
+			'earlier_audio'       => (object) apply_filters( 'atlasvoice_earlier_audio', array(), $mp3_file_urls, $file_url_key ),
             'compatible_contents' => $compatible_content,
             'excerpt'             => (string) $excerpt_sanitized,
             'text_before_content' => (string) apply_filters( 'atlasvoice__text_before_content', $text_before_content, $post, $language, $voice, $player_number ),
