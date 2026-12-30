@@ -5,7 +5,7 @@ Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.6
+Stable tag: 2.4.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -392,6 +392,15 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
+= 2.4.7 ( date ) =
+Added : "Visitors" in "Who Can Generate MP3 File". When you choose it, the first play of a post without audio makes its MP3. It is off by default, so nothing changes until you choose it.
+Added : A warning when you choose "Visitors", because anyone who opens your site, including bots, can then create MP3 files.
+Improved : New installs start in your site's own language.
+Improved : The deactivation form also sends the time the plugin was installed, only when you answer the form.
+Fixed : When WordPress refuses a dashboard request, AtlasVoice tries again. If saving still fails, you see an error and your saved settings are not replaced.
+Fixed : The Listening page no longer saves an English voice when you did not choose one.
+Fixed : The last page of the setup wizard opens a post that shows the player.
+
 = 2.4.6 ( 27 Dec 2026 ) =
 Improved : The buttons on AtlasVoice's dashboard notices are easier to read.
 Improved : The plugin page and the upgrade page describe OpenAI's voices without the models that OpenAI turns off on 6 January 2027.
@@ -653,6 +662,9 @@ Fixed : Removed external sample-audio requests from the dashboard; previews now 
 
 
 == Upgrade Notice ==
+
+= 2.4.7 =
+Saving settings is safer, and new installs start in your site's language. You can now let visitors create a post's first MP3; this is off by default. If you use AtlasVoice Pro, update it to 3.5.6 as well.
 
 = 2.4.6 =
 Makes the buttons on dashboard notices easier to read. If you use the ChatGPT player of AtlasVoice Pro, update Pro to 3.5.5 before 6 January 2027.
