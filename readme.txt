@@ -1,4 +1,4 @@
-﻿=== Text To Speech TTS Accessibility ===
+=== Text To Speech TTS Accessibility ===
 Contributors: atlasaidev, hasanazizul
 Donate link: https://atlasaidev.com/
 Tags: accessibility, speech, tts, text to speech, text to audio
