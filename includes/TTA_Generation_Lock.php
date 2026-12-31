@@ -48,6 +48,18 @@ final class TTA_Generation_Lock {
 	}
 
 	/**
+	 * Is a run making this post's audio now?
+	 *
+	 * @param int $post_id
+	 * @return bool
+	 */
+	public static function is_active( $post_id ) {
+		$lock = get_transient( self::key( $post_id ) );
+
+		return is_array( $lock ) && isset( $lock['touched'] ) && ( time() - (int) $lock['touched'] ) < self::STALE_SECONDS;
+	}
+
+	/**
 	 * May this request generate its batch?
 	 *
 	 * @param int        $post_id
@@ -60,9 +72,7 @@ final class TTA_Generation_Lock {
 		$lock = get_transient( $key );
 		$now  = time();
 
-		$active = is_array( $lock ) && isset( $lock['touched'] ) && ( $now - (int) $lock['touched'] ) < self::STALE_SECONDS;
-
-		if ( $active ) {
+		if ( self::is_active( $post_id ) ) {
 			if ( (int) $batch_no <= 1 || (string) $lock['user_id'] !== (string) $user_id ) {
 				return false;
 			}

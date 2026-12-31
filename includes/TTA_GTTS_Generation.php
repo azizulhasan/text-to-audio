@@ -5,6 +5,7 @@ namespace TTA;
 use TTA\Audio\Batch_Merger;
 use TTA\Audio\Part_Claim;
 use TTA\Audio\Text_Gate;
+use TTA\Audio\Visitor_Start;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,7 +41,8 @@ class TTA_GTTS_Generation {
 		// The same server checks as Pro's players (post, file name, folder, size).
 		$body = Text_Gate::check( $body );
 		if ( is_wp_error( $body ) ) {
-			return self::fail( $body->get_error_code() );
+			// Another visitor's play is making it: the player waits, then plays it.
+			return 'locked' === $body->get_error_code() ? self::ok( '', 'locked', false ) : self::fail( $body->get_error_code() );
 		}
 		$batch_no = (int) $body['batch_no'];
 
@@ -113,12 +115,18 @@ class TTA_GTTS_Generation {
 		}
 
 		// Everybody hears the audio a post has (above). Only the people chosen in
-		// "Who Can Generate MP3 File" make a new file.
-		if ( ! Text_Gate::may_make_audio( $post ) ) {
+		// "Who Can Generate MP3 File" make a new file, or start one ("Visitors").
+		$by_visitor = Visitor_Start::is_approved( $body );
+		if ( ! $by_visitor && ! Text_Gate::may_make_audio( $post ) ) {
 			return self::fail( 'audio_not_allowed' );
 		}
 
 		if ( ! TTA_AtlasVoice_Service::is_connected() ) {
+			// A visitor's play never connects the site to the service.
+			if ( $by_visitor ) {
+				return self::failed( 'not_connected' );
+			}
+
 			/**
 			 * Whether to connect to the service automatically with the admin email
 			 * when a batch arrives on a site that never connected. Off in Free:
@@ -154,7 +162,12 @@ class TTA_GTTS_Generation {
 			return self::ok( '', 'locked', false );
 		}
 
-		$result = TTA_AtlasVoice_Service::synthesize( $content, $language, 'post-' . $post_id, $total );
+		// A visitor's run removes parts of any other text first (Visitor_Start), so
+		// a part that is there now is this one: never pay for it twice.
+		$made   = $by_visitor && Batch_Merger::is_playable( $dir . $temp_title . '.mp3' );
+		$result = $made
+			? array( 'ok' => true, 'code' => '' )
+			: TTA_AtlasVoice_Service::synthesize( $content, $language, 'post-' . $post_id, $total );
 
 		// A batch that is only code or symbols has nothing to say: skip it and
 		// keep going instead of failing the whole post.
@@ -174,7 +187,7 @@ class TTA_GTTS_Generation {
 			}
 		}
 
-		if ( ! $skipped && ! TTA_Audio_Storage::put_contents( $dir . $temp_title . '.mp3', $result['audio'] ) ) {
+		if ( ! $skipped && ! $made && ! TTA_Audio_Storage::put_contents( $dir . $temp_title . '.mp3', $result['audio'] ) ) {
 			TTA_Generation_Lock::release( $post_id );
 
 			return self::failed( 'not_writable' );

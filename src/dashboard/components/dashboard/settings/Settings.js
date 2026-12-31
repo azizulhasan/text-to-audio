@@ -8,7 +8,8 @@ import {
     Tooltip,
     OverlayTrigger,
 } from "react-bootstrap";
-import {postWithoutImage} from "../../context/utilities";
+import {isRestError, postWithoutImage} from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import toast from "../../context/Notify";
 import UpgradeToPro from "../../UpgradeToPro";
 import {MultiSelect} from "../../context/MultiSelect";
@@ -70,6 +71,8 @@ export default function Settings() {
         formData.append("method", "get");
         postWithoutImage(tta_obj.api_url + "tta/v1/settings-data", formData).then(
             (res) => {
+                // TTS-333: defaults plus an error, saved later, would replace the site's settings.
+                if (isRestError(res)) throw new Error(res.message || res.code);
                 setSettings({...settings, ...res.data});
             }
         ).catch(() => setLoadFailed(true));
@@ -240,6 +243,7 @@ export default function Settings() {
             })
             .catch((err) => {
                 console.log(err);
+                toast(saveErrorText(err), "error");
             });
     };
 

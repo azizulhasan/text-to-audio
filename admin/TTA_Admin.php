@@ -293,6 +293,7 @@ class TTA_Admin
         // current_post_id, atlasvoice_resolved_rule). The filter callback is in
         // `\TTA\AtlasVoice\LocalizeData::inject_lazy`.
         $this->localize_data = apply_filters( 'atlasvoice_localize_data_lazy', $this->localize_data );
+        $this->refresh_request_nonces();
 
         // TTS-249: recompute the player registry + current id lazily. The
         // constructor runs on plugins_loaded — BEFORE Pro registers its
@@ -352,7 +353,9 @@ class TTA_Admin
             // Fetch recent posts for ALL public post types (keyed by slug).
             // StepAnalytics filters client-side by the post type selected in Step 1.
             $recent_posts_by_type = array();
-            $first_post_url       = home_url();
+            // TTS-431: the last step opens the newest item of the type picked in
+            // step 1, which is not saved yet when this page is built.
+            $latest_post_urls     = array();
             foreach ( $post_types_data as $pt_data ) {
                 $pt_slug  = $pt_data['slug'];
                 $pt_posts = get_posts( array(
@@ -362,6 +365,7 @@ class TTA_Admin
                     'orderby'     => 'date',
                     'order'       => 'DESC',
                 ) );
+                $latest_post_urls[ $pt_slug ]     = TTA_Helper::get_newest_post_url( $pt_posts );
                 $recent_posts_by_type[ $pt_slug ] = array();
                 foreach ( $pt_posts as $rp ) {
                     $recent_posts_by_type[ $pt_slug ][] = array(
@@ -374,10 +378,7 @@ class TTA_Admin
             $default_type    = isset( $current_settings['tta__settings_allow_listening_for_post_types'][0] )
                 ? $current_settings['tta__settings_allow_listening_for_post_types'][0]
                 : 'post';
-            $latest_post_url = home_url();
-            if ( ! empty( $recent_posts_by_type[ $default_type ] ) ) {
-                $latest_post_url = get_permalink( $recent_posts_by_type[ $default_type ][0]['id'] );
-            }
+            $latest_post_url = ! empty( $latest_post_urls[ $default_type ] ) ? $latest_post_urls[ $default_type ] : home_url();
 
             wp_register_script(
                 'tts-welcome-wizard',
@@ -394,6 +395,7 @@ class TTA_Admin
                 'current_customize' => get_option( 'tta_customize_settings', array() ),
                 'current_listening' => get_option( 'tta_listening_settings', array() ),
                 'latest_post_url'   => $latest_post_url,
+                'latest_post_urls'  => $latest_post_urls,
                 // TTS-250: new key; 'is_pro_active' kept as a backward-compatible alias.
                 'is_atlasvoice_addon_functional' => TTA_Helper::is_atlasvoice_addon_functional(),
                 'is_pro_active'     => TTA_Helper::is_atlasvoice_addon_functional(),
@@ -547,6 +549,19 @@ class TTA_Admin
         // TTS-247: escape happens inside tta_get_button_content (wp_kses
         // with a small allow-list around the tts__listening_button output).
         return tta_get_button_content($customize, true);
+    }
+
+    /**
+     * TTS-333: make the nonces when the scripts are printed. The constructor runs on
+     * plugins_loaded; some servers set the logged-in user later, and WordPress then
+     * refuses the early nonce ("Cookie check failed"). Same user = same value.
+     *
+     * @return void
+     */
+    private function refresh_request_nonces()
+    {
+        $this->localize_data['rest_nonce'] = wp_create_nonce( 'wp_rest' );
+        $this->localize_data['nonce']      = wp_create_nonce( TEXT_TO_AUDIO_NONCE );
     }
 
     /**
@@ -844,6 +859,7 @@ class TTA_Admin
         // and the first-visit auto-detect couldn't key saved selectors
         // to the right CPT. Same filter, same callback — idempotent.
         $this->localize_data = apply_filters( 'atlasvoice_localize_data_lazy', $this->localize_data );
+        $this->refresh_request_nonces();
 
         $player_id = get_player_id();
 

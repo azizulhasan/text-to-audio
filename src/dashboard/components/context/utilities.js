@@ -17,6 +17,46 @@ export const addScripts = (scripts) => {
 };
 
 /**
+ * TTS-333: fetch with the page's REST nonce. When WordPress refuses that nonce
+ * (403 rest_cookie_invalid_nonce), get a fresh one from WordPress once, keep it for
+ * later requests, and send the same request once more. Other answers are returned
+ * as they are. Dashboard only: front-end pages carry no admin_url, so no retry there.
+ * Free and Pro each hold a copy of this function: change both.
+ */
+export const fetchWithNonce = async (url, options = {}) => {
+    const send = () => fetch(url, {
+        ...options,
+        headers: { ...options.headers, 'X-WP-Nonce': window.ttsObj?.rest_nonce ?? window.ttsObjPro?.rest_nonce },
+    });
+
+    const response = await send();
+    const adminUrl = window.ttsObj?.admin_url ?? window.ttsObjPro?.admin_url;
+    if (403 !== response.status || !adminUrl) {
+        return response;
+    }
+    const error = await response.clone().json().catch(() => null);
+    if ('rest_cookie_invalid_nonce' !== error?.code) {
+        return response;
+    }
+
+    const nonce = await fetch(adminUrl + 'admin-ajax.php?action=rest-nonce', { credentials: 'same-origin' })
+        .then((res) => (res.ok ? res.text() : ''))
+        .then((text) => text.trim())
+        .catch(() => '');
+    // WordPress answers "0" when the login has ended.
+    if (!/^[0-9a-f]{10}$/.test(nonce)) {
+        return response;
+    }
+    [window.ttsObj, window.ttsObjPro, window.tta_obj].forEach((data) => {
+        if (data) {
+            data.rest_nonce = nonce;
+        }
+    });
+
+    return send();
+};
+
+/**
  * Post data method.
  * @param {url} url api url
  * @param {method} method request type
@@ -27,19 +67,13 @@ export const postData = async (url = "", data = {}, $method = "POST") => {
 
     let response = '';
     if ($method === 'GET') {
-        response = await fetch(url, {
+        response = await fetchWithNonce(url, {
             method: $method, // *GET, POST, PUT, DELETE, etc.
-            headers: {
-                'X-WP-Nonce': ttsObj.rest_nonce
-            },
         });
     } else {
-        response = await fetch(url, {
+        response = await fetchWithNonce(url, {
             method: $method, // *GET, POST, PUT, DELETE, etc.
             body: data, // body data type must match "Content-Type" header
-            headers: {
-                'X-WP-Nonce': ttsObj.rest_nonce
-            },
         });
     }
 
@@ -49,24 +83,49 @@ export const postData = async (url = "", data = {}, $method = "POST") => {
 };
 
 /**
+ * TTS-333: true when WordPress answered with an error ({ code, message, data: { status } })
+ * instead of data. That "data" holds only the error status: never keep it as settings.
+ */
+export const isRestError = (res) => 'string' === typeof res?.code && Number(res?.data?.status) >= 400;
+
+/**
+ * TTS-333: addresses whose settings could not be loaded. Their screen shows
+ * defaults, so a save there would replace the site's own settings.
+ * Free and Pro each hold a copy of this: change both.
+ */
+const notLoaded = new Set();
+
+/**
  * Post data method.
  * @param {url} url api url
  * @param {method} method request type
  * @returns
  */
 export const postWithoutImage = async (url = "", data = {}) => {
+    const method = data?.get?.('method');
+    if ('post' === method && notLoaded.has(url)) {
+        throw Object.assign(new Error('Settings not loaded'), { notLoaded: true });
+    }
+    if ('get' === method) {
+        notLoaded.add(url); // Until the answer is known to be data.
+    }
+
     // Default options are marked with *
-    const response = await fetch(url, {
+    const response = await fetchWithNonce(url, {
         // headers: {
         //   "Content-Type": "application/json",
         // },
         method: "POST", // *GET, POST, PUT, DELETE, etc.
         body: data, // body data type must match "Content-Type" header
-        headers: {
-            'X-WP-Nonce': window?.ttsObj?.rest_nonce ?? ttsObjPro?.rest_nonce
-        },
     });
     const responseData = await response.json(); // parses JSON response into native JavaScript objects
+
+    if (!isRestError(responseData)) {
+        notLoaded.delete(url);
+    } else if ('post' === method) {
+        // A refused save goes to the screen's catch, so it is never shown or kept as saved settings.
+        throw new Error(responseData.message || responseData.code);
+    }
 
     return responseData;
 };
@@ -86,11 +145,7 @@ export const withQuery = (url, query) => url + (url.includes("?") ? "&" : "?") +
  * @returns  data mixed.
  */
 export const getData = async (url = "") => {
-    const response = await fetch(url, {
-        headers: {
-            'X-WP-Nonce': ttsObj.rest_nonce
-        },
-    });
+    const response = await fetchWithNonce(url);
     const data = await response.json();
     return data; // parses JSON response into native JavaScript objects
 };

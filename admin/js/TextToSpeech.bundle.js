@@ -8,5 +8,13 @@
  */
 import TextToSpeech from './TextToSpeech';
 import AtlasVoiceProgressivePlayer from './tts/AtlasVoiceProgressivePlayer';
+import VisitorStart from './tts/VisitorStart';
 
 TextToSpeech.ProgressivePlayer = AtlasVoiceProgressivePlayer;
+// TTS-423: a visitor's play starts a post's first audio in Pro's players too.
+TextToSpeech.VisitorStart = VisitorStart;
+
+// The button's script has its own copy of the class and also calls it
+// window.TextToSpeech. It is loaded "async", so either can be the last one:
+// this name is only written here.
+window.atlasvoicePlayers = { ProgressivePlayer: AtlasVoiceProgressivePlayer, VisitorStart };
