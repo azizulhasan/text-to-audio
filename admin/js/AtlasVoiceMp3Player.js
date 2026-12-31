@@ -17,6 +17,7 @@ import RestNonce from './tts/RestNonce';
 import BrowserVoiceFallback from './tts/BrowserVoiceFallback';
 import { createAudioSentenceHighlighter } from './tts/AudioSentenceHighlighter';
 import { guardAudioLoad } from './tts/AudioLoadGuard';
+import VisitorStart from './tts/VisitorStart';
 
 const { __, sprintf } = wp.i18n;
 
@@ -110,7 +111,12 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
      * player. Undefined (a page from an older version) means: ask as before.
      */
     readsWithBrowserOnly() {
-        return this.extra.can_generate === false && !this.url;
+        return this.extra.can_generate === false && !this.url && !this.startsAsVisitor();
+    }
+
+    /** TTS-423: this visitor's press on play may start the post's first audio. */
+    startsAsVisitor() {
+        return VisitorStart.isOffered(this.extra) && !VisitorStart.isPageTranslated();
     }
 
     mount() {
@@ -254,13 +260,19 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
     }
 
     async generateAndPlay() {
+        // TTS-423: a visitor's audio starts with a press, never by a script.
+        if (this.extra.can_generate === false && !this.generating && !VisitorStart.isPressed()) {
+            return;
+        }
+
         // Fetch player 1's button while the audio is being made: if it cannot be
         // made, the fallback starts reading at once, while the browser still
         // counts the visitor's click as the reason to speak.
         AtlasVoiceMp3Player.loadFallbackButton().catch(() => {});
 
         if (!this.generating) {
-            this.generating = this.generate().finally(() => { this.generating = null; });
+            const run = this.extra.can_generate === false ? this.generateAsVisitor() : this.generate();
+            this.generating = run.finally(() => { this.generating = null; });
         }
         const result = await this.generating;
 
@@ -283,6 +295,38 @@ export class AtlasVoiceMp3Player extends AtlasVoiceProgressivePlayer {
         }
 
         this.fallBack(result.code);
+    }
+
+    /**
+     * TTS-423: the site makes the parts itself; this only asks for them.
+     * Resolves to {url} or {code}, never throws.
+     */
+    async generateAsVisitor() {
+        // Translated after the page was opened: the browser's voice reads it.
+        if (!this.startsAsVisitor()) {
+            return { code: 'audio_not_allowed' };
+        }
+
+        return VisitorStart.run({
+            player: this,
+            extra: this.extra,
+            postId: this.extra.post_id || this.TTS?.settings?.postId,
+            send: (body) => this.send(body),
+            onPart: (part, parts) => {
+                if (!this.isProgressiveActive()) {
+                    this.showStatus(parts > 1
+                        /* translators: 1: current part, 2: number of parts. */
+                        ? sprintf(__('Preparing audio (%1$d of %2$d)…', 'text-to-audio'), part, parts)
+                        : __('Preparing audio…', 'text-to-audio'));
+                }
+            },
+            onWait: () => {
+                if (!this.isProgressiveActive()) {
+                    this.showStatus(__('Audio is being prepared. One moment…', 'text-to-audio'));
+                }
+            },
+            onAudio: () => this.showStatus(''),
+        });
     }
 
     /**

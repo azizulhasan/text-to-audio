@@ -163,32 +163,10 @@ class TTA_Activator {
 
 		/**
 		 * Listening settings.
-		 * Auto-detect voice/language based on WordPress locale.
+		 * Auto-detect voice/language based on WordPress locale. New installs only.
 		 */
 		if ( $renew_all_settings || ! get_option( 'tta_listening_settings' ) ) {
-			$locale         = get_locale();
-			$voice_map      = array(
-				'en_US' => array( 'Google US English', 'en-US' ),
-				'en_GB' => array( 'Google UK English Female', 'en-GB' ),
-				'en_AU' => array( 'Google UK English Female', 'en-GB' ),
-				'fr_FR' => array( 'Google français', 'fr-FR' ),
-				'de_DE' => array( 'Google Deutsch', 'de-DE' ),
-				'es_ES' => array( 'Google español', 'es-ES' ),
-				'it_IT' => array( 'Google italiano', 'it-IT' ),
-				'pt_BR' => array( 'Google português do Brasil', 'pt-BR' ),
-				'ja'    => array( 'Google 日本語', 'ja-JP' ),
-				'ko_KR' => array( 'Google 한국의', 'ko-KR' ),
-				'zh_CN' => array( 'Google 普通话（中国大陆）', 'zh-CN' ),
-				'zh_TW' => array( 'Google 國語（臺灣）', 'zh-TW' ),
-				'nl_NL' => array( 'Google Nederlands', 'nl-NL' ),
-				'ru_RU' => array( 'Google русский', 'ru-RU' ),
-				'hi_IN' => array( 'Google हिन्दी', 'hi-IN' ),
-				'id_ID' => array( 'Google Bahasa Indonesia', 'id-ID' ),
-				'pl_PL' => array( 'Google polski', 'pl-PL' ),
-				'tr_TR' => array( 'Google Türkçe', 'tr-TR' ),
-				'vi'    => array( 'Google Tiếng Việt', 'vi-VN' ),
-			);
-			$voice_defaults = isset( $voice_map[ $locale ] ) ? $voice_map[ $locale ] : array( 'Google UK English Female', 'en-GB' );
+			$voice_defaults = self::get_default_voice( get_locale() );
 
 			update_option(
 				'tta_listening_settings',
@@ -396,6 +374,59 @@ class TTA_Activator {
 		// TTS-249 (A1): migrate any previously-saved Custom CSS to WP core's
 		// Additional CSS (the raw Custom CSS field was removed).
 		self::migrate_custom_css_to_additional_css();
+	}
+
+	/**
+	 * The browser voice and language a new install starts with.
+	 *
+	 * TTS-430: a locale without a known voice name used to read in British
+	 * English. It now keeps the site's own language and no voice name, so each
+	 * device picks its own voice for that language (admin/js/tts/voice-choice.js).
+	 *
+	 * @param string $locale WordPress locale, e.g. "de_AT" or "de_DE_formal".
+	 * @return array Voice name (may be empty) and language code.
+	 */
+	public static function get_default_voice( $locale ) {
+		$voice_map = array(
+			'en_US' => array( 'Google US English', 'en-US' ),
+			'en_GB' => array( 'Google UK English Female', 'en-GB' ),
+			'en_AU' => array( 'Google UK English Female', 'en-GB' ),
+			'fr_FR' => array( 'Google français', 'fr-FR' ),
+			'de_DE' => array( 'Google Deutsch', 'de-DE' ),
+			'es_ES' => array( 'Google español', 'es-ES' ),
+			'it_IT' => array( 'Google italiano', 'it-IT' ),
+			'pt_BR' => array( 'Google português do Brasil', 'pt-BR' ),
+			'ja'    => array( 'Google 日本語', 'ja-JP' ),
+			'ko_KR' => array( 'Google 한국의', 'ko-KR' ),
+			'zh_CN' => array( 'Google 普通话（中国大陆）', 'zh-CN' ),
+			'zh_TW' => array( 'Google 國語（臺灣）', 'zh-TW' ),
+			'nl_NL' => array( 'Google Nederlands', 'nl-NL' ),
+			'ru_RU' => array( 'Google русский', 'ru-RU' ),
+			'hi_IN' => array( 'Google हिन्दी', 'hi-IN' ),
+			'id_ID' => array( 'Google Bahasa Indonesia', 'id-ID' ),
+			'pl_PL' => array( 'Google polski', 'pl-PL' ),
+			'tr_TR' => array( 'Google Türkçe', 'tr-TR' ),
+			'vi'    => array( 'Google Tiếng Việt', 'vi-VN' ),
+			// The language code devices use differs from the WordPress locale.
+			'ary'   => array( '', 'ar-MA' ),
+			'nn_NO' => array( '', 'nb-NO' ),
+			'tl'    => array( '', 'fil-PH' ),
+		);
+
+		// Language plus region; the rest is a variant ("formal", "ao90").
+		if ( ! preg_match( '/^([a-z]{2,3})(?:[_-]([a-z]{2}|\d{3}))?(?:[_-]|$)/i', (string) $locale, $parts ) ) {
+			return $voice_map['en_GB'];
+		}
+
+		$language = strtolower( $parts[1] );
+		$region   = isset( $parts[2] ) ? strtoupper( $parts[2] ) : '';
+		$key      = '' === $region ? $language : $language . '_' . $region;
+
+		if ( isset( $voice_map[ $key ] ) ) {
+			return $voice_map[ $key ];
+		}
+
+		return array( '', str_replace( '_', '-', $key ) );
 	}
 
 	/**

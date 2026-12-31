@@ -4,6 +4,7 @@ import { Col, Container, Row, Form, Button } from "react-bootstrap";
 import { __ } from "@wordpress/i18n";
 
 import { postWithoutImage } from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import toast from "../../context/Notify";
 import { proUrl } from "../../../proUrl";
 import UpgradeToPro from "../../UpgradeToPro";
@@ -154,7 +155,10 @@ export default function Listening() {
           { autoClose: 15000 }
         );
       })
-      .catch((err) => console.log(err));
+      .catch((err) => {
+        console.log(err);
+        toast(saveErrorText(err), "error");
+      });
   };
 
   // Players 2-6 are add-on players: the add-on mounts its OWN full-width

@@ -639,6 +639,7 @@ class TTA_Helper
                 'allowed_languages' => $allowed_languages,
                 'enterprise_version' => isset($GTranslate['enterprise_version']) ? $GTranslate['enterprise_version'] : '',
                 'pro_version' => isset($GTranslate['pro_version']) ? $GTranslate['pro_version'] : '',
+                'default_language' => isset($GTranslate['default_language']) ? $GTranslate['default_language'] : '',
             ],
             'sitepress-multilingual-cms/sitepress.php' => [
                 'type' => 'class',
@@ -902,10 +903,11 @@ class TTA_Helper
      * @param string $find             Alias text as typed by the site owner.
      * @param string $replace          What the alias should be read as.
      * @param bool   $apply_to_numbers Treat the example's numbers as any number.
+     * @param bool   $case_insensitive Match capitals and small letters alike.
      *
      * @return string
      */
-    public static function replace_alias( $text, $find, $replace, $apply_to_numbers = false )
+    public static function replace_alias( $text, $find, $replace, $apply_to_numbers = false, $case_insensitive = false )
     {
         $find    = (string) $find;
         $replace = (string) $replace;
@@ -950,7 +952,7 @@ class TTA_Helper
         $no_space = '\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}';
         $before   = preg_match( '/^(?![' . $no_space . '])[\p{L}\p{N}]/u', $find ) ? '(?<![\p{L}\p{N}])' : '';
         $after    = preg_match( '/(?![' . $no_space . '])[\p{L}\p{N}]$/u', $find ) ? '(?![\p{L}\p{N}])' : '';
-        $result   = preg_replace( '/' . $before . $source . $after . '/u', $template, $text );
+        $result   = preg_replace( '/' . $before . $source . $after . ( $case_insensitive ? '/iu' : '/u' ), $template, $text );
 
         return null === $result ? str_replace( $find, $replace, $text ) : $result;
     }
@@ -3523,5 +3525,25 @@ class TTA_Helper
         }
 
         return home_url();
+    }
+
+    /**
+     * TTS-431: address of the first post that can show the player.
+     *
+     * The page set as "Posts page" is skipped: it lists posts, so it has no player.
+     *
+     * @param \WP_Post[] $posts Published posts of one type, newest first.
+     * @return string Permalink, or '' when there is none.
+     */
+    public static function get_newest_post_url( $posts ) {
+        $posts_page = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_for_posts' ) : 0;
+
+        foreach ( (array) $posts as $post ) {
+            if ( (int) $post->ID !== $posts_page ) {
+                return (string) get_permalink( $post->ID );
+            }
+        }
+
+        return '';
     }
 }

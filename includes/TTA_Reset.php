@@ -92,6 +92,7 @@ class TTA_Reset {
 
         // 4. Post meta
         $meta_keys = array(
+            '_atlasvoice_visitor_parts',
             'tts_mp3_file_urls',
             'tts_is_mp3_file_url_exists',
             'atlasVoice_analytics',
@@ -148,6 +149,10 @@ class TTA_Reset {
         $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_tts\_%' OR option_name LIKE '_transient_timeout_tts\_%'" );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_text-to-audio\_%' OR option_name LIKE '_transient_timeout_text-to-audio\_%'" );
+
+        // Visitors' runs ("Visitors" in "Who Can Generate MP3 File").
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_atlasvoice\_visitor\_%' OR option_name LIKE '\_transient\_atlasvoice\_visitor\_%' OR option_name LIKE '\_transient\_timeout\_atlasvoice\_visitor\_%'" );
 
         // 6. Cron
         $cron_hooks = array(

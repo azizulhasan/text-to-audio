@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import { getDemoText } from '../demoTexts';
 import { proUrl } from '../../proUrl';
-import { GTTS_LANGUAGES, pickAtlasVoiceLanguage } from '../../components/dashboard/listening/gttsLanguages';
+import { pickSiteVoice, voicesForLanguage } from '../siteVoice';
+import { GTTS_LANGUAGES, hasAtlasVoiceLanguage, pickAtlasVoiceLanguage } from '../../components/dashboard/listening/gttsLanguages';
 import { freeMonthlyCharsText, freeMonthlyPosts } from '../../components/dashboard/atlasvoice/freeAllowance';
 
 const wizardData = window.ttsWizardData || {};
@@ -18,6 +19,10 @@ const StepVoice = ({ data, onChange, ttsState }) => {
     const [voices, setVoices] = useState([]);
     const [speaking, setSpeaking] = useState(false);
     const utteranceRef = useRef(null);
+    // The browser can report its voices more than once; read the latest choice.
+    const dataRef = useRef(data);
+    dataRef.current = data;
+    const siteLang = (wizardData.site_locale || '').split('_').slice(0, 2).join('-');
 
     /* ------------------------------------------------------------------ */
     /*  Load browser voices (may arrive asynchronously)                    */
@@ -28,32 +33,18 @@ const StepVoice = ({ data, onChange, ttsState }) => {
             if (available.length) {
                 setVoices(available);
 
-                // Set defaults if not already configured
-                if (!data.voice && available.length > 0) {
-                    // Try to match site locale (e.g. "de_DE" → "de-DE")
-                    const siteLocale = (wizardData.site_locale || '').replace('_', '-');
-                    let defaultVoice = null;
-                    if (siteLocale) {
-                        defaultVoice = available.find((v) => v.lang === siteLocale);
-                        if (!defaultVoice) {
-                            // Try matching just the language part (e.g. "de")
-                            const langShort = siteLocale.split('-')[0].toLowerCase();
-                            defaultVoice = available.find((v) => v.lang.toLowerCase().startsWith(langShort + '-'));
-                        }
+                // TTS-430: a new site has its language but no voice name yet.
+                // Its language is kept, never replaced by English.
+                const current = dataRef.current;
+                if (!current.voice) {
+                    const voice = pickSiteVoice(available, current.lang || siteLang);
+                    if (voice) {
+                        onChange({
+                            ...current,
+                            voice: voice.name,
+                            lang: current.lang || siteLang || voice.lang,
+                        });
                     }
-                    if (!defaultVoice) {
-                        // Fall back to English, then browser default, then first voice
-                        defaultVoice =
-                            available.find((v) => v.lang === 'en-US') ||
-                            available.find((v) => v.lang.startsWith('en')) ||
-                            available.find((v) => v.default) ||
-                            available[0];
-                    }
-                    onChange({
-                        ...data,
-                        voice: defaultVoice.name,
-                        lang: defaultVoice.lang,
-                    });
                 }
             }
         };
@@ -77,12 +68,12 @@ const StepVoice = ({ data, onChange, ttsState }) => {
     /*  Derived data                                                       */
     /* ------------------------------------------------------------------ */
     const uniqueLangs = Array.from(
-        new Set(voices.map((v) => v.lang))
+        new Set(voices.map((v) => v.lang).concat(data.lang || []))
     ).sort();
 
-    const filteredVoices = data.lang
-        ? voices.filter((v) => v.lang === data.lang)
-        : voices;
+    const filteredVoices = voicesForLanguage(voices, data.lang);
+    // Voices are loaded and none speaks the chosen language.
+    const noBrowserVoice = voices.length > 0 && filteredVoices.length === 0;
 
     /* ------------------------------------------------------------------ */
     /*  Handlers                                                           */
@@ -339,6 +330,16 @@ const StepVoice = ({ data, onChange, ttsState }) => {
                                 <option key={code} value={code}>{name}</option>
                             ))}
                         </select>
+                        {!data.ttsLang && !hasAtlasVoiceLanguage(data.lang || siteLang) && (
+                            <p role="status" style={{ ...styles.cardText, marginTop: 8 }}>
+                                {sprintf(
+                                    /* translators: 1: product name, do not translate; 2: language code, e.g. "fa-IR". */
+                                    __('%1$s has no voice for %2$s yet. Pick another language here, or choose the browser voice.', 'text-to-audio'),
+                                    'AtlasVoice TTS',
+                                    data.lang || siteLang
+                                )}
+                            </p>
+                        )}
                     </div>
 
                     {tts.connected ? (
@@ -430,7 +431,9 @@ const StepVoice = ({ data, onChange, ttsState }) => {
                         >
                             {filteredVoices.length === 0 && (
                                 <option value="">
-                                    {__('Loading voices...', 'text-to-audio')}
+                                    {noBrowserVoice
+                                        ? __('No voice found', 'text-to-audio')
+                                        : __('Loading voices...', 'text-to-audio')}
                                 </option>
                             )}
                             {filteredVoices.map((v) => (
@@ -439,6 +442,15 @@ const StepVoice = ({ data, onChange, ttsState }) => {
                                 </option>
                             ))}
                         </select>
+                        {noBrowserVoice && (
+                            <p role="status" style={{ ...styles.cardText, marginTop: 8 }}>
+                                {sprintf(
+                                    /* translators: %s: language code, e.g. "fa-IR". */
+                                    __('This browser has no voice for %s. Visitors hear your posts only if their own device has one.', 'text-to-audio'),
+                                    data.lang
+                                )}
+                            </p>
+                        )}
                     </div>
 
                     {/* Preview button */}

@@ -183,7 +183,8 @@ class MultiSelect extends React.Component {
     event.target.blur();
 
     const selectedItems = [...(this.state.selectedItems || [])];
-    const value = event.target.innerText;
+    // TTS-423: a pill may show a name (props.labels) instead of its value.
+    const value = event.target.dataset?.value ?? event.target.innerText;
 
     if (selectedItems.length === 0) {
       selectedItems.push(value);
@@ -378,6 +379,7 @@ class MultiSelect extends React.Component {
           <span
             key={`${item}-${index}`}
             className="item-pill"
+            data-value={item}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -388,7 +390,7 @@ class MultiSelect extends React.Component {
               e.preventDefault();
             }}
           >
-            {item}
+            {this.props.labels?.[item] ?? item}
           </span>
         ))
       : __("Select Items...", 'text-to-audio');

@@ -1,11 +1,11 @@
-﻿=== Text To Speech TTS Accessibility ===
+=== Text To Speech TTS Accessibility ===
 Contributors: atlasaidev, hasanazizul
 Donate link: https://atlasaidev.com/
 Tags: accessibility, speech, tts, text to speech, text to audio
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.6
+Stable tag: 2.4.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -230,6 +230,7 @@ Third-party services that may be contacted:
 = AtlasAiDev Tracker (track.atlasaidev.com) =
 
 **Opt-in, off by default** (stored in option `text-to-audio_allow_tracking`; revocable anytime). When enabled, sends usage telemetry — plugin/WordPress/PHP versions, site language, enabled features, site name and URL, admin email, and the site's outbound public IP (resolved via icanhazip.com) — so AtlasAiDev can prioritise improvements. No visitor/listener data is sent.
+Separately, using the deactivation form sends your answer, the install time, site details and IP, your name and email.
 Provided by AtlasAiDev — Terms: https://atlasaidev.com/terms-and-conditions/ Privacy: https://atlasaidev.com/privacy-policy/
 
 = AtlasVoice speech service (api.atlasvoice.cloud) =
@@ -390,6 +391,14 @@ Please report security bugs through the [Patchstack Vulnerability Disclosure Pro
 We are looking for people to help translate this plugin. If you can help, we would love to hear from you.
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
+
+= 2.4.7 ( 31 Dec 2026 ) =
+Added : "Visitors" in "Who Can Generate MP3 File" (off by default), with a warning that bots can then create MP3 files too.
+Improved : New installs start in your site's language.
+Improved : The deactivation form also sends the install time, only if you answer it.
+Fixed : If saving fails, you see an error and your saved settings are kept.
+Fixed : The Listening page no longer saves an English voice you did not choose.
+Fixed : The setup wizard's last page opens a post that shows the player.
 
 = 2.4.6 ( 27 Dec 2026 ) =
 Improved : The buttons on AtlasVoice's dashboard notices are easier to read.
@@ -612,46 +621,10 @@ Added : A simple "Go Live" button in the WordPress toolbar. Type GO LIVE to conf
 Added : A new step in the setup wizard that helps you check what gets read aloud before going live.
 Improved : Clearer wizard and dashboard messages explaining what Staging means and what happens when you go live.
 
-= 2.2.5 ( 14 Jun 2026 ) =
-Fixed : The player no longer reads punctuation marks such as apostrophes and quotation marks aloud as the word "backslash".
-Fixed : Headings, section dividers, lists and quotes are now read as their own sentences instead of running into the next paragraph.
-Fixed : Abbreviations, decimal numbers, email addresses and initials are no longer broken up while being read.
-Fixed : The Listen button again matches the width of your content instead of appearing as a small box.
-Fixed : Playback now starts from the beginning when you open and play a post in a new browser tab.
-
-= 2.2.4 ( 11 Jun 2026 ) =
-Fixed : Plyr-backed Pro player (players 3-6) could appear blank/invisible until the first user interaction on sites running Perfmatters with the "Remove Unused CSS" (RUCSS) feature enabled. Perfmatters was rewriting our two stylesheets (`text-to-audio-pro.css`, `plyr.min.css`) to `data-pmdelayedstyle` and only swapping the real `href` back after a mousemove / scroll / touch, so the widget rendered without any styles in the meantime.
-Improved : `TTA_Hooks::init_cache_compatibility()` now also subscribes to `perfmatters_rucss_excluded_stylesheets` so the TTS/Pro stylesheets stay as ordinary `<link href>` tags at page load.
-
-= 2.2.3 ( 31 May 2026 ) =
-Improved : The Dashboard widget's "Minutes Listened" and "Top Post Today" statistics are now shown to every user (previously hidden unless the premium add-on was active).
-Improved : Removed the remaining audio-file features from the free plugin — the AudioObject (JSON-LD) schema generator and all MP3 file-URL handling now live entirely in the AtlasVoice Pro add-on, because they require a generated audio file that the free browser-voice player does not produce. The free plugin no longer contains any functionality that is limited unless the add-on is active.
-Improved : The premium voice-provider integrations (Google Cloud TTS, ChatGPT, ElevenLabs) — their setup screen, API-key forms, and authentication checks — now live entirely in the AtlasVoice Pro add-on. The free plugin shows an upgrade prompt in their place; no provider or API-key code ships in the free build.
-Improved : Player responsiveness — the player now flows with your theme's content width on all screen sizes.
-Improved : The Listening tab's premium voice settings — provider voices, voice/language selection for the AI players, and the multilingual voice-to-language mapping — now live entirely in the AtlasVoice Pro add-on. The free plugin keeps the default browser-voice player's listening settings and, when a translation plugin (GTranslate, WPML/SitePress, TranslatePress, Polylang) is detected, shows an upgrade prompt in place of the mapping UI.
-Fixed : After the AtlasVoice Pro add-on is deactivated, the Customize tab now reliably reverts a previously selected premium player back to the Default player and saves it. Previously the saved premium player id stayed selected, so "Default" could not be re-saved.
-Improved : Analytics now tracks all your posts — the previous 20-post tracking cap has been removed from both the dashboard and the setup wizard. New and existing installs default to tracking every post.
-Added : If the AtlasVoice Pro add-on is active but older than the version that hosts the screens moved out of the free plugin, the dashboard now shows a notice prompting you to update the add-on so those screens keep working.
-
-= 2.2.2 ( 31 May 2026 ) =
-Improved : Custom button CSS now uses the WordPress Customizer's built-in "Additional CSS" panel (Appearance → Customize → Additional CSS) instead of a separate plugin field. Any CSS you previously saved in the plugin's Custom CSS box is migrated there automatically on update — nothing to re-enter.
-Improved : The player now renders in the normal page DOM (light DOM) so your theme styles and Customizer Additional CSS apply to it directly.
-Improved : Moved all remaining inline `<style>` and `<script>` output to properly enqueued stylesheets and scripts, for full WordPress.org plugin-guideline compliance and better caching-plugin compatibility.
-Improved : Retired the legacy player markup and redundant wrapper elements, leaving a flatter, lighter player structure.
-
-= 2.2.1 ( 24 May 2026 ) =
-Improved : Removed ~1,100 lines of premium-feature code from `api/AtlasVoice_Analytics.php` that the free build no longer needs — the heatmap, CSV/PDF export, scheduled-report save/get, and PDF-render handlers now live exclusively in AtlasVoice Pro 3.3.0 under the `tta_pro/v1/` REST namespace. No behavior change for free users; the free dashboard continues to show heatmap / export / scheduled-report sections only when Pro is active.
-Improved : Trimmed three legacy / vestigial handlers from the free analytics class (`track_old`, `insights_old`, `report`, plus deprecated `send_test_report`, `generate_and_send_report`, and `build_report_email` shims) that no live code path was calling.
-Improved : Updated `TTA_Api_Routes` doc comments to point to the correct `tta_pro/v1/` namespace for the premium analytics endpoints.
-
-= 2.2.0 ( 22 May 2026 ) =
-Improved : The free plugin is now fully functional on its own — premium player options, button positions, voice integrations, and advanced analytics are presented as upgrade prompts instead of locked controls.
-Fixed : Removed external sample-audio requests from the dashboard; previews now use your browser's built-in voices.
-
-
-
-
 == Upgrade Notice ==
+
+= 2.4.7 =
+Saving settings is safer, and new installs start in your site's language. You can now let visitors create a post's first MP3; this is off by default. If you use AtlasVoice Pro, update it to 3.5.6 as well.
 
 = 2.4.6 =
 Makes the buttons on dashboard notices easier to read. If you use the ChatGPT player of AtlasVoice Pro, update Pro to 3.5.5 before 6 January 2027.

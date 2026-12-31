@@ -215,6 +215,10 @@ class TTA {
             . "\n"
             . __( 'If the site administrator opts in to usage telemetry, anonymized plugin configuration data (e.g., which text-to-speech engine is selected, feature flags, active post types) is sent weekly to AtlasAiDev. No visitor data, post content, or personal information is included.', 'text-to-audio' )
             . "\n\n"
+            . '<strong>' . __( 'Deactivation form:', 'text-to-audio' ) . '</strong>'
+            . "\n"
+            . __( 'If an administrator answers the form shown when the plugin is deactivated, the answer is sent to AtlasAiDev with the time the plugin was installed, details about the site and its server (including its public IP address), and that administrator\'s name and email address.', 'text-to-audio' )
+            . "\n\n"
             . '<strong>' . __( 'Data retention:', 'text-to-audio' ) . '</strong>'
             . "\n"
             . __( 'Analytics data is stored indefinitely until the site administrator clears it via the plugin settings or uninstalls the plugin. All plugin data is permanently deleted on uninstall.', 'text-to-audio' );

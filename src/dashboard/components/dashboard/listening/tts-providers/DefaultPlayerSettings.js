@@ -11,6 +11,14 @@ export default function DefaultPlayerSettings({
   currentPlayerFilteredVoices,
   handleChange,
 }) {
+  // TTS-430: the saved language may have no voice in this browser. Without its own
+  // option the list showed another language, and Save stored that one.
+  const savedLang = listeningSettings.tta__listening_lang;
+  const languages = Object.values(currentPlayerLanguages);
+  if (savedLang && !languages.includes(savedLang)) {
+    languages.unshift(savedLang);
+  }
+
   return (
     <>
       {/* Voice Language and Voice to Speak - Side by Side */}
@@ -35,9 +43,9 @@ export default function DefaultPlayerSettings({
                 className="tta_orange_voice_select"
               >
                 <option disabled>{__("Default Listening Language", "text-to-audio")}</option>
-                {Object.keys(currentPlayerLanguages).map((langKey) => (
-                  <option key={langKey} value={currentPlayerLanguages[langKey]}>
-                    {currentPlayerLanguages[langKey]}
+                {languages.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {lang}
                   </option>
                 ))}
               </Form.Select>
@@ -55,7 +63,11 @@ export default function DefaultPlayerSettings({
               value={listeningSettings.tta__listening_voice}
               className="tta_orange_speak_select"
             >
-              <option disabled>{__("Default Listening Voice", "text-to-audio")}</option>
+              {/* TTS-430: no voice saved means "each device picks its own". Without this entry the list
+                  showed the first (English) voice, and Save stored it. */}
+              <option value="" disabled={!!listeningSettings.tta__listening_voice}>
+                {__("Default Listening Voice", "text-to-audio")}
+              </option>
               {currentPlayerFilteredVoices.map((voice, index) => (
                 <option
                   key={index}

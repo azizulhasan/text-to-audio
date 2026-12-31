@@ -4,6 +4,7 @@ import {Col, Container, Form, Row} from "react-bootstrap";
 import UpgradeToPro from "../../UpgradeToPro";
 import toast from '../../context/Notify';
 import {postWithoutImage} from "../../context/utilities";
+import { saveErrorText } from "../../context/saveErrorText";
 import { proUrl } from "../../../proUrl";
 import Icon from "../../Icon";
 import PronunciationFiltersGuide from "./PronunciationFiltersGuide";
@@ -94,6 +95,7 @@ export default function Aliases() {
             })
             .catch((err) => {
                 console.log(err);
+                toast(saveErrorText(err), "error");
             });
     };
 

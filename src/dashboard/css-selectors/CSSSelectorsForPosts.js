@@ -3,6 +3,7 @@ import {__} from '@wordpress/i18n'
 import {ToastContainer} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import {postWithoutImage} from '../components/context/utilities';
+import {saveErrorText} from '../components/context/saveErrorText';
 import toast from '../components/context/Notify';
 
 // Inline styles matching AtlasVoice dashboard design
@@ -222,6 +223,7 @@ export default function CSSSelectorsForPosts() {
             })
             .catch((err) => {
                 console.log(err);
+                toast(saveErrorText(err), "error");
             });
     };
 
