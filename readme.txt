@@ -392,7 +392,7 @@ We are looking for people to help translate this plugin. If you can help, we wou
 Help us and the WordPress community translate the plugin. [Contact us](https://atlasaidev.com/contact-us/) and we'll guide you through the process.
 
 
-= 2.4.7 ( date ) =
+= 2.4.7 ( 31 Dec 2026 ) =
 Added : "Visitors" in "Who Can Generate MP3 File" (off by default), with a warning that bots can then create MP3 files too.
 Improved : New installs start in your site's language.
 Improved : The deactivation form also sends the install time, only if you answer it.
